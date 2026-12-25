@@ -1,0 +1,20 @@
+{
+  "id": "google-sheets",
+  "name": "Google Sheets",
+  "checked": "2026-12-25",
+  "continuous": {
+    "since": "2012-01",
+    "checked": "2026-12"
+  },
+  "aliases": {},
+  "releasesSource": "https://workspaceupdates.googleblog.com/",
+  "detect": {
+    "stack": "google",
+    "names": ["google sheets", "google sheet", "google spreadsheet", "google spreadsheets", "googlesheets"],
+    "mentions": ["google sheets"],
+    "topics": ["google-sheets", "googlesheets", "sheets", "google-sheets-formula"],
+    "terms": ["spreadsheet", "formula", "formulas", "apps script", "pivot table", "query", "template", "formule", "formules", "draaitabel", "cellen"],
+    "channels": ["prolific oaktree", "learn google sheets & excel spreadsheets", "teacher's tech", "railsware product academy", "google workspace"],
+    "negative": []
+  }
+}

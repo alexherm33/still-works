@@ -1,0 +1,27 @@
+{
+  "id": "tailwind",
+  "name": "Tailwind CSS",
+  "latestStable": "4",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "npm": ["tailwindcss"],
+  "floor": true,
+  "releasesSource": "https://registry.npmjs.org/tailwindcss",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["tailwind", "tailwindcss", "tailwind css"],
+    "mentions": ["tailwind", "tailwindcss", "tailwind css"],
+    "ambiguous": ["tailwind"],
+    "topics": ["tailwind-css", "tailwindcss", "tailwind-css-3", "tailwind-css-4", "tailwind-ui"],
+    "terms": ["css", "html", "utility classes", "postcss", "vite", "react", "next.js", "frontend", "web design", "web development", "dark mode", "responsive"],
+    "channels": ["tailwind labs", "net ninja", "traversy media", "web dev simplified", "dave gray", "fireship"],
+    "negative": ["headwind", "cycling", "aviation", "flight"]
+  },
+  "releases": [
+    ["1","2019-05-13"],
+    ["2","2020-11-18"],
+    ["3","2021-12-09"],
+    ["4","2025-01-21"]
+  ]
+}

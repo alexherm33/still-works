@@ -1,0 +1,20 @@
+{
+  "id": "notion",
+  "name": "Notion",
+  "checked": "2026-12-25",
+  "continuous": {
+    "since": "2018-01",
+    "checked": "2026-12"
+  },
+  "aliases": {},
+  "releasesSource": "https://www.notion.com/releases",
+  "detect": {
+    "names": ["notion", "notion.so", "notion app"],
+    "mentions": ["notion"],
+    "ambiguous": ["notion"],
+    "topics": ["notion", "notion-api", "notioncreations"],
+    "terms": ["template", "templates", "database", "databases", "productivity", "dashboard", "second brain", "workspace", "planner", "habit tracker", "notion ai", "student"],
+    "channels": ["notion", "thomas frank", "thomas frank explains", "red gregory", "notion mastery", "better creating", "easlo"],
+    "negative": ["notion of", "preconceived notion"]
+  }
+}

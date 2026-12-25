@@ -1,0 +1,32 @@
+{
+  "id": "mysql",
+  "name": "MySQL",
+  "latestStable": "9.7",
+  "checked": "2026-12-25",
+  "floor": true,
+  "codeNames": true,
+  "family": {
+    "name": "SQL",
+    "topics": ["sql", "join", "group-by", "sql-update", "sql-insert", "sql-delete", "subquery", "ansi-sql", "learnsql"]
+  },
+  "releasesSource": "https://docs.oracle.com/cd/E17952_01/mysql-9.7-relnotes-en/index.html",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["mysql", "my sql"],
+    "mentions": ["mysql", "my sql", "mysql server", "mysql community server", "mysql workbench"],
+    "topics": ["mysql", "mysql-workbench", "mysql-python", "mysql-connector", "mysql-error-1064", "mysql2", "innodb"],
+    "terms": ["sql", "database", "databases", "query", "queries", "table", "tables", "select", "join", "joins", "schema", "backend", "back end", "data analyst", "data analysis", "coding", "programming"],
+    "channels": ["freecodecamp.org", "programming with mosh", "bro code", "alex the analyst", "database star", "techtfq", "amigoscode", "derek banas", "socratica", "caleb curry", "kudvenkat"],
+    "negative": []
+  },
+  "releases": [
+    ["5.5","2010-12-01"],
+    ["5.6","2013-02-01"],
+    ["5.7","2015-10-01"],
+    ["8.0","2018-04-19"],
+    ["8.4","2024-04-30"],
+    ["9.0","2024-07-01"],
+    ["9.7","2026-04-01"]
+  ]
+}

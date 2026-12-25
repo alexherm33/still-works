@@ -1,0 +1,465 @@
+[
+ {
+  "id": "catch-unknown-4-4",
+  "version": "4.4",
+  "area": "Errors",
+  "severity": "moved",
+  "change": "With strict on, the error in a catch block has the type unknown. Check it before you read its message.",
+  "old": "catch (err) { err.message }",
+  "new": "if (err instanceof Error)",
+  "keywords": [
+   "console.error(err.message",
+   "console.log(err.message",
+   "console.log(error.message",
+   "console.error(error.message",
+   "console.log(e.message"
+  ],
+  "requires": [
+   "catch"
+  ],
+  "excludes": [
+   "instanceof error",
+   "err: any",
+   "error: any",
+   "e: any",
+   "as error"
+  ],
+  "example": {
+   "after": "if (err instanceof Error) {\n  console.error(err.message);"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html",
+  "quote": "This flag changes the default type of catch clause variables from any to unknown."
+ },
+ {
+  "id": "old-decorators-5-0",
+  "version": "5.0",
+  "area": "Decorators",
+  "severity": "minor",
+  "change": "TypeScript 5.0 has new standard decorators. The older kind still works, but only with experimentalDecorators.",
+  "old": "experimentalDecorators",
+  "new": "Decorators without a setting",
+  "keywords": [
+   "experimentaldecorators",
+   "experimental decorators",
+   "emitdecoratormetadata"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html",
+  "quote": "This new decorators proposal is not compatible with --emitDecoratorMetadata, and it does not allow decorating parameters."
+ },
+ {
+  "id": "removed-options-5-5",
+  "version": "5.5",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "importsNotUsedAsValues and preserveValueImports were phased out in 5.0 and do nothing since 5.5.",
+  "old": "importsNotUsedAsValues, preserveValueImports",
+  "new": "verbatimModuleSyntax",
+  "keywords": [
+   "importsnotusedasvalues",
+   "preservevalueimports"
+  ],
+  "also": {
+   "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html",
+   "quote": "those two existing flags are being deprecated in its favor"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html",
+  "quote": "In TypeScript 5.5, these options no longer have any effect."
+ },
+ {
+  "id": "suppress-5-5",
+  "version": "5.5",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The settings that hide errors for missing properties and index types do nothing since 5.5.",
+  "old": "suppressImplicitAnyIndexErrors",
+  "new": "A type for the index, or // @ts-expect-error",
+  "keywords": [
+   "suppressimplicitanyindexerrors",
+   "suppressexcesspropertyerrors",
+   "noimplicitusestrict",
+   "keyofstringsonly",
+   "nostrictgenericchecks"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html",
+  "quote": "In TypeScript 5.5, these options no longer have any effect."
+ },
+ {
+  "id": "es3-5-5",
+  "version": "5.5",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "Output for ES3 was removed.",
+  "old": "\"target\": \"es3\"",
+  "new": "A newer target, such as es2022",
+  "keywords": [
+   "\"target\": \"es3\"",
+   "target es3",
+   "target: es3"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html",
+  "quote": "In TypeScript 5.5, these options no longer have any effect."
+ },
+ {
+  "id": "init-5-9",
+  "version": "5.9",
+  "area": "Starting a project",
+  "severity": "moved",
+  "change": "tsc --init now makes a short tsconfig.json. The long list of commented-out settings that tutorials ask you to uncomment is gone, so you type those settings yourself.",
+  "old": "tsc --init with a long file",
+  "new": "tsc --init with a short file",
+  "keywords": [
+   "tsc --init",
+   "tsc init",
+   "tsc dash dash init",
+   "tsc -init"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html",
+  "quote": "In the last few years, running tsc --init created a very “full” tsconfig.json, filled with commented-out settings and their descriptions."
+ },
+ {
+  "id": "strict-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "minor",
+  "change": "strict is on by default. Without it in tsconfig.json, older code can show new errors.",
+  "old": "strict is off unless you set it",
+  "new": "strict is on unless you set it to false",
+  "keywords": [
+   "\"strict\": false",
+   "strict to false",
+   "strict false",
+   "turn on strict mode",
+   "enable strict mode"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "strict is now true by default"
+ },
+ {
+  "id": "rootdir-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "moved",
+  "change": "Without rootDir, the output now lands in dist/src instead of dist. Set rootDir to ./src.",
+  "old": "outDir only",
+  "new": "outDir and rootDir",
+  "keywords": [
+   "\"outdir\"",
+   "outdir"
+  ],
+  "excludes": [
+   "rootdir"
+  ],
+  "example": {
+   "after": "\"rootDir\": \"./src\""
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, the default rootDir will always be the directory containing the tsconfig.json file."
+ },
+ {
+  "id": "types-6-0",
+  "version": "6.0",
+  "area": "Types",
+  "severity": "moved",
+  "change": "Installed @types packages are no longer switched on by themselves. Name them under types in tsconfig.json, or names such as process and describe are not found.",
+  "old": "npm install @types/node",
+  "new": "The same, plus \"types\": [\"node\"]",
+  "keywords": [
+   "@types/node",
+   "@types/jest",
+   "@types/mocha",
+   "types slash node"
+  ],
+  "requires": [
+   "install",
+   "npm i",
+   "yarn add",
+   "pnpm add",
+   "bun add"
+  ],
+  "excludes": [
+   "\"types\":"
+  ],
+  "example": {
+   "after": "\"types\": [\"node\", \"jest\"]"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, the default types value will be [] (an empty array)."
+ },
+ {
+  "id": "es5-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "Output for ES5 gives an error since 6.0 and was removed in 7.0.",
+  "old": "\"target\": \"es5\"",
+  "new": "es2015 or newer",
+  "keywords": [
+   "\"target\": \"es5\"",
+   "target es5",
+   "target: es5",
+   "target to es5",
+   "target es 5"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "target: es5 is no longer supported."
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "TypeScript’s lowest target will now be ES2015, and the target: es5 option is deprecated."
+ },
+ {
+  "id": "downlevel-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "downlevelIteration only mattered for ES5. Setting it gives an error since 6.0, and it was removed in 7.0.",
+  "old": "downlevelIteration",
+  "new": "Leave it out",
+  "keywords": [
+   "downleveliteration"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "downlevelIteration is no longer supported."
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, setting --downlevelIteration at all will lead to a deprecation error."
+ },
+ {
+  "id": "resolution-node-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The old way to find modules, node, was phased out in 6.0 and removed in 7.0.",
+  "old": "\"moduleResolution\": \"node\"",
+  "new": "\"nodenext\" or \"bundler\"",
+  "keywords": [
+   "\"moduleresolution\": \"node\"",
+   "moduleresolution node",
+   "moduleresolution: node",
+   "moduleresolution to node",
+   "\"moduleresolution\": \"node10\"",
+   "\"moduleresolution\": \"classic\""
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "moduleResolution: node/node10 are no longer supported, with nodenext and bundler being recommended instead."
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, --moduleResolution node (specifically, --moduleResolution node10) is deprecated."
+ },
+ {
+  "id": "module-amd-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The module formats amd, umd and system were phased out in 6.0 and removed in 7.0.",
+  "old": "\"module\": \"amd\", \"umd\" or \"system\"",
+  "new": "\"esnext\", with a bundler if you need one",
+  "keywords": [
+   "\"module\": \"amd\"",
+   "\"module\": \"umd\"",
+   "\"module\": \"system\"",
+   "\"module\": \"systemjs\"",
+   "\"module\": \"none\"",
+   "module amd",
+   "module umd"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "module: amd, umd, systemjs, none are no longer supported"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "AMD, UMD, and SystemJS were important during the early days of JavaScript modules when browsers lacked native module support."
+ },
+ {
+  "id": "baseurl-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "baseUrl was phased out in 6.0 and removed in 7.0. Put the folder in front of each path instead.",
+  "old": "baseUrl",
+  "new": "./src/ in every entry of paths",
+  "keywords": [
+   "\"baseurl\"",
+   "baseurl",
+   "base url"
+  ],
+  "requires": [
+   "tsconfig",
+   "tsconfig.json",
+   "compileroptions",
+   "tsc",
+   "moduleresolution",
+   "paths"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "baseUrl is no longer supported, and paths can be updated to be relative to the project root instead of baseUrl."
+  },
+  "example": {
+   "before": "\"baseUrl\": \"./src\",\n\"paths\": {\n  \"@app/*\": [\"app/*\"],\n  \"@lib/*\": [\"lib/*\"]\n}",
+   "after": "\"@app/*\": [\"./src/app/*\"],\n\"@lib/*\": [\"./src/lib/*\"]"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, baseUrl is deprecated and will no longer be considered a look-up root for module resolution."
+ },
+ {
+  "id": "interop-6-0",
+  "version": "6.0",
+  "area": "Importing",
+  "severity": "breaking",
+  "change": "Packages such as Express are always imported as a default import now.",
+  "old": "import * as express from \"express\"",
+  "new": "import express from \"express\"",
+  "keywords": [
+   "import * as express from",
+   "import * as cors from",
+   "import * as bodyparser from",
+   "import * as moment from",
+   "import * as mongoose from",
+   "\"esmoduleinterop\": false",
+   "\"allowsyntheticdefaultimports\": false"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+   "quote": "esModuleInterop and allowSyntheticDefaultImports cannot be set to false."
+  },
+  "example": {
+   "before": "import * as express from \"express\";",
+   "after": "import express from \"express\";"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "In TypeScript 6.0, the safer interop behavior is always enabled."
+ },
+ {
+  "id": "outfile-6-0",
+  "version": "6.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "Joining everything into one file was removed. Use a bundler.",
+  "old": "outFile",
+  "new": "A bundler such as Vite or esbuild",
+  "keywords": [
+   "\"outfile\"",
+   "--outfile",
+   "outfile"
+  ],
+  "requires": [
+   "tsconfig",
+   "tsconfig.json",
+   "compileroptions",
+   "tsc",
+   "moduleresolution",
+   "paths"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "The --outFile option has been removed from TypeScript 6.0."
+ },
+ {
+  "id": "assert-6-0",
+  "version": "6.0",
+  "area": "Importing",
+  "severity": "breaking",
+  "change": "Imports with assert give an error. The word is with now.",
+  "old": "import … assert { type: \"json\" }",
+  "new": "import … with { type: \"json\" }",
+  "keywords": [
+   "assert { type",
+   "assert {type",
+   "asserts { type",
+   "import assertion"
+  ],
+  "excludes": [
+   "with { type",
+   "with {type"
+  ],
+  "example": {
+   "after": "import blob from \"./blahb.json\" with { type: \"json\" }"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "Thus, the asserts syntax is now deprecated in TypeScript 6.0, and using it will lead to an error"
+ },
+ {
+  "id": "tsc-file-6-0",
+  "version": "6.0",
+  "area": "Running",
+  "severity": "minor",
+  "change": "Compiling one file gives an error when the folder also has a tsconfig.json. Run tsc alone, or add --ignoreConfig.",
+  "old": "tsc index.ts",
+  "new": "tsc, or tsc --ignoreConfig index.ts",
+  "keywords": [
+   "tsc index.ts",
+   "tsc app.ts",
+   "tsc main.ts",
+   "tsc script.ts",
+   "tsc test.ts",
+   "tsc hello.ts",
+   "tsc helloworld.ts",
+   "tsc filename.ts",
+   "tsc greeter.ts",
+   "tsc index dot ts",
+   "tsc app dot ts"
+  ],
+  "excludes": [
+   "ignoreconfig"
+  ],
+  "example": {
+   "after": "tsc --ignoreConfig foo.ts"
+  },
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "if you run tsc with file arguments in a directory containing a tsconfig.json, an error will be issued to make this behavior explicit"
+ },
+ {
+  "id": "api-7-0",
+  "version": "7.0",
+  "area": "Tools",
+  "severity": "breaking",
+  "change": "The old programming interface of the compiler is gone. TypeScript 7.1 has a new, different one.",
+  "old": "ts.createProgram() and other calls to the compiler",
+  "new": "The new API in 7.1, or TypeScript 6 next to it",
+  "keywords": [
+   "ts.createprogram",
+   "ts.transpilemodule",
+   "ts.createsourcefile",
+   "ts.transpile",
+   "typescript compiler api"
+  ],
+  "also": {
+   "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+   "quote": "documentation about TypeScript 7.1’s new API"
+  },
+  "source": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+  "quote": "We expect TypeScript 7.1 to ship with a new (and different) API"
+ },
+ {
+  "id": "ignore-7-0",
+  "version": "7.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The setting that hides warnings about old options no longer helps: those options are gone.",
+  "old": "ignoreDeprecations",
+  "new": "Replace the old options",
+  "keywords": [
+   "ignoredeprecations"
+  ],
+  "source": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html",
+  "quote": "note that TypeScript 7.0 will not support any of these deprecated options"
+ },
+ {
+  "id": "native-preview-7-0",
+  "version": "7.0",
+  "area": "Installing",
+  "severity": "moved",
+  "change": "The fast compiler is now the normal typescript package.",
+  "old": "@typescript/native-preview, tsgo",
+  "new": "typescript, tsc",
+  "keywords": [
+   "@typescript/native-preview",
+   "native-preview",
+   "tsgo"
+  ],
+  "source": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+  "quote": "Until now, most developers have installed TypeScript 7 via the @typescript/native-preview package."
+ }
+]

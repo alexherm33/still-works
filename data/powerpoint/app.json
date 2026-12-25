@@ -1,0 +1,28 @@
+{
+  "id": "powerpoint",
+  "name": "PowerPoint",
+  "latestStable": "365",
+  "checked": "2026-12-25",
+  "rolling": "365",
+  "rollingLabel": "Microsoft 365",
+  "releasesSource": "https://learn.microsoft.com/en-us/lifecycle/products/microsoft-office-2016",
+  "aliases": {},
+  "detect": {
+    "stack": "office",
+    "names": ["powerpoint", "power point", "microsoft powerpoint", "ms powerpoint"],
+    "mentions": ["powerpoint", "power point", "microsoft powerpoint", "ms powerpoint", "office", "microsoft office"],
+    "topics": ["powerpoint"],
+    "terms": ["slide", "slides", "presentation", "animation", "transition", "template", "microsoft", "morph", "presentatie", "presentaties", "dia's"],
+    "channels": ["kevin stratvert", "technology for teachers and students", "teacher's tech", "leila gharani", "one skill powerpoint", "powerpoint school"],
+    "negative": ["google slides"]
+  },
+  "releases": [
+    ["2010","2010-07-15"],
+    ["2013","2013-01-09"],
+    ["2016","2015-09-22"],
+    ["2019","2018-09-24"],
+    ["2021","2021-10-05"],
+    ["2024","2024-10-01"],
+    ["365","2024-10-01"]
+  ]
+}

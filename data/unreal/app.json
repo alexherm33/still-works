@@ -1,0 +1,89 @@
+{
+  "id": "unreal",
+  "name": "Unreal Engine",
+  "latestStable": "5.9",
+  "checked": "2026-12-25",
+  "offByDefault": true,
+  "releasesSource": "https://forums.unrealengine.com/ (Epic release announcements)",
+  "releases": [
+    ["4.20", "2018-07-17"],
+    ["4.22", "2019-03-25"],
+    ["4.24", "2019-12-09"],
+    ["4.25", "2020-05-05"],
+    ["4.26", "2020-12-03"],
+    ["4.27", "2021-08-19"],
+    ["5.0", "2022-04-05"],
+    ["5.1", "2022-11-15"],
+    ["5.2", "2023-05-11"],
+    ["5.3", "2023-09-06"],
+    ["5.4", "2024-04-23"],
+    ["5.5", "2024-11-12"],
+    ["5.6", "2025-06-03"],
+    ["5.7", "2025-11-12"],
+    ["5.8", "2026-06-17"],
+    ["5.9", "2026-12-10"]
+  ],
+  "aliases": {
+    "4.21": "4.20",
+    "4.23": "4.22"
+  },
+  "detect": {
+    "bareVersions": true,
+    "topics": ["unreal-engine4","unreal-engine5","unrealengine"],
+    "names": [
+      "unreal engine",
+      "ue4",
+      "ue5",
+      "ue 4",
+      "ue 5",
+      "unreal 4",
+      "unreal 5",
+      "unreal editor",
+      "unreal"
+    ],
+    "mentions": [
+      "unreal engine",
+      "unreal",
+      "ue"
+    ],
+    "ambiguous": [
+      "unreal"
+    ],
+    "terms": [
+      "blueprint",
+      "blueprints",
+      "nanite",
+      "lumen",
+      "niagara",
+      "metahuman",
+      "sequencer",
+      "game dev",
+      "gamedev",
+      "game development",
+      "level design",
+      "landscape",
+      "c++",
+      "virtual production",
+      "quixel",
+      "megascans"
+    ],
+    "channels": [
+      "unreal engine",
+      "unreal sensei",
+      "mathew wadstein",
+      "ryan laley",
+      "gorka games",
+      "smart poly",
+      "william faucher",
+      "matt aspland",
+      "ask a dev"
+    ],
+    "negative": [
+      "unreal tournament",
+      "reaction",
+      "so unreal",
+      "gameplay walkthrough",
+      "trailer reaction"
+    ]
+  }
+}

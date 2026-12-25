@@ -1,0 +1,211 @@
+import type { AppConfig, Segment, VersionFinding, TutorialInfo } from './types.ts';
+import { isLinkLine } from './detect.ts';
+import { digitsFromWords, escapeRegExp, excerpt, findPhrase } from './text.ts';
+
+const DAY = 86_400_000;
+/** A version in the description or transcript may be this much newer than the video (alphas and betas). */
+const BETA_WINDOW_DAYS = 365;
+
+export const versionIndex = (app: AppConfig, version: string): number => app.releases.findIndex(([v]) => v === version);
+
+/** Negative when a is older than b. Order comes from the release list, because "2023.2" is older than "6.0" in Unity. */
+export const compareVersions = (app: AppConfig, a: string, b: string): number => versionIndex(app, a) - versionIndex(app, b);
+
+export const releaseDate = (app: AppConfig, version: string): string => app.releases[versionIndex(app, version)]?.[1] ?? '';
+
+/** "2026-12-25" becomes "Dec 2026". */
+export const monthOf = (iso: string): string => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** How a version is shown: "3.10", or "Oct 2021" for applications without version numbers. */
+export function versionLabel(app: AppConfig, version: string): string {
+  const [year, month] = version.split('-');
+  return app.continuous && month ? `${MONTHS[Number(month) - 1]} ${year}` : version;
+}
+
+/** True for videos from before the first release in the data file. */
+export const isBeforeList = (app: AppConfig, iso: string): boolean => Date.parse(iso) < Date.parse(app.releases[0]![1]);
+
+/** The newest release that existed on a date. Older videos get the first release in the list. */
+export function versionAtDate(app: AppConfig, iso: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  if (isBeforeList(app, iso)) return app.releases[0]![0];
+  let best = '';
+  let bestDate = -Infinity;
+  for (const [v, d] of app.releases) {
+    const released = Date.parse(d);
+    if (released <= t && released >= bestDate) { best = v; bestDate = released; }
+  }
+  return best;
+}
+
+interface Resolved { version: string; approximate: boolean }
+
+/** Turns a written version ("2.8", "3.4.1", "Godot 4", "6000.0") into a known release. */
+export function resolveVersion(app: AppConfig, written: string, published = ''): Resolved | null {
+  const raw = written.toLowerCase().replace(/^v/, '').replace(/(?<=\d)[a-c]$/, '').replace(/\.x$/, '').replace(/(?<=\.\d)x$/, '');
+  const parts = raw.split('.');
+  const minor = parts.slice(0, 2).join('.');
+  const known = (v: string) => versionIndex(app, v) >= 0;
+  if (app.continuous) return null;
+
+  if (raw === app.rolling) {
+    const then = published ? versionAtDate(app, published) : raw;
+    return { version: then, approximate: then !== raw };
+  }
+  if (known(raw)) return { version: raw, approximate: false };
+
+  if (parts.length > 1) {
+    if (app.seriesPrefixes?.includes(minor)) return fromSeries(app, (v) => v.startsWith(minor), published);
+    if (known(minor)) return { version: minor, approximate: false };
+    const alias = app.aliases[minor];
+    if (alias) return { version: alias, approximate: false };
+    const closest = app.floor ? app.releases.filter(([v]) => { const [a, b = '0'] = v.split('.'); return a === parts[0] && Number(b) <= Number(parts[1]); }).at(-1) : undefined;
+    return closest ? { version: closest[0], approximate: false } : null;
+  }
+  return fromSeries(app, (v) => v.split('.')[0] === raw, published);
+}
+
+function fromSeries(app: AppConfig, inSeries: (v: string) => boolean, published: string): Resolved | null {
+  const members = app.releases.filter(([v]) => inSeries(v));
+  if (!members.length) return null;
+  const t = Date.parse(published);
+  const available = Number.isNaN(t) ? [] : members.filter(([, d]) => Date.parse(d) <= t);
+  if (available.length) return { version: available.at(-1)![0], approximate: true };
+  if (Number.isNaN(t)) return { version: members.at(-1)![0], approximate: true };
+  // Nothing of this series existed yet: accept a beta, but not "Blender 4 Beginners" from 2021.
+  const first = members[0]!;
+  if (first === app.releases[0] && t < Date.parse(first[1])) return { version: first[0], approximate: true };
+  return Date.parse(first[1]) <= t + BETA_WINDOW_DAYS * DAY ? { version: first[0], approximate: true } : null;
+}
+
+export interface Mention { version: string; approximate: boolean; index: number; length: number; group: number }
+
+const NUMBER = String.raw`\d{1,4}(?:\.\d{1,2}){0,2}(?:\.?x)?[a-c]?`;
+/** Measurements: "4.5 minutes", "2.8 million". */
+const MEASURE = String.raw`(?!\s*(?:%|(?:k|m|mb|gb|cm|mm|km|meters?|metres?|units?|sec(?:ond)?s?|min(?:ute)?s?|hours?|hrs?|days?|weeks?|months?|years?|million|thousand|percent|dollars?|euros?|times|fps|px)\b))`;
+/** Countable things: "Blender 5 tips". Only for whole numbers with a space before them, so "UE5 tips" and "Blender 2.8 tips" stay versions. */
+const COUNTED = String.raw`(?:(?<=\.\d{1,2}(?:\.?x|[a-c])?)|(?<=[a-z]\d{1,2})|(?!\s*(?:tips|tricks|things|ways|steps|secrets|(?:\w+\s+)?mistakes|questions|exercises|functions|formulas|programs|models|projects|tutorials|add-?ons|assets|shortcuts|tools|modifiers|examples|free)\b))`;
+const UNIT = MEASURE + COUNTED;
+
+/** Finds versions that are clearly tied to the application's name, plus lists and ranges that follow ("Blender 2.8, 2.9 and 3.0"). */
+export function findMentions(app: AppConfig, text: string, published = ''): Mention[] {
+  const names = [...app.detect.mentions].sort((a, b) => b.length - a.length).map((n) => escapeRegExp(n).replace(/ /g, '\\s+')).join('|');
+  const lead = new RegExp(`(?<![\\w@/.])(?:${names})(?:\\s+3d)?(?:\\s*[(\\[]?\\s*\\b(?:version|ver\\.?|release|lts|beta|alpha))?\\s*[-–:(\\[|@]?\\s*v?(${NUMBER})(?![\\w])(?!\\.\\d)${UNIT}`, 'gi');
+  const next = new RegExp(`^\\s*(?:\\+|lts)?\\s*(,|/|&|\\+|and|or|to|through|until|up to|-|–|—)\\s*(?:(?:${names})\\s*)?v?(\\d{1,4}\\.\\d{1,2}(?:\\.\\d{1,2})?(?:\\.?x)?)(?![\\w])(?!\\.\\d)${UNIT}`, 'i');
+  const found: Mention[] = [];
+  let group = 0;
+  for (const m of text.matchAll(lead)) {
+    const written = m[1]!;
+    const at = m.index + m[0].lastIndexOf(written);
+    const first = resolveVersion(app, written, published);
+    if (!first) continue;
+    group++;
+    found.push({ ...first, index: at, length: written.length, group });
+    let end = at + written.length;
+    let previous = first.version;
+    for (let n: RegExpExecArray | null; (n = next.exec(text.slice(end))); ) {
+      const more = resolveVersion(app, n[2]!, published);
+      if (!more) break;
+      const span = { index: end, length: n[0].length, group };
+      if (/^(to|through|until|up to|-|–|—)$/i.test(n[1]!)) {
+        for (let i = versionIndex(app, previous) + 1; i < versionIndex(app, more.version); i++) found.push({ version: app.releases[i]![0], approximate: false, ...span });
+      }
+      found.push({ ...more, ...span });
+      previous = more.version;
+      end += n[0].length;
+    }
+  }
+  return found;
+}
+
+/** "Blender Beginner Tutorial 2.8": in a title a decimal that is a real release counts without the name right before it. */
+function bareInTitle(app: AppConfig, title: string, published: string): Mention[] {
+  const re = new RegExp(`(?<![\\w.:$€#])v?(\\d{1,4}\\.\\d{1,2}(?:\\.\\d{1,2})?(?:\\.?x)?)(?![\\w:])(?!\\.\\d)${UNIT}`, 'gi');
+  return [...title.matchAll(re)].flatMap((m, group) => {
+    const r = resolveVersion(app, m[1]!, published);
+    return r ? [{ ...r, index: m.index, length: m[0].length, group }] : [];
+  });
+}
+
+/** Talking about another version than the one in use: "unlike Blender 2.7", "in older versions like ...". */
+const COMPARISON = /\b(unlike|before|prior to|older?|previous(?:ly)?|used to|earlier|back in|since|than|instead of|coming from|not|upgrade from|switched from|was in|until)\b[^.!?]{0,40}$/i;
+const IN_USE = /\b(using|use|i'm in|i am in|we're in|we are in|running|recorded in|recorded with|made in|made with|made for|working in|works? (?:in|with)|for|this is|version|welcome to|in)\b[^.!?]{0,25}$/i;
+
+export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Segment[]): VersionFinding {
+  const { published } = video;
+  if (app.living) return { source: 'date', versions: ['now'], approximate: false, snippet: published.slice(0, 10) };
+  if (app.continuous) return fromDate(app, published);
+  const uploaded = Date.parse(published);
+  const plausible = (m: Mention) => Number.isNaN(uploaded) || Date.parse(releaseDate(app, m.version)) <= uploaded + BETA_WINDOW_DAYS * DAY;
+  const finding = (source: VersionFinding['source'], mentions: Mention[], snippet: string, start?: number): VersionFinding => ({
+    source, snippet, ...(start === undefined ? {} : { start }),
+    versions: [...new Set(mentions.map((m) => m.version))].sort((a, b) => compareVersions(app, a, b)),
+    approximate: mentions.every((m) => m.approximate),
+    ...(mentions.every((m) => m.approximate) && isBeforeList(app, published) ? { beforeList: true } : {}),
+  });
+
+  const named = findMentions(app, video.title, published);
+  const inTitle = named.length || !app.detect.bareVersions ? named : bareInTitle(app, video.title, published).filter(plausible);
+  if (inTitle.length) return refine(app, finding('title', inTitle, video.title), video, segments);
+
+  for (const line of video.description.split('\n')) {
+    if (isLinkLine(line)) continue;
+    const mentions = findMentions(app, line, published).filter((m) => plausible(m) && !COMPARISON.test(line.slice(0, m.index)));
+    if (mentions.length) return finding('description', mentions, line.trim());
+  }
+
+  const spoken = spokenVersion(app, segments, published, plausible);
+  if (spoken) return finding('transcript', [spoken.mention], spoken.snippet, spoken.start);
+
+  const old = legacyVersion(app, published, segments);
+  return old ?? fromDate(app, published);
+}
+
+function fromDate(app: AppConfig, published: string): VersionFinding {
+  const estimate = versionAtDate(app, published);
+  if (!estimate) return { source: 'none', versions: [], approximate: false, snippet: '' };
+  return { source: 'date', versions: [estimate], approximate: !app.continuous, snippet: published.slice(0, 10), ...(isBeforeList(app, published) ? { beforeList: true } : {}) };
+}
+
+/** Python 2 was still taught years after Python 3 came out, so for older tutorials the code itself is the better witness. */
+function legacyVersion({ legacy }: AppConfig, published: string, segments: Segment[]): VersionFinding | null {
+  if (!legacy || Date.parse(published) >= Date.parse(legacy.until)) return null;
+  for (const { text, start } of segments) {
+    const sign = legacy.signs.map((s) => findPhrase(text, s)[0]).find(Boolean);
+    if (sign) return { source: 'date', versions: [legacy.version], approximate: true, sign: sign[0], snippet: excerpt(text, sign.index, sign[0].length), start };
+  }
+  return null;
+}
+
+/** "Godot 4" in the title and "Godot 4.2" in the description: keep the exact one. */
+function refine(app: AppConfig, finding: VersionFinding, video: TutorialInfo, segments: Segment[]): VersionFinding {
+  if (!finding.approximate) return finding;
+  const series = finding.versions[0]!.split('.')[0];
+  const exact = detectVersion(app, { ...video, title: '' }, segments);
+  const usable = !exact.approximate && exact.versions.length > 0 && exact.versions.every((v) => v.split('.')[0] === series);
+  return usable ? exact : finding;
+}
+
+function spokenVersion(app: AppConfig, segments: Segment[], published: string, plausible: (m: Mention) => boolean) {
+  if (!segments.length) return null;
+  const tally = new Map<string, { score: number; mention: Mention; snippet: string; start: number }>();
+  segments.forEach((seg, i) => {
+    // Join with the next line: captions often break between "blender" and "2.8".
+    const own = digitsFromWords(seg.text);
+    const text = `${own} ${digitsFromWords(segments[i + 1]?.text ?? '')}`;
+    for (const mention of findMentions(app, text, published)) {
+      if (mention.index > own.length + 12 || !plausible(mention)) continue;
+      if (mention.index > own.length && findMentions(app, digitsFromWords(segments[i + 1]!.text), published).length) continue;
+      const before = `${digitsFromWords(segments[i - 1]?.text ?? '')} ${text.slice(0, mention.index)}`;
+      if (COMPARISON.test(before)) continue;
+      const score = (IN_USE.test(before) ? 3 : 1) - (mention.approximate ? 0.5 : 0);
+      const entry = tally.get(mention.version);
+      if (entry) entry.score += score;
+      else tally.set(mention.version, { score, mention, snippet: excerpt(text, mention.index, mention.length), start: seg.start });
+    }
+  });
+  const ranked = [...tally.values()].sort((a, b) => b.score - a.score || compareVersions(app, b.mention.version, a.mention.version));
+  return ranked[0] ?? null;
+}

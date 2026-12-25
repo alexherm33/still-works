@@ -1,0 +1,166 @@
+[
+ {
+  "id": "deep",
+  "area": "Web components",
+  "severity": "breaking",
+  "change": "::shadow and /deep/ no longer reach inside a component.",
+  "old": "::shadow, /deep/",
+  "new": "::part(), or CSS variables",
+  "keywords": [
+   "/deep/",
+   "::shadow"
+  ],
+  "source": "https://developer.chrome.com/blog/remove-shadow-piercing",
+  "quote": "you cannot use the shadow-piercing selectors ::shadow and /deep/ to style content inside of a shadow root"
+ },
+ {
+  "id": "grid-gap",
+  "area": "Grid",
+  "severity": "minor",
+  "change": "The space between columns and rows has a shorter name, which works in flexbox too.",
+  "old": "grid-gap, grid-column-gap",
+  "new": "gap, column-gap, row-gap",
+  "keywords": [
+   "grid-gap",
+   "grid-column-gap",
+   "grid-row-gap"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/gap",
+  "quote": "Early versions of the CSS grid specification called this property grid-gap."
+ },
+ {
+  "id": "float-layout",
+  "area": "Layout",
+  "severity": "minor",
+  "change": "Columns made with float are an old technique.",
+  "old": "float: left for columns, clearfix",
+  "new": "flexbox or grid",
+  "keywords": [
+   "clearfix",
+   "clear fix",
+   "float layout",
+   "floated columns",
+   "columns with float"
+  ],
+  "excludes": [
+   "display: flex",
+   "display: grid",
+   "flexbox"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Floats",
+  "quote": "Using floats in this way should be regarded as a legacy technique."
+ },
+ {
+  "id": "word-wrap",
+  "area": "Text",
+  "severity": "minor",
+  "change": "word-wrap was renamed.",
+  "old": "word-wrap",
+  "new": "overflow-wrap",
+  "keywords": [
+   "word-wrap"
+  ],
+  "excludes": [
+   "overflow-wrap"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-wrap",
+  "quote": "It has since been renamed to overflow-wrap, with word-wrap being an alias."
+ },
+ {
+  "id": "word-break",
+  "area": "Text",
+  "severity": "minor",
+  "change": "word-break: break-word is outdated for breaking long words.",
+  "old": "word-break: break-word",
+  "new": "overflow-wrap: anywhere",
+  "keywords": [
+   "word-break: break-word",
+   "word-break:break-word"
+  ],
+  "excludes": [
+   "overflow-wrap"
+  ],
+  "source": "https://www.w3.org/TR/css-text-3/",
+  "quote": "a deprecated break-word keyword"
+ },
+ {
+  "id": "clip",
+  "area": "Cutting out",
+  "severity": "minor",
+  "change": "clip only works on positioned elements and is outdated.",
+  "old": "clip: rect(…)",
+  "new": "clip-path",
+  "keywords": [
+   "clip: rect",
+   "clip:rect"
+  ],
+  "excludes": [
+   "clip-path"
+  ],
+  "source": "https://www.w3.org/TR/css-masking-1/",
+  "quote": "Authors are encouraged to use the clip-path property instead."
+ },
+ {
+  "id": "page-break",
+  "area": "Printing",
+  "severity": "minor",
+  "change": "Page breaks have a shorter name.",
+  "old": "page-break-before, page-break-inside",
+  "new": "break-before, break-inside",
+  "keywords": [
+   "page-break-before",
+   "page-break-after",
+   "page-break-inside"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/page-break-before",
+  "quote": "This property has been replaced by the break-before property."
+ },
+ {
+  "id": "device-width",
+  "area": "Media queries",
+  "severity": "minor",
+  "change": "Rules for the size of the device are outdated. Use the size of the window.",
+  "old": "@media (max-device-width: …)",
+  "new": "@media (max-width: …)",
+  "keywords": [
+   "max-device-width",
+   "min-device-width",
+   "device-width:",
+   "device-aspect-ratio"
+  ],
+  "source": "https://www.w3.org/TR/mediaqueries-4/",
+  "quote": "The following media features are deprecated."
+ },
+ {
+  "id": "media-types",
+  "area": "Media queries",
+  "severity": "minor",
+  "change": "Media types for phones and televisions are outdated.",
+  "old": "@media handheld, tv, projection",
+  "new": "@media screen with a width",
+  "keywords": [
+   "@media handheld",
+   "@media tv",
+   "@media projection",
+   "\"handheld\""
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media",
+  "quote": "they were deprecated in Media Queries 4 and shouldn't be used"
+ },
+ {
+  "id": "overlay",
+  "area": "Scrolling",
+  "severity": "minor",
+  "change": "overlay now does the same as auto.",
+  "old": "overflow: overlay",
+  "new": "overflow: auto, with scrollbar-gutter if needed",
+  "keywords": [
+   "overflow: overlay",
+   "overflow:overlay",
+   "overflow-y: overlay",
+   "overflow-y:overlay"
+  ],
+  "source": "https://www.w3.org/TR/css-overflow-3/",
+  "quote": "User agents must also support the overlay keyword as a legacy value alias of auto."
+ }
+]

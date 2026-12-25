@@ -1,0 +1,316 @@
+[
+ {
+  "id": "truncate-only-2008",
+  "version": "2008",
+  "area": "Backups",
+  "severity": "breaking",
+  "change": "The log can no longer be emptied with BACKUP LOG.",
+  "old": "BACKUP LOG … WITH TRUNCATE_ONLY",
+  "new": "ALTER DATABASE … SET RECOVERY SIMPLE",
+  "keywords": [
+   "with truncate_only",
+   "with truncate only",
+   "with no_log"
+  ],
+  "excludes": [
+   "recovery simple",
+   "simple recovery"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2008/ms144262(v=sql.100)",
+  "quote": "BACKUP LOG WITH TRUNCATE_ONLY None. The transaction log is automatically truncated when the database is using the simple recovery model."
+ },
+ {
+  "id": "dump-2008",
+  "version": "2008",
+  "area": "Backups",
+  "severity": "breaking",
+  "change": "DUMP and LOAD were removed.",
+  "old": "DUMP DATABASE, DUMP TRANSACTION",
+  "new": "BACKUP DATABASE, BACKUP LOG",
+  "keywords": [
+   "dump transaction",
+   "dump tran"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2008/ms144262(v=sql.100)",
+  "quote": "DUMP statement BACKUP"
+ },
+ {
+  "id": "surface-area-2008",
+  "version": "2008",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The Surface Area Configuration tool was removed.",
+  "old": "SQL Server Surface Area Configuration",
+  "new": "Management Studio: right-click the server, then Facets",
+  "keywords": [
+   "surface area configuration"
+  ],
+  "excludes": [
+   "facets",
+   "facet"
+  ],
+  "also": {
+   "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/surface-area-configuration",
+   "quote": "Enabling and disabling SQL Server features can be configured using facets in SQL Server Management Studio."
+  },
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2008/ms144262(v=sql.100)",
+  "quote": "The Surface Area Configuration Tool is discontinued for SQL Server 2008."
+ },
+ {
+  "id": "dboption-2012",
+  "version": "2012",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The procedure for database options was removed.",
+  "old": "sp_dboption",
+  "new": "ALTER DATABASE … SET",
+  "keywords": [
+   "sp_dboption"
+  ],
+  "excludes": [
+   "alter database"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "sp_dboption ALTER DATABASE"
+ },
+ {
+  "id": "raiserror-2012",
+  "version": "2012",
+  "area": "Errors",
+  "severity": "breaking",
+  "change": "RAISERROR needs brackets now.",
+  "old": "RAISERROR 50001 'text'",
+  "new": "RAISERROR ('text', 16, 1), or THROW",
+  "keywords": [
+   "raiserror 50001",
+   "raiserror 50000",
+   "raiserror 99999",
+   "raiserror 13000",
+   "raiserror 14000",
+   "raiserror 20001",
+   "raiserror @"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "RAISERROR in the format RAISERROR integer 'string' is discontinued."
+ },
+ {
+  "id": "compute-2012",
+  "version": "2012",
+  "area": "Totals",
+  "severity": "breaking",
+  "change": "COMPUTE for totals was removed.",
+  "old": "COMPUTE SUM(…) BY",
+  "new": "GROUP BY with ROLLUP",
+  "keywords": [
+   "compute by",
+   "compute sum(",
+   "compute avg("
+  ],
+  "excludes": [
+   "rollup"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "COMPUTE / COMPUTE BY Use ROLLUP"
+ },
+ {
+  "id": "star-join-2012",
+  "version": "2012",
+  "area": "Joining tables",
+  "severity": "breaking",
+  "change": "The short signs for outer joins were removed.",
+  "old": "WHERE a.id *= b.id",
+  "new": "LEFT JOIN … ON a.id = b.id",
+  "keywords": [
+   ".id *=",
+   ".id =*"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "Use of *= and =* Use ANSI join syntax."
+ },
+ {
+  "id": "fastfirstrow-2012",
+  "version": "2012",
+  "area": "Speed",
+  "severity": "breaking",
+  "change": "The FASTFIRSTROW hint was removed.",
+  "old": "FASTFIRSTROW",
+  "new": "OPTION (FAST n)",
+  "keywords": [
+   "fastfirstrow"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "FASTFIRSTROW hint OPTION (FAST n)."
+ },
+ {
+  "id": "databaseproperty-2012",
+  "version": "2012",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The function to read a database setting was replaced.",
+  "old": "DATABASEPROPERTY()",
+  "new": "DATABASEPROPERTYEX()",
+  "keywords": [
+   "databaseproperty("
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "DATABASEPROPERTY DATABASEPROPERTYEX"
+ },
+ {
+  "id": "sql-mail-2012",
+  "version": "2012",
+  "area": "Mail",
+  "severity": "breaking",
+  "change": "SQL Mail was removed.",
+  "old": "SQL Mail",
+  "new": "Database Mail",
+  "keywords": [
+   "sql mail",
+   "xp_sendmail"
+  ],
+  "excludes": [
+   "database mail",
+   "sp_send_dbmail"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "Use Database Mail Instead of SQL Mail"
+ },
+ {
+  "id": "backup-password-2012",
+  "version": "2012",
+  "area": "Backups",
+  "severity": "breaking",
+  "change": "A backup can no longer have its own password.",
+  "old": "BACKUP DATABASE … WITH PASSWORD",
+  "new": "No direct replacement",
+  "keywords": [
+   "backup database",
+   "backup log"
+  ],
+  "requires": [
+   "with password",
+   "mediapassword"
+  ],
+  "source": "https://learn.microsoft.com/en-us/previous-versions/sql/sql-server-2012/ms144262(v=sql.110)",
+  "quote": "BACKUP { DATABASE | LOG } WITH PASSWORD and BACKUP { DATABASE | LOG } WITH MEDIAPASSWORD are discontinued."
+ },
+ {
+  "id": "hash-2016",
+  "version": "2016",
+  "area": "Encrypting",
+  "severity": "minor",
+  "change": "Older ways to make a hash are being phased out.",
+  "old": "HASHBYTES('MD5', …), HASHBYTES('SHA1', …)",
+  "new": "HASHBYTES('SHA2_256', …)",
+  "keywords": [
+   "hashbytes('md5'",
+   "hashbytes('sha1'",
+   "hashbytes('sha'",
+   "hashbytes('md2'"
+  ],
+  "excludes": [
+   "sha2_256",
+   "sha2_512"
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/t-sql/functions/hashbytes-transact-sql",
+  "quote": "The MD2, MD4, MD5, SHA, and SHA1 algorithms are deprecated starting with SQL Server 2016 (13.x)."
+ },
+ {
+  "id": "activex-2016",
+  "version": "2016",
+  "area": "Planned jobs",
+  "severity": "breaking",
+  "change": "Jobs can no longer run ActiveX scripts.",
+  "old": "ActiveX script in a job step",
+  "new": "A command line or PowerShell script",
+  "keywords": [
+   "activex script",
+   "activexscripting"
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+  "quote": "ActiveX subsystem is discontinued. Use command line or PowerShell scripts instead."
+ },
+ {
+  "id": "level-90-2016",
+  "version": "2016",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The mode for SQL Server 2005 was removed.",
+  "old": "COMPATIBILITY_LEVEL = 90",
+  "new": "100 or higher",
+  "keywords": [
+   "compatibility_level = 90",
+   "compatibility level 90",
+   "sp_dbcmptlevel"
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+  "quote": "Compatibility level 90 is discontinued."
+ },
+ {
+  "id": "hadoop-2022",
+  "version": "2022",
+  "area": "Data from elsewhere",
+  "severity": "breaking",
+  "change": "Hadoop as a source of data was removed.",
+  "old": "TYPE = HADOOP",
+  "new": "A new external data source with abs or adls",
+  "keywords": [
+   "type = hadoop",
+   "type=hadoop"
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+  "quote": "In SQL Server 2022 (16.x) and later versions, Hadoop external data sources are no longer supported."
+ },
+ {
+  "id": "stretch-2022",
+  "version": "2022",
+  "area": "Data from elsewhere",
+  "severity": "breaking",
+  "change": "Moving old rows to Azure with Stretch Database was stopped in every version.",
+  "old": "Stretch Database, REMOTE_DATA_ARCHIVE",
+  "new": "No direct replacement",
+  "keywords": [
+   "stretch database",
+   "remote_data_archive",
+   "stretchdb"
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+  "quote": "In July 2024, Stretch Database was discontinued in all supported versions of SQL Server."
+ },
+ {
+  "id": "linked-2025",
+  "version": "2025",
+  "area": "Data from elsewhere",
+  "severity": "moved",
+  "change": "Connections to another server are encrypted by default and fail without a valid certificate, unless you set Encrypt in the connection.",
+  "old": "sp_addlinkedserver without Encrypt",
+  "new": "The same, with the Encrypt parameter",
+  "keywords": [
+   "sp_addlinkedserver",
+   "linked server"
+  ],
+  "excludes": [
+   "encrypt="
+  ],
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/breaking-changes-to-database-engine-features-in-sql-server-2025",
+  "quote": "existing linked server configurations might fail"
+ },
+ {
+  "id": "quality-2025",
+  "version": "2025",
+  "area": "Tools",
+  "severity": "breaking",
+  "change": "Data Quality Services and Master Data Services were removed.",
+  "old": "Data Quality Services, Master Data Services",
+  "new": "No direct replacement",
+  "keywords": [
+   "data quality services",
+   "master data services"
+  ],
+  "also": {
+   "url": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+   "quote": "Master Data Services (MDS) is removed in SQL Server 2025 (17.x)."
+  },
+  "source": "https://learn.microsoft.com/en-us/sql/database-engine/discontinued-database-engine-functionality-in-sql-server",
+  "quote": "Data Quality Services (DQS) is removed in SQL Server 2025 (17.x)."
+ }
+]

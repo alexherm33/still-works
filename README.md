@@ -1,0 +1,189 @@
+# Still Works?
+
+A Chrome extension that shows whether a tutorial still works in the version of the software you use.
+
+| Group | Applications |
+|---|---|
+| Coding | React, React Router, Next.js, Tailwind CSS, TypeScript, JavaScript, HTML, CSS, Python, Node.js, VS Code |
+| Databases (SQL) | MySQL, PostgreSQL, SQL Server |
+| Office | Excel, Word, PowerPoint, Google Sheets, Google Docs, Notion |
+| 3D and games (off by default) | Blender, Unity, Unreal Engine, Godot |
+
+| Website | What you get |
+|---|---|
+| YouTube | A badge under the video title, and the version next to search results |
+| Stack Overflow | A badge above every answer |
+| Reddit | A badge on the post, and on a reply only when something in it changed |
+| Any other page, such as a blog or course | Click the extension's icon to check the page you have open |
+
+The badge gives one of four answers: *Still works*, *Some steps probably changed*, *Mostly outdated* or *Not enough information*. Click it to see why, with the exact spots, comments, links to the official source and, for many coding changes, the old and new code.
+
+No badge? Click the extension's icon. It says why, for example because a Stack Overflow question is only about PHP, and lets you choose an application to check the page anyway.
+
+There is no account, server or tracking. Everything runs in your browser.
+
+## Load it in Chrome
+
+You need [Node.js](https://nodejs.org/) 22.18 or newer to build it.
+
+1. In this folder, run `npm install` and then `npm run build`.
+2. Open `chrome://extensions` and switch on **Developer mode**.
+3. Click **Load unpacked** and choose the folder `dist/extension`.
+4. The options page opens. Choose your applications and versions. Until you do, it uses the latest stable version in the data file.
+
+After changing code or data, run `npm run build` again, press the reload arrow on `chrome://extensions`, and reload the tabs you have open. A tab that you forget says so itself: the next video, or a click on the icon, shows a button to reload that page. To open the options later, right-click the icon and choose **Options**.
+
+## Set your versions
+
+Choose them in the options, or choose the `package.json` of a project there. That sets React, React Router, Next.js, Tailwind CSS and TypeScript. The file is read in the options page and is not stored or sent anywhere. A version that cannot be read, such as `workspace:*`, is reported and left as it was.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| Access to `www.youtube.com` | Reads the open video's title, description, tags, transcript and loaded comments, and the titles and dates in search results, and shows the answers. It covers the whole site because YouTube moves between pages without reloading. |
+| Access to `stackoverflow.com/questions` | Reads the open question and its answers, and shows a badge above each answer. |
+| Access to `www.reddit.com` | Reads the open post and its loaded replies. It covers the whole site for the same reason as YouTube. |
+| `activeTab` | Clicking the icon gives access to the tab you are looking at, until you leave that page. This is why it needs no permission for all websites. |
+| `scripting` | Needed to start the check in that tab after the click. |
+| `storage` | Remembers your versions and earlier YouTube results on this computer. |
+| `localhost` and `127.0.0.1` (optional) | Only requested when you switch on a local AI model. |
+
+YouTube videos, YouTube search results, Stack Overflow and Reddit can each be switched off in the options.
+
+## How the answer is decided
+
+It looks for the tutorial's version in the title, then the description, then the transcript or text. If none is named, it estimates one from the date. Then it takes the changes released **after** that version, up to yours, and searches the transcript or text for them. The title of a video counts too.
+
+VS Code, Google Sheets, Google Docs and Notion update themselves, so there is no version to compare. For those, the date of the tutorial takes its place.
+
+**JavaScript, HTML and CSS** have no versions to compare, and browsers keep running most old code. So everything outdated on the list counts, whatever the date of the tutorial. Things that browsers still accept are shown and counted in the badge, such as `Still works  JavaScript, 2 outdated`, but do not change the answer. Things that were removed do, by the same rules as below. A question about jQuery, Angular, Vue, Bootstrap or another framework with its own versions gets no badge for the bare language.
+
+**SQL** is different in every database, so there is a list per database. For a video that only says "SQL", the database that is clearly named most in the transcript is used. If there is none, and for a question that only says "SQL", there is no badge: click the icon and choose the database.
+
+Every change has a severity: `breaking` (removed or replaced), `moved` (somewhere else, or works differently) or `minor` (renamed, or being phased out). Mentioning the same change twice counts once. The first rule that fits wins:
+
+1. **No version and no date**: *Not enough information*. If the text does mention something from the change list, the answer is *Some steps probably changed* with low confidence.
+2. **Mostly outdated**: at least 3 `breaking` changes are mentioned, or 2 if two different commenters also report problems.
+3. **Some steps probably changed**: at least 1 `breaking` or `moved` match, or 3 `minor` ones, or two commenters who report problems, or the tutorial is from before a full redesign (`baseline` in the data, such as Blender 2.80).
+4. **Still works**: the versions are the same, or everything was read and nothing above applied. Tutorials from before the first release in the data file are the exception: if nothing is found there, the answer is rule 5.
+5. **Not enough information**: anything else, such as a version difference without a transcript.
+
+A version gap alone can never give *Mostly outdated*.
+
+**Confidence** starts high and drops one level for each of these: only a series is named ("Python 3"), several versions are named, the transcript is missing or unreadable, or the page was edited more than half a year after it was published. An estimated version always means low. *Still works* because nothing was found is medium at most.
+
+**Written tutorials** that show both the old and the new way count as up to date for that change.
+
+**Several applications in one tutorial.** React, React Router, Next.js, Tailwind CSS and Node.js are often used together, as are the Microsoft apps and the Google apps. Another application is checked too when it is named in the title, tags or description, or at least twice in the text. It has its own part in the panel. It can raise the answer to *Some steps probably changed*, but never to *Mostly outdated*. A single mention in passing does not count.
+
+**Other languages.** Names from code are the same everywhere, so for the coding languages, libraries and databases on the list they are also searched in transcripts that are not in English. What is found counts. If nothing is found, the answer is *Not enough information*, because that proves nothing.
+
+**Old lists.** Every list has the date on which it was last checked, and the panel shows it. After half a year the panel warns you, and *Still works* gets a lower confidence.
+
+**Search results** show versions only, such as `React ~18 → 19`, because the transcript is not available there. `~` means estimated. "2 years ago" can be anything between two and three years, so sometimes two versions are shown.
+
+**Tutorials newer than your version** are checked on the new names instead, and never get *Mostly outdated*.
+
+**Comments** only count if they report a problem and also name a newer version or a change from the list.
+
+The rules are in `src/core/verdict.ts`. If you change them, raise `RULES_VERSION` there so old results are thrown away.
+
+## Add or edit changes
+
+Each application has a folder in `data/`. An entry in `changes.json` looks like this:
+
+```json
+{
+  "id": "next-export-14",
+  "version": "14",
+  "area": "Commands",
+  "severity": "breaking",
+  "change": "The next export command was removed.",
+  "old": "next export",
+  "new": "output: 'export' in next.config.js",
+  "keywords": ["next export"],
+  "excludes": ["output: 'export'"],
+  "source": "https://nextjs.org/docs/app/guides/upgrading/version-14",
+  "quote": "The next export command has been removed in favor of output: 'export' config."
+}
+```
+
+- `quote` must be copied exactly from the source page. `npm run check-sources` downloads every page and fails if a sentence is not there.
+- `keywords` are what a tutorial from **before** the change would say. Add likely caption mistakes.
+- `example` is optional: `before` and `after` with code copied from the source page, and `url` when it comes from another official page. `npm run check-sources` confirms this code too.
+- Optional: `newKeywords` (for tutorials newer than the user's version), `requires` and `excludes` (words that must or must not be nearby), `baseline` (affects every older tutorial) and `also` (a second source).
+
+**New release:** run `npm run check-releases` to see which lists are behind. Add the release to `releases` in `app.json`, update `latestStable`, add its changes, and set `checked` to the day on which you compared the list with the official pages.
+
+**New application:** create `data/<id>/app.json` and `changes.json`, and add it to `src/data.ts`. The options page and the website's change list pick it up automatically. The lists of names in this README and in `website/` are written by hand.
+
+These settings in `app.json` are optional:
+
+| Setting | Meaning |
+|---|---|
+| `offByDefault` | Off until the user switches it on. |
+| `continuous` | The application updates itself. `since` is the first month to compare and `checked` the month the list was last checked. Changes use months as versions, such as `"2023-09"`. Update `checked` whenever you review the list. |
+| `codeNames` | The list has names from code, so it is also used for transcripts in other languages. |
+| `npm` | Names of the package in `package.json`. |
+| `living` | A language without versions, such as CSS. Its changes have no `version`, and it has no `releases`. |
+| `family` | A shared name that says too little by itself, with its Stack Overflow tags: "SQL" for the databases. |
+| `floor` | Versions that are not listed count as the closest listed one below: React 18.2 is 18. |
+| `rolling` | A subscription edition that is always the newest, such as Excel 365. |
+| `legacy` | An old version that people kept using, recognised by its code: `raw_input` means Python 2. |
+| `detect.topics` | Stack Overflow tags and subreddits about this application. |
+| `detect.partOf` | The application it is used inside. React Router is part of React, so a title that names both is about React Router. |
+| `detect.stack` | Applications with the same word here are checked together when a tutorial uses several of them. |
+| `detect.notWith` | Frameworks with their own versions. When the title or tags name one, this application is left out. |
+| `detect.bareVersions` | Accept a version in a title without the name in front of it. |
+
+**New website:** everything that depends on how a website is built is in one file per site: `src/youtube/`, `src/sites/stackoverflow.ts` and `src/sites/reddit.ts`. Other pages are read by `src/sites/article.ts`. For a new automatic site, write a reader like those, use it in `src/posts.ts`, add a switch in `src/settings.ts` and `src/options/`, and add the address to `manifest.json`.
+
+## Optional: a local AI model
+
+Off by default, and only used for YouTube. It repairs names that the captions misheard and finds spoken version numbers. It cannot add changes: every answer must match both the captions and the data file, and matches from the model alone never lead to *Mostly outdated*. If it does not respond, you simply get the normal answer.
+
+| Program | Address |
+|---|---|
+| Ollama | `http://localhost:11434/v1` |
+| LM Studio | `http://localhost:1234/v1` |
+
+Ollama refuses browser extensions by default. Set the environment variable `OLLAMA_ORIGINS=chrome-extension://*` and restart Ollama.
+
+## Tests
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests for versions, detection, matching, verdicts, cache and AI checks |
+| `npm run typecheck` | TypeScript check |
+| `npm run check-sources` | Confirms every quote and code example on the official pages |
+| `npm run check-releases` | Shows which lists are behind on the newest releases |
+| `npm run test:browser` | Runs the built extension in your Chrome on real YouTube videos and search results, a Stack Overflow question and articles, and on copies of the page structure of YouTube, Stack Overflow and Reddit |
+| `node tests/browser/try.mjs VIDEO_ID` | Prints what the extension says about a video |
+
+## Website
+
+`npm run build` also writes the website to `dist/website`. It is a static folder that you can put on any web host, or open directly with `index.html`.
+
+## Known limitations
+
+- The list covers common changes, not every one. Office apps have shorter lists than coding apps, because fewer of their changes could be confirmed on an official page.
+- JavaScript, HTML, CSS and SQL rarely remove anything, so most tutorials and answers about them get *Still works*. For the databases that says little about speed or safety.
+- The MySQL list starts at 5.5 (2010), because no official page about older removals could be opened. Older MySQL answers get *Not enough information* when nothing is found. Oracle's public copy of the manual is the source, because dev.mysql.com refuses automated checks.
+- Oracle Database, SQLite and MariaDB have no list.
+- Other packages in a tutorial, such as Redux or Express, have their own versions and are not checked.
+- In-between releases of React, React Router, Next.js, Tailwind CSS and Node.js count as their main version.
+- Only what is **said** in a video or **written** on a page can be matched, not what is only shown in the picture.
+- Menu names are English, so videos about office apps in other languages are not checked. The panel says so.
+- Python, Node.js and the databases have few or no code examples, because their official pages mostly describe changes in words.
+- It reads the transcript by opening YouTube's own transcript panel out of sight, because YouTube's caption files come back empty when requested directly.
+- YouTube, Stack Overflow and Reddit change their pages regularly. When a badge stops appearing, look in the files listed under *New website*.
+- YouTube sometimes stops automated browsers too, after many visits. The checks on real videos fail then; `tests/browser/update.mjs` uses a copy of the page structure and still works.
+- Stack Overflow often stops automated browsers. The browser check visits one real question and skips it when that happens; the rest is tested on a copy of the page structure, signed out.
+- The Reddit reader was tested on a copy of Reddit's structure, because Reddit blocks automated browsers. Old Reddit (`old.reddit.com`) is not supported.
+- On course sites it reads the text on the page, so open the course's own transcript first. Udemy and Coursera lessons need a login and were not tested.
+- Only the English Stack Overflow is supported, not the other Stack Exchange sites. There, click the icon.
+- Only comments and replies that are already loaded are read.
+- Release lists have a first version, such as React 15, Python 2.7, Excel 2010 or Blender 2.70. A few in-between releases are grouped with a neighbour; see `aliases` in `app.json`.
+- A video needs a title that sounds like a lesson. That is recognised in English and Dutch, so tutorials with a title in another language may get no badge. Click the icon to check them anyway.
+- Shorts, embedded videos and `m.youtube.com` are not supported.

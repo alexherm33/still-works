@@ -1,0 +1,29 @@
+{
+  "id": "react",
+  "name": "React",
+  "latestStable": "19",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "npm": ["react"],
+  "floor": true,
+  "releasesSource": "https://registry.npmjs.org/react",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["react", "react.js", "reactjs", "react js"],
+    "mentions": ["react", "react.js", "reactjs", "react js"],
+    "ambiguous": ["react"],
+    "topics": ["reactjs", "react", "react-hooks", "react-dom", "create-react-app", "learnreactjs"],
+    "terms": ["jsx", "hooks", "react hooks", "usestate", "useeffect", "component", "components", "frontend", "front-end", "javascript", "typescript", "vite", "redux", "react router", "npm", "npx", "web development", "web dev", "create-react-app", "create react app", "props", "reactdom"],
+    "channels": ["web dev simplified", "fireship", "traversy media", "academind", "codevolution", "net ninja", "freecodecamp.org", "programming with mosh", "dave gray", "jack herrington", "cosden solutions"],
+    "negative": ["react native", "react to", "reacts to", "chemistry", "chemical", "reactjs conference"]
+  },
+  "releases": [
+    ["15","2016-04-07"],
+    ["16","2017-09-26"],
+    ["16.8","2019-02-06"],
+    ["17","2020-10-20"],
+    ["18","2022-03-29"],
+    ["19","2024-12-05"]
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "blender",
+  "name": "Blender",
+  "latestStable": "5.3",
+  "checked": "2026-12-25",
+  "offByDefault": true,
+  "releasesSource": "https://developer.blender.org/docs/release_notes/",
+  "releases": [
+    ["2.70", "2014-03-19"],
+    ["2.74", "2015-03-31"],
+    ["2.76", "2015-10-11"],
+    ["2.77", "2016-03-18"],
+    ["2.78", "2016-09-26"],
+    ["2.79", "2017-09-12"],
+    ["2.80", "2019-07-30"],
+    ["2.81", "2019-11-21"],
+    ["2.82", "2020-02-14"],
+    ["2.83", "2020-06-03"],
+    ["2.90", "2020-08-31"],
+    ["2.91", "2020-11-25"],
+    ["2.92", "2021-02-25"],
+    ["2.93", "2021-06-02"],
+    ["3.0", "2021-12-03"],
+    ["3.1", "2022-03-09"],
+    ["3.2", "2022-06-08"],
+    ["3.3", "2022-09-07"],
+    ["3.4", "2022-12-07"],
+    ["3.5", "2023-03-29"],
+    ["3.6", "2023-06-27"],
+    ["4.0", "2023-11-14"],
+    ["4.1", "2024-03-26"],
+    ["4.2", "2024-07-16"],
+    ["4.3", "2024-11-19"],
+    ["4.4", "2025-03-18"],
+    ["4.5", "2025-07-15"],
+    ["5.0", "2025-11-18"],
+    ["5.1", "2026-03-17"],
+    ["5.2", "2026-07-14"],
+    ["5.3", "2026-11-10"]
+  ],
+  "aliases": {
+    "2.8": "2.80",
+    "2.9": "2.90"
+  },
+  "detect": {
+    "bareVersions": true,
+    "topics": ["blender","blenderhelp"],
+    "names": [
+      "blender",
+      "blender3d",
+      "b3d"
+    ],
+    "mentions": [
+      "blender",
+      "blender3d",
+      "b3d"
+    ],
+    "terms": [
+      "geometry nodes",
+      "eevee",
+      "cycles",
+      "principled bsdf",
+      "grease pencil",
+      "3d modeling",
+      "3d modelling",
+      "shader nodes",
+      "sculpting",
+      "rigging",
+      "uv unwrap",
+      "low poly",
+      "donut",
+      "3d animation"
+    ],
+    "channels": [
+      "blender guru",
+      "grant abbitt",
+      "cg geek",
+      "cgmatter",
+      "ducky 3d",
+      "ryan king art",
+      "blender studio",
+      "cg fast track",
+      "cg cookie",
+      "polygon runway",
+      "default cube",
+      "imphenzia",
+      "blender"
+    ],
+    "negative": [
+      "smoothie",
+      "vitamix",
+      "ninja blender",
+      "nutribullet",
+      "immersion blender",
+      "hand blender",
+      "kitchen",
+      "recipe",
+      "soup",
+      "juice",
+      "juicer",
+      "blendtec",
+      "makeup",
+      "beauty blender",
+      "milkshake",
+      "blender bottle",
+      "ice crusher"
+    ]
+  },
+  "seriesPrefixes": [
+    "2.7"
+  ]
+}

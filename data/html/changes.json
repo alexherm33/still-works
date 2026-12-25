@@ -1,0 +1,233 @@
+[
+ {
+  "id": "applet",
+  "area": "Plug-ins",
+  "severity": "breaking",
+  "change": "Browsers treat these as unknown elements, so they do nothing.",
+  "old": "<applet>, <blink>, <bgsound>, <keygen>",
+  "new": "<object> or <audio>, or CSS",
+  "keywords": [
+   "<applet",
+   "applet tag",
+   "<blink",
+   "blink tag",
+   "<bgsound",
+   "<keygen"
+  ],
+  "also": {
+   "url": "https://html.spec.whatwg.org/multipage/dom.html",
+   "quote": "If name is applet, bgsound, blink, isindex, keygen, multicol, nextid, or spacer, then return HTMLUnknownElement."
+  },
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "Elements in the following list are entirely obsolete, and must not be used by authors"
+ },
+ {
+  "id": "appcache",
+  "area": "Working offline",
+  "severity": "breaking",
+  "change": "The manifest file for offline pages was removed from browsers.",
+  "old": "<html manifest=\"…\">, CACHE MANIFEST",
+  "new": "A service worker",
+  "keywords": [
+   "cache manifest",
+   "<html manifest",
+   "applicationcache",
+   "appcache",
+   "application cache"
+  ],
+  "excludes": [
+   "service worker"
+  ],
+  "also": {
+   "url": "https://web.dev/articles/appcache-removal",
+   "quote": "support for AppCache will be removed from Chrome and other Chromium-based browsers"
+  },
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "manifest on html elements Use service workers instead."
+ },
+ {
+  "id": "center",
+  "area": "Layout",
+  "severity": "minor",
+  "change": "Centring is done with CSS.",
+  "old": "<center>",
+  "new": "text-align: center or margin: 0 auto",
+  "keywords": [
+   "<center",
+   "center tag",
+   "center element"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/center",
+  "quote": "in favor of the CSS text-align property, which can be applied to the <div> element or to an individual <p>"
+ },
+ {
+  "id": "font",
+  "area": "Text",
+  "severity": "minor",
+  "change": "Font, colour and size are set with CSS.",
+  "old": "<font color=\"…\">",
+  "new": "color, font-family and font-size in CSS",
+  "keywords": [
+   "<font",
+   "font tag",
+   "font element",
+   "<basefont"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/font",
+  "quote": "Do not use this element. Use the CSS Fonts properties to style text."
+ },
+ {
+  "id": "marquee",
+  "area": "Text",
+  "severity": "minor",
+  "change": "Moving text is made with a CSS animation.",
+  "old": "<marquee>",
+  "new": "A CSS animation",
+  "keywords": [
+   "<marquee",
+   "marquee tag",
+   "marquee element",
+   "marquee"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/marquee",
+  "quote": "The HTML <marquee> element is deprecated and its use is strongly discouraged."
+ },
+ {
+  "id": "frames",
+  "area": "Layout",
+  "severity": "minor",
+  "change": "Pages made of frames are outdated.",
+  "old": "<frameset>, <frame>",
+  "new": "CSS, or <iframe>",
+  "keywords": [
+   "<frameset",
+   "frameset",
+   "<frame",
+   "<noframes"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "Either use iframe and CSS instead, or use server-side includes to generate complete pages"
+ },
+ {
+  "id": "strike",
+  "area": "Text",
+  "severity": "minor",
+  "change": "Crossed-out text has other elements.",
+  "old": "<strike>",
+  "new": "<s> or <del>",
+  "keywords": [
+   "<strike",
+   "strike tag"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "Use del instead if the element is marking an edit, otherwise use s instead."
+ },
+ {
+  "id": "big-tt",
+  "area": "Text",
+  "severity": "minor",
+  "change": "The big and tt elements are gone from the standard.",
+  "old": "<big>, <tt>",
+  "new": "font-size in CSS, or <code>",
+  "keywords": [
+   "<big>",
+   "big tag",
+   "<tt>",
+   "tt tag"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "Use appropriate elements or CSS instead."
+ },
+ {
+  "id": "acronym",
+  "area": "Text",
+  "severity": "minor",
+  "change": "There is one element for all abbreviations now.",
+  "old": "<acronym>",
+  "new": "<abbr>",
+  "keywords": [
+   "<acronym",
+   "acronym tag"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "acronym Use abbr instead."
+ },
+ {
+  "id": "bgcolor",
+  "area": "Colours",
+  "severity": "minor",
+  "change": "Background colours are set with CSS.",
+  "old": "bgcolor=\"…\"",
+  "new": "background-color in CSS",
+  "keywords": [
+   "bgcolor",
+   "bg color"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/table",
+  "quote": "Use the background-color CSS property instead, as this attribute is deprecated."
+ },
+ {
+  "id": "table-attributes",
+  "area": "Tables",
+  "severity": "minor",
+  "change": "Space inside tables is set with CSS.",
+  "old": "cellpadding, cellspacing, <table border>",
+  "new": "padding, border-spacing and border in CSS",
+  "keywords": [
+   "cellpadding",
+   "cellspacing",
+   "cell padding",
+   "cell spacing",
+   "<table border"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "cellpadding on table elements cellspacing on table elements"
+ },
+ {
+  "id": "align-attributes",
+  "area": "Layout",
+  "severity": "minor",
+  "change": "Aligning is done with CSS.",
+  "old": "align=\"…\", valign=\"…\"",
+  "new": "text-align, vertical-align or flexbox in CSS",
+  "keywords": [
+   "align=\"center\"",
+   "align='center'",
+   "align=\"right\"",
+   "align=\"left\"",
+   "valign=\"top\"",
+   "valign=\"middle\"",
+   "valign="
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "valign on tr elements"
+ },
+ {
+  "id": "script-language",
+  "area": "Scripts",
+  "severity": "minor",
+  "change": "The language of a script is JavaScript by itself.",
+  "old": "<script language=\"javascript\">",
+  "new": "<script>",
+  "keywords": [
+   "language=\"javascript\"",
+   "language='javascript'"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script",
+  "quote": "this attribute's possible values were never standardized"
+ },
+ {
+  "id": "anchor-name",
+  "area": "Links",
+  "severity": "minor",
+  "change": "A place to jump to is marked with an id.",
+  "old": "<a name=\"top\">",
+  "new": "id=\"top\" on any element",
+  "keywords": [
+   "<a name=",
+   "<a name"
+  ],
+  "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "quote": "The id attribute should be used instead."
+ }
+]

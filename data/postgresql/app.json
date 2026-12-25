@@ -1,0 +1,44 @@
+{
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "latestStable": "19",
+  "checked": "2026-12-25",
+  "floor": true,
+  "codeNames": true,
+  "family": {
+    "name": "SQL",
+    "topics": ["sql", "join", "group-by", "sql-update", "sql-insert", "sql-delete", "subquery", "ansi-sql", "learnsql"]
+  },
+  "releasesSource": "https://www.postgresql.org/support/versioning/",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["postgresql", "postgres", "postgre sql", "postgresql database"],
+    "mentions": ["postgresql", "postgres", "postgre sql", "pg", "psql"],
+    "topics": ["postgresql", "postgres", "psql", "plpgsql", "pgadmin", "pgadmin-4", "postgresql-9.1", "postgresql-9.2", "postgresql-9.3", "postgresql-9.4", "postgresql-9.5", "postgresql-9.6", "postgresql-10", "postgresql-11", "postgresql-12", "postgresql-13", "postgresql-14"],
+    "terms": ["sql", "database", "databases", "query", "queries", "table", "tables", "select", "join", "joins", "schema", "backend", "back end", "data analyst", "data analysis", "coding", "programming", "pgadmin"],
+    "channels": ["freecodecamp.org", "programming with mosh", "bro code", "alex the analyst", "database star", "techtfq", "amigoscode", "derek banas", "socratica", "caleb curry", "kudvenkat"],
+    "negative": []
+  },
+  "releases": [
+    ["8.3","2008-02-04"],
+    ["8.4","2009-07-01"],
+    ["9.0","2010-09-20"],
+    ["9.1","2011-09-12"],
+    ["9.2","2012-09-10"],
+    ["9.3","2013-09-09"],
+    ["9.4","2014-12-18"],
+    ["9.5","2016-01-07"],
+    ["9.6","2016-09-29"],
+    ["10","2017-10-05"],
+    ["11","2018-10-18"],
+    ["12","2019-10-03"],
+    ["13","2020-09-24"],
+    ["14","2021-09-30"],
+    ["15","2022-10-13"],
+    ["16","2023-09-14"],
+    ["17","2024-09-26"],
+    ["18","2025-09-25"],
+    ["19","2026-11-19"]
+  ]
+}

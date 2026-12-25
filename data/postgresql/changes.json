@@ -1,0 +1,490 @@
+[
+ {
+  "id": "contrib-9-1",
+  "version": "9.1",
+  "area": "Extra modules",
+  "severity": "breaking",
+  "change": "Extra modules are switched on with one command, not by running their script.",
+  "old": "psql -f …/contrib/uuid-ossp.sql",
+  "new": "CREATE EXTENSION \"uuid-ossp\"",
+  "keywords": [
+   "contrib/uuid-ossp.sql",
+   "contrib/pgcrypto.sql",
+   "contrib/hstore.sql",
+   "contrib/tablefunc.sql",
+   "contrib/unaccent.sql",
+   "contrib/pg_trgm.sql",
+   "contrib/citext.sql",
+   "contrib/dblink.sql",
+   "contrib/fuzzystrmatch.sql",
+   "contrib/intarray.sql",
+   "contrib/ltree.sql",
+   "contrib/adminpack.sql"
+  ],
+  "excludes": [
+   "create extension"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.1.0/",
+  "quote": "All contrib modules are now installed with CREATE EXTENSION rather than by manually invoking their SQL scripts"
+ },
+ {
+  "id": "procpid-9-2",
+  "version": "9.2",
+  "area": "Connections",
+  "severity": "breaking",
+  "change": "The column with the process number was renamed.",
+  "old": "pg_stat_activity.procpid",
+  "new": "pg_stat_activity.pid",
+  "keywords": [
+   "procpid"
+  ],
+  "excludes": [
+   "pg_terminate_backend(pid)",
+   "activity.pid"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.2.0/",
+  "quote": "Rename pg_stat_activity.procpid to pid, to match other system tables"
+ },
+ {
+  "id": "current-query-9-2",
+  "version": "9.2",
+  "area": "Connections",
+  "severity": "breaking",
+  "change": "The column with the running query was renamed. There is a separate column state now.",
+  "old": "pg_stat_activity.current_query",
+  "new": "query, with state",
+  "keywords": [
+   "current_query"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.2.0/",
+  "quote": "because it is not cleared when the query completes"
+ },
+ {
+  "id": "checkpoint-9-5",
+  "version": "9.5",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "checkpoint_segments was replaced by two other settings.",
+  "old": "checkpoint_segments",
+  "new": "min_wal_size and max_wal_size",
+  "keywords": [
+   "checkpoint_segments"
+  ],
+  "excludes": [
+   "max_wal_size"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.5.0/",
+  "quote": "Replace configuration parameter checkpoint_segments with min_wal_size and max_wal_size"
+ },
+ {
+  "id": "waiting-9-6",
+  "version": "9.6",
+  "area": "Connections",
+  "severity": "breaking",
+  "change": "Whether a query is waiting is shown in two other columns.",
+  "old": "pg_stat_activity.waiting",
+  "new": "wait_event_type and wait_event",
+  "keywords": [
+   "where waiting",
+   "waiting = true",
+   "not waiting",
+   "a.waiting"
+  ],
+  "requires": [
+   "pg_stat_activity"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.6.0/",
+  "quote": "These changes replace the waiting column with wait_event_type and wait_event."
+ },
+ {
+  "id": "wal-level-9-6",
+  "version": "9.6",
+  "area": "Copies of a database",
+  "severity": "minor",
+  "change": "Two values of wal_level became one.",
+  "old": "wal_level = hot_standby",
+  "new": "wal_level = replica",
+  "keywords": [
+   "wal_level = hot_standby",
+   "wal_level = archive",
+   "wal_level=hot_standby"
+  ],
+  "source": "https://www.postgresql.org/docs/release/9.6.0/",
+  "quote": "Merge the archive and hot_standby values of the wal_level configuration parameter into a single new value replica"
+ },
+ {
+  "id": "createlang-10",
+  "version": "10",
+  "area": "Functions",
+  "severity": "breaking",
+  "change": "The commands for adding a language were removed.",
+  "old": "createlang plpgsql mydb",
+  "new": "CREATE EXTENSION plpgsql",
+  "keywords": [
+   "createlang",
+   "droplang"
+  ],
+  "excludes": [
+   "create extension"
+  ],
+  "source": "https://www.postgresql.org/docs/release/10.0/",
+  "quote": "Remove createlang and droplang command-line applications"
+ },
+ {
+  "id": "xlog-10",
+  "version": "10",
+  "area": "Server files",
+  "severity": "breaking",
+  "change": "Everything called xlog is called wal now, including the folder.",
+  "old": "pg_xlog, pg_switch_xlog()",
+  "new": "pg_wal, pg_switch_wal()",
+  "keywords": [
+   "pg_xlog",
+   "pg_switch_xlog",
+   "pg_current_xlog_location",
+   "pg_receivexlog",
+   "pg_xlogfile_name",
+   "pg_last_xlog_receive_location"
+  ],
+  "source": "https://www.postgresql.org/docs/release/10.0/",
+  "quote": "terminology is no longer used in any user-facing places"
+ },
+ {
+  "id": "unencrypted-10",
+  "version": "10",
+  "area": "Users",
+  "severity": "breaking",
+  "change": "Passwords are always stored encrypted.",
+  "old": "CREATE USER … UNENCRYPTED PASSWORD",
+  "new": "CREATE USER … PASSWORD",
+  "keywords": [
+   "with unencrypted password",
+   "unencrypted password '"
+  ],
+  "source": "https://www.postgresql.org/docs/release/10.0/",
+  "quote": "The UNENCRYPTED option is no longer supported in CREATE/ALTER USER ... PASSWORD."
+ },
+ {
+  "id": "proisagg-11",
+  "version": "11",
+  "area": "System tables",
+  "severity": "breaking",
+  "change": "The kind of a function is in one column now.",
+  "old": "pg_proc.proisagg",
+  "new": "pg_proc.prokind",
+  "keywords": [
+   "proisagg",
+   "proiswindow"
+  ],
+  "excludes": [
+   "prokind"
+  ],
+  "source": "https://www.postgresql.org/docs/release/11.0/",
+  "quote": "This new column more clearly distinguishes functions, procedures, aggregates, and window functions."
+ },
+ {
+  "id": "oids-12",
+  "version": "12",
+  "area": "Tables",
+  "severity": "breaking",
+  "change": "Tables can no longer have a hidden oid column.",
+  "old": "CREATE TABLE … WITH OIDS",
+  "new": "An id column of your own",
+  "keywords": [
+   "with oids",
+   "with (oids"
+  ],
+  "excludes": [
+   "without oids",
+   "oids=false",
+   "oids = false"
+  ],
+  "source": "https://www.postgresql.org/docs/release/12.0/",
+  "quote": "Previously, a normally-invisible oid column could be specified during table creation using WITH OIDS; that ability has been removed."
+ },
+ {
+  "id": "recovery-conf-12",
+  "version": "12",
+  "area": "Copies of a database",
+  "severity": "breaking",
+  "change": "recovery.conf is gone, and the server does not start while it exists.",
+  "old": "recovery.conf",
+  "new": "postgresql.conf with standby.signal or recovery.signal",
+  "keywords": [
+   "recovery.conf"
+  ],
+  "excludes": [
+   "standby.signal",
+   "recovery.signal"
+  ],
+  "source": "https://www.postgresql.org/docs/release/12.0/",
+  "quote": "recovery.conf is no longer used, and the server will not start if that file exists."
+ },
+ {
+  "id": "consrc-12",
+  "version": "12",
+  "area": "System tables",
+  "severity": "breaking",
+  "change": "The text of a rule is read with a function now.",
+  "old": "pg_constraint.consrc",
+  "new": "pg_get_constraintdef()",
+  "keywords": [
+   "consrc"
+  ],
+  "excludes": [
+   "pg_get_constraintdef",
+   "pg_get_expr"
+  ],
+  "source": "https://www.postgresql.org/docs/release/12.0/",
+  "quote": "The recommended way to get a text version of a check constraint's expression from pg_constraint is pg_get_expr(conbin, conrelid)."
+ },
+ {
+  "id": "adsrc-12",
+  "version": "12",
+  "area": "System tables",
+  "severity": "breaking",
+  "change": "The default value of a column is read with a function now.",
+  "old": "pg_attrdef.adsrc",
+  "new": "pg_get_expr(adbin, adrelid)",
+  "keywords": [
+   "adsrc"
+  ],
+  "excludes": [
+   "pg_get_expr"
+  ],
+  "source": "https://www.postgresql.org/docs/release/12.0/",
+  "quote": "The recommended way to get a text version of a default-value expression from pg_attrdef is pg_get_expr(adbin, adrelid)."
+ },
+ {
+  "id": "cte-12",
+  "version": "12",
+  "area": "Speed",
+  "severity": "moved",
+  "change": "WITH queries are no longer always run separately. Write MATERIALIZED if you relied on that.",
+  "old": "WITH as an optimization fence",
+  "new": "WITH x AS MATERIALIZED (…)",
+  "keywords": [
+   "optimization fence",
+   "optimisation fence",
+   "optimization barrier"
+  ],
+  "excludes": [
+   "materialized"
+  ],
+  "source": "https://www.postgresql.org/docs/release/12.0/",
+  "quote": "were never inlined and were always evaluated before the rest of the query"
+ },
+ {
+  "id": "wal-keep-13",
+  "version": "13",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "wal_keep_segments is given in megabytes and has a new name.",
+  "old": "wal_keep_segments",
+  "new": "wal_keep_size",
+  "keywords": [
+   "wal_keep_segments"
+  ],
+  "excludes": [
+   "wal_keep_size"
+  ],
+  "source": "https://www.postgresql.org/docs/release/13.0/",
+  "quote": "Rename configuration parameter wal_keep_segments to wal_keep_size"
+ },
+ {
+  "id": "scram-14",
+  "version": "14",
+  "area": "Logging in",
+  "severity": "minor",
+  "change": "New passwords are stored as scram-sha-256 by default. MD5 passwords still work, but are being phased out.",
+  "old": "md5",
+  "new": "scram-sha-256",
+  "keywords": [
+   "host all all 127.0.0.1/32 md5",
+   "local all all md5",
+   "md5 password",
+   "peer to md5",
+   "password_encryption = md5",
+   "ident to md5"
+  ],
+  "excludes": [
+   "scram-sha-256",
+   "scram"
+  ],
+  "also": {
+   "url": "https://www.postgresql.org/docs/release/18.0/",
+   "quote": "Support for MD5 passwords will be removed in a future major version release."
+  },
+  "source": "https://www.postgresql.org/docs/release/14.0/",
+  "quote": "Change the default of the password_encryption server parameter to scram-sha-256"
+ },
+ {
+  "id": "factorial-14",
+  "version": "14",
+  "area": "Queries",
+  "severity": "breaking",
+  "change": "The exclamation mark for factorials was removed.",
+  "old": "SELECT 5!",
+  "new": "SELECT factorial(5)",
+  "keywords": [
+   "factorial operator",
+   "select 5 !",
+   "select 5!"
+  ],
+  "source": "https://www.postgresql.org/docs/release/14.0/",
+  "quote": "Remove factorial operators ! and !!, as well as function numeric_fac()"
+ },
+ {
+  "id": "public-schema-15",
+  "version": "15",
+  "area": "Users",
+  "severity": "moved",
+  "change": "Rights on a database are no longer enough to make tables in it. Without this extra step you get \"permission denied for schema public\".",
+  "old": "GRANT ALL PRIVILEGES ON DATABASE … TO user",
+  "new": "The same, plus GRANT ALL ON SCHEMA public, or make the user owner of the database",
+  "keywords": [
+   "grant all privileges on database",
+   "grant all on database",
+   "grant all privileges on the database"
+  ],
+  "excludes": [
+   "on schema public",
+   "owner to",
+   "with owner",
+   "owner ="
+  ],
+  "source": "https://www.postgresql.org/docs/release/15.0/",
+  "quote": "Remove PUBLIC creation permission on the public schema"
+ },
+ {
+  "id": "start-backup-15",
+  "version": "15",
+  "area": "Backups",
+  "severity": "breaking",
+  "change": "The functions around a backup have new names.",
+  "old": "pg_start_backup(), pg_stop_backup()",
+  "new": "pg_backup_start(), pg_backup_stop()",
+  "keywords": [
+   "pg_start_backup",
+   "pg_stop_backup"
+  ],
+  "excludes": [
+   "pg_backup_start"
+  ],
+  "source": "https://www.postgresql.org/docs/release/15.0/",
+  "quote": "Functions pg_start_backup() / pg_stop_backup() have been renamed to pg_backup_start() / pg_backup_stop()"
+ },
+ {
+  "id": "plpython-15",
+  "version": "15",
+  "area": "Functions",
+  "severity": "breaking",
+  "change": "Python 2 can no longer be used in the database.",
+  "old": "plpythonu, plpython2u",
+  "new": "plpython3u",
+  "keywords": [
+   "plpythonu",
+   "plpython2u"
+  ],
+  "excludes": [
+   "plpython3u"
+  ],
+  "source": "https://www.postgresql.org/docs/release/15.0/",
+  "quote": "Remove server-side language plpython2u and generic Python language plpythonu"
+ },
+ {
+  "id": "parallel-16",
+  "version": "16",
+  "area": "Settings",
+  "severity": "minor",
+  "change": "force_parallel_mode was renamed.",
+  "old": "force_parallel_mode",
+  "new": "debug_parallel_query",
+  "keywords": [
+   "force_parallel_mode"
+  ],
+  "source": "https://www.postgresql.org/docs/release/16.0/",
+  "quote": "Rename server variable force_parallel_mode to debug_parallel_query"
+ },
+ {
+  "id": "trigger-file-16",
+  "version": "16",
+  "area": "Copies of a database",
+  "severity": "breaking",
+  "change": "Taking over from a server is done with a command now.",
+  "old": "promote_trigger_file, trigger_file",
+  "new": "pg_ctl promote or pg_promote()",
+  "keywords": [
+   "promote_trigger_file",
+   "trigger_file"
+  ],
+  "source": "https://www.postgresql.org/docs/release/16.0/",
+  "quote": "This was used to promote a standby to primary, but is now more easily accomplished with pg_ctl promote or pg_promote()."
+ },
+ {
+  "id": "adminpack-17",
+  "version": "17",
+  "area": "Tools",
+  "severity": "breaking",
+  "change": "The extension for the old pgAdmin III was removed.",
+  "old": "CREATE EXTENSION adminpack",
+  "new": "Leave it out",
+  "keywords": [
+   "adminpack"
+  ],
+  "source": "https://www.postgresql.org/docs/release/17.0/",
+  "quote": "Remove adminpack contrib extension"
+ },
+ {
+  "id": "blk-time-17",
+  "version": "17",
+  "area": "Speed",
+  "severity": "minor",
+  "change": "Two columns with reading and writing times were renamed.",
+  "old": "pg_stat_statements.blk_read_time",
+  "new": "shared_blk_read_time",
+  "keywords": [
+   "blk_read_time",
+   "blk_write_time"
+  ],
+  "excludes": [
+   "shared_blk_read_time"
+  ],
+  "source": "https://www.postgresql.org/docs/release/17.0/",
+  "quote": "This renames blk_read_time to shared_blk_read_time, and blk_write_time to shared_blk_write_time."
+ },
+ {
+  "id": "strings-19",
+  "version": "19",
+  "area": "Text",
+  "severity": "breaking",
+  "change": "A backslash in normal text is always just a backslash, and standard_conforming_strings can no longer be switched off.",
+  "old": "standard_conforming_strings = off",
+  "new": "E'…' for text with backslashes",
+  "keywords": [
+   "set standard_conforming_strings = off",
+   "set standard_conforming_strings=off",
+   "set standard_conforming_strings to off",
+   "escape_string_warning"
+  ],
+  "source": "https://www.postgresql.org/docs/release/19.0/",
+  "quote": "Force standard_conforming_strings to always be on in the database server"
+ },
+ {
+  "id": "jit-19",
+  "version": "19",
+  "area": "Speed",
+  "severity": "minor",
+  "change": "Compiling queries while they run is off by default.",
+  "old": "SET jit = off",
+  "new": "Already off",
+  "keywords": [
+   "jit = off",
+   "jit=off",
+   "disable jit",
+   "jit to off"
+  ],
+  "source": "https://www.postgresql.org/docs/release/19.0/",
+  "quote": "Change JIT to be disabled by default"
+ }
+]

@@ -1,0 +1,19 @@
+{
+  "id": "vscode",
+  "name": "VS Code",
+  "checked": "2026-12-25",
+  "continuous": {
+    "since": "2016-01",
+    "checked": "2026-12"
+  },
+  "releasesSource": "https://code.visualstudio.com/updates",
+  "aliases": {},
+  "detect": {
+    "names": ["vs code", "vscode", "visual studio code"],
+    "mentions": ["vs code", "vscode", "visual studio code"],
+    "topics": ["visual-studio-code", "vscode", "vscode-extensions", "vscode-settings"],
+    "terms": ["extension", "extensions", "editor", "coding", "programming", "debugging", "copilot", "settings", "terminal"],
+    "channels": ["visual studio code", "fireship", "traversy media", "web dev simplified", "freecodecamp.org", "james q quick"],
+    "negative": []
+  }
+}

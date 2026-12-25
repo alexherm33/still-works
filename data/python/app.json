@@ -1,0 +1,46 @@
+{
+  "id": "python",
+  "name": "Python",
+  "latestStable": "3.15",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "releasesSource": "https://peps.python.org/api/release-cycle.json",
+  "aliases": {
+    "2.5": "2.7",
+    "2.6": "2.7"
+  },
+  "legacy": {
+    "version": "2.7",
+    "until": "2020-01-01",
+    "source": "https://www.python.org/doc/sunset-python-2/",
+    "signs": ["print \"", "print '", "raw_input", "raw underscore input", "xrange", "iteritems", "urllib2", "has_key"]
+  },
+  "detect": {
+    "names": ["python", "python3", "python 3"],
+    "mentions": ["python", "python3"],
+    "ambiguous": ["python"],
+    "topics": ["python", "python-3.x", "python-2.7", "python-2.x", "learnpython", "pythontips", "pythonhelp"],
+    "terms": ["programming", "coding", "code", "script", "scripting", "pip", "django", "flask", "pandas", "numpy", "jupyter", "pycharm", "tkinter", "asyncio", "automation", "data science", "machine learning", "developer", "software", "import", "def"],
+    "channels": ["corey schafer", "programming with mosh", "freecodecamp.org", "tech with tim", "sentdex", "arjancodes", "mcoding", "real python", "bro code", "indently", "neuralnine"],
+    "negative": ["monty python", "ball python", "snake", "reptile", "burmese", "python skin", "terrarium"]
+  },
+  "releases": [
+    ["2.7","2010-07-03"],
+    ["3.0","2008-12-03"],
+    ["3.1","2009-06-27"],
+    ["3.2","2011-02-20"],
+    ["3.3","2012-09-29"],
+    ["3.4","2014-03-16"],
+    ["3.5","2015-09-13"],
+    ["3.6","2016-12-23"],
+    ["3.7","2018-06-27"],
+    ["3.8","2019-10-14"],
+    ["3.9","2020-10-05"],
+    ["3.10","2021-10-04"],
+    ["3.11","2022-10-24"],
+    ["3.12","2023-10-02"],
+    ["3.13","2024-10-07"],
+    ["3.14","2025-10-07"],
+    ["3.15","2026-10-09"]
+  ]
+}

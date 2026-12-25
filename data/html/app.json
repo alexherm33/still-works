@@ -1,0 +1,19 @@
+{
+  "id": "html",
+  "name": "HTML",
+  "checked": "2026-12-25",
+  "living": true,
+  "codeNames": true,
+  "releasesSource": "https://html.spec.whatwg.org/multipage/obsolete.html",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["html", "html5"],
+    "mentions": ["html"],
+    "topics": ["html", "html5", "html-table", "html-lists", "html-email", "semantic-markup"],
+    "notWith": ["bootstrap", "jquery", "wordpress", "angular", "angularjs", "angular2", "vue", "sass", "scss", "material-ui", "foundation", "materialize", "bulma", "elementor", "shopify"],
+    "terms": ["css", "web development", "website", "web design", "tags", "elements", "forms", "coding", "frontend", "front-end", "webpage", "web page"],
+    "channels": ["web dev simplified", "fireship", "traversy media", "academind", "codevolution", "net ninja", "the net ninja", "freecodecamp.org", "programming with mosh", "dave gray", "kevin powell", "bro code", "supersimpledev", "javascript mastery", "jack herrington", "matt pocock"],
+    "negative": []
+  }
+}

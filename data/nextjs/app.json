@@ -1,0 +1,31 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "latestStable": "16",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "npm": ["next"],
+  "floor": true,
+  "releasesSource": "https://registry.npmjs.org/next",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["next.js", "nextjs", "next js"],
+    "mentions": ["next.js", "nextjs", "next js"],
+    "partOf": "react",
+    "topics": ["next.js", "nextjs", "next.js13", "next.js14", "next.js15", "app-router"],
+    "terms": ["react", "vercel", "app router", "server component", "server components", "ssr", "full stack", "typescript", "web development"],
+    "channels": ["vercel", "lee robinson", "fireship", "codevolution", "net ninja", "javascript mastery", "web dev simplified", "traversy media", "dave gray", "jack herrington"],
+    "negative": []
+  },
+  "releases": [
+    ["9","2019-07-08"],
+    ["10","2020-10-27"],
+    ["11","2021-06-15"],
+    ["12","2021-10-26"],
+    ["13","2022-10-25"],
+    ["14","2023-10-26"],
+    ["15","2024-10-21"],
+    ["16","2025-10-22"]
+  ]
+}

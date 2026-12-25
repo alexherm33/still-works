@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- Written for the tests: one article that uses three applications. -->
+<html lang="en"><head><meta charset="utf-8"><title>A small shop with React</title>
+<meta property="article:published_time" content="2021-06-01T10:00:00Z"></head>
+<body><article><h1>Build a small shop with React 17 and Tailwind CSS</h1>
+<p>In this tutorial you build the first page of a small shop. You start from an empty folder, and at the end you have a page with products and a menu that works.</p>
+<pre>ReactDOM.render(&lt;App /&gt;, document.getElementById('root'))</pre>
+<p>For the menu we add React Router. With React Router every page gets its own address.</p>
+<pre>&lt;Switch&gt;&lt;Route path="/cart" component={Cart} /&gt;&lt;/Switch&gt;</pre>
+<p>Now the looks. Make the settings file first and then style the page with the utility classes.</p>
+<pre>npx tailwindcss init</pre></article></body></html>

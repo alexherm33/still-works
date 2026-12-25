@@ -1,0 +1,19 @@
+{
+  "id": "javascript",
+  "name": "JavaScript",
+  "checked": "2026-12-25",
+  "living": true,
+  "codeNames": true,
+  "releasesSource": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["javascript", "java script", "vanilla js"],
+    "mentions": ["javascript"],
+    "topics": ["javascript", "ecmascript-6", "ecmascript-5", "es6", "dom", "dom-events", "dom-manipulation", "addeventlistener", "learnjavascript", "es6-modules", "vanilla-js"],
+    "notWith": ["jquery", "jquery-ui", "jquery-mobile", "angular", "angularjs", "angular2", "angular4", "angular5", "angular6", "angular7", "angular8", "vue", "vuejs2", "vuejs3", "svelte", "ember", "backbone", "three.js", "d3", "electron", "react native", "react-native", "ionic", "phaser", "p5.js", "discord.js"],
+    "terms": ["dom", "web development", "html", "css", "es6", "function", "functions", "array", "arrays", "frontend", "front-end", "coding", "programming", "browser"],
+    "channels": ["web dev simplified", "fireship", "traversy media", "academind", "codevolution", "net ninja", "the net ninja", "freecodecamp.org", "programming with mosh", "dave gray", "kevin powell", "bro code", "supersimpledev", "javascript mastery", "jack herrington", "matt pocock"],
+    "negative": ["javascriptcore"]
+  }
+}

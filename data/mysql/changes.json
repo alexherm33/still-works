@@ -1,0 +1,436 @@
+[
+ {
+  "id": "grant-create-8-0",
+  "version": "8.0",
+  "area": "Users",
+  "severity": "breaking",
+  "change": "GRANT no longer makes a user or sets a password. Make the user first, then give the rights.",
+  "old": "GRANT … TO user IDENTIFIED BY \"…\"",
+  "new": "CREATE USER … IDENTIFIED BY \"…\", then GRANT … TO user",
+  "keywords": [
+   "identified by"
+  ],
+  "requires": [
+   "grant all",
+   "grant all privileges",
+   "grant select",
+   "grant usage",
+   "grant replication slave",
+   "grant"
+  ],
+  "excludes": [
+   "create user",
+   "alter user"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "Using GRANT to create users. Instead, use CREATE USER."
+ },
+ {
+  "id": "password-function-8-0",
+  "version": "8.0",
+  "area": "Users",
+  "severity": "breaking",
+  "change": "The PASSWORD() function was removed.",
+  "old": "SET PASSWORD = PASSWORD('…')",
+  "new": "ALTER USER … IDENTIFIED BY '…'",
+  "keywords": [
+   "=password(",
+   "= password(",
+   "select password("
+  ],
+  "excludes": [
+   "alter user"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The PASSWORD() function. Additionally, PASSWORD() removal means that"
+ },
+ {
+  "id": "native-password-8-4",
+  "version": "8.4",
+  "area": "Users",
+  "severity": "breaking",
+  "change": "Logging in with mysql_native_password is off by default in 8.4 and was removed in 9.0.",
+  "old": "mysql_native_password",
+  "new": "caching_sha2_password, the default",
+  "keywords": [
+   "mysql_native_password",
+   "mysql native password"
+  ],
+  "also": {
+   "url": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/native-pluggable-authentication.html",
+   "quote": "disabled by default in MySQL 8.4, and removed as of MySQL 9.0.0"
+  },
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "plugin is no longer enabled by default"
+ },
+ {
+  "id": "default-auth-8-4",
+  "version": "8.4",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "default_authentication_plugin was removed.",
+  "old": "default_authentication_plugin",
+  "new": "authentication_policy",
+  "keywords": [
+   "default_authentication_plugin",
+   "default-authentication-plugin"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "is removed as of MySQL 8.4.0. Use authentication_policy instead."
+ },
+ {
+  "id": "query-cache-8-0",
+  "version": "8.0",
+  "area": "Speed",
+  "severity": "breaking",
+  "change": "The query cache was removed, with all of its settings.",
+  "old": "query_cache_size, SQL_CACHE",
+  "new": "Indexes, or a cache in your application",
+  "keywords": [
+   "query_cache_size",
+   "query_cache_type",
+   "query_cache_limit",
+   "query cache",
+   "sql_cache"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The query cache was removed."
+ },
+ {
+  "id": "reserved-8-0",
+  "version": "8.0",
+  "area": "Names",
+  "severity": "breaking",
+  "change": "rank, groups, rows, system and window are reserved words now. Use another name or put it between backticks.",
+  "old": "… AS rank, a table called groups",
+  "new": "… AS `rank`, or another name",
+  "keywords": [
+   "as rank from",
+   "as rank,",
+   "as row_number from",
+   "as row_number,",
+   "from groups where",
+   "table groups (",
+   "join groups on",
+   "into groups (",
+   "order by rank"
+  ],
+  "also": {
+   "url": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/keywords.html",
+   "quote": "GROUPS (R); added in 8.0.2 (reserved)"
+  },
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/keywords.html",
+  "quote": "RANK (R); added in 8.0.2 (reserved)"
+ },
+ {
+  "id": "no-auto-create-8-0",
+  "version": "8.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "The SQL mode NO_AUTO_CREATE_USER was removed. MySQL does not start while it is in the configuration file.",
+  "old": "NO_AUTO_CREATE_USER",
+  "new": "Leave it out",
+  "keywords": [
+   "no_auto_create_user"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "so it too is removed, and an error now is written to the server log when the presence of this value for the sql_mode option in the options file prevents mysqld from starting"
+ },
+ {
+  "id": "large-prefix-8-0",
+  "version": "8.0",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "innodb_large_prefix and innodb_file_format were removed.",
+  "old": "innodb_large_prefix, innodb_file_format",
+  "new": "Leave them out",
+  "keywords": [
+   "innodb_large_prefix",
+   "innodb_file_format"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The following InnoDB file format variables were removed"
+ },
+ {
+  "id": "tx-isolation-8-0",
+  "version": "8.0",
+  "area": "Transactions",
+  "severity": "breaking",
+  "change": "The variable for the isolation level has a new name.",
+  "old": "@@tx_isolation",
+  "new": "@@transaction_isolation",
+  "keywords": [
+   "tx_isolation",
+   "tx_read_only"
+  ],
+  "excludes": [
+   "transaction_isolation"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "Use transaction_isolation and transaction_read_only instead."
+ },
+ {
+  "id": "encrypt-8-0",
+  "version": "8.0",
+  "area": "Encrypting",
+  "severity": "breaking",
+  "change": "The old encryption functions were removed.",
+  "old": "ENCODE(), DES_ENCRYPT(), ENCRYPT()",
+  "new": "AES_ENCRYPT() or SHA2()",
+  "keywords": [
+   "des_encrypt(",
+   "des_decrypt(",
+   "select encode(",
+   "select encrypt(",
+   "= encrypt("
+  ],
+  "excludes": [
+   "aes_encrypt"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "For the others, consider using AES_ENCRYPT() and AES_DECRYPT() instead."
+ },
+ {
+  "id": "install-db-8-0",
+  "version": "8.0",
+  "area": "Installing",
+  "severity": "breaking",
+  "change": "The program that made the first databases was removed.",
+  "old": "mysql_install_db",
+  "new": "mysqld --initialize",
+  "keywords": [
+   "mysql_install_db"
+  ],
+  "excludes": [
+   "--initialize"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The mysql_install_db program has been removed from MySQL distributions."
+ },
+ {
+  "id": "explain-extended-8-0",
+  "version": "8.0",
+  "area": "Speed",
+  "severity": "breaking",
+  "change": "EXPLAIN always shows everything, so the extra words were removed.",
+  "old": "EXPLAIN EXTENDED, EXPLAIN PARTITIONS",
+  "new": "EXPLAIN",
+  "keywords": [
+   "explain extended",
+   "explain partitions"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "keywords for the EXPLAIN statement have been removed"
+ },
+ {
+  "id": "procedure-analyse-8-0",
+  "version": "8.0",
+  "area": "Tables",
+  "severity": "breaking",
+  "change": "PROCEDURE ANALYSE, which suggested column types, was removed.",
+  "old": "PROCEDURE ANALYSE()",
+  "new": "No replacement",
+  "keywords": [
+   "procedure analyse"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "PROCEDURE ANALYSE() syntax is removed."
+ },
+ {
+  "id": "geometry-8-0",
+  "version": "8.0",
+  "area": "Maps",
+  "severity": "breaking",
+  "change": "Functions for places and shapes start with ST_ now.",
+  "old": "AsText(), GLength()",
+  "new": "ST_AsText(), ST_Length()",
+  "keywords": [
+   "astext(",
+   "glength(",
+   "geomfromtext("
+  ],
+  "excludes": [
+   "st_astext",
+   "st_geomfromtext",
+   "st_length"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "GLength() is removed in favor of ST_Length()."
+ },
+ {
+  "id": "json-append-8-0",
+  "version": "8.0",
+  "area": "JSON",
+  "severity": "breaking",
+  "change": "JSON_APPEND was removed.",
+  "old": "JSON_APPEND()",
+  "new": "JSON_ARRAY_APPEND()",
+  "keywords": [
+   "json_append("
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The JSON_APPEND() function was removed. Use JSON_ARRAY_APPEND() instead."
+ },
+ {
+  "id": "json-merge-8-0",
+  "version": "8.0",
+  "area": "JSON",
+  "severity": "minor",
+  "change": "JSON_MERGE is being phased out.",
+  "old": "JSON_MERGE()",
+  "new": "JSON_MERGE_PRESERVE()",
+  "keywords": [
+   "json_merge("
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The JSON_MERGE() function is deprecated. Use JSON_MERGE_PRESERVE() instead."
+ },
+ {
+  "id": "found-rows-8-0",
+  "version": "8.0",
+  "area": "Pages of results",
+  "severity": "minor",
+  "change": "Counting all rows this way is being phased out. Use a second query with COUNT(*).",
+  "old": "SQL_CALC_FOUND_ROWS, FOUND_ROWS()",
+  "new": "SELECT COUNT(*)",
+  "keywords": [
+   "sql_calc_found_rows",
+   "found_rows()"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The SQL_CALC_FOUND_ROWS query modifier and accompanying FOUND_ROWS() function are deprecated."
+ },
+ {
+  "id": "values-8-0",
+  "version": "8.0",
+  "area": "Adding rows",
+  "severity": "minor",
+  "change": "VALUES() in this place is being phased out. Give the new row a name.",
+  "old": "ON DUPLICATE KEY UPDATE a = VALUES(a)",
+  "new": "… VALUES (…) AS new ON DUPLICATE KEY UPDATE a = new.a",
+  "keywords": [
+   "=values(",
+   "= values("
+  ],
+  "requires": [
+   "on duplicate key"
+  ],
+  "excludes": [
+   "as new"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "Use of VALUES() to access new row values in INSERT ... ON DUPLICATE KEY UPDATE is deprecated as of MySQL 8.0.20."
+ },
+ {
+  "id": "int-width-8-0",
+  "version": "8.0",
+  "area": "Tables",
+  "severity": "minor",
+  "change": "The number behind INT never changed what fits in it, and is being phased out.",
+  "old": "INT(11)",
+  "new": "INT",
+  "keywords": [
+   "int(11)",
+   "int(10)",
+   "int(5)",
+   "int(4)",
+   "int(6)",
+   "bigint(20)",
+   "tinyint(4)",
+   "zerofill"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/mysql-nutshell.html",
+  "quote": "The ZEROFILL attribute is deprecated for numeric data types, as is the display width attribute for integer data types."
+ },
+ {
+  "id": "utf8-8-0",
+  "version": "8.0",
+  "area": "Text",
+  "severity": "minor",
+  "change": "utf8 is an old name for a set without emoji and some other signs.",
+  "old": "CHARSET=utf8",
+  "new": "utf8mb4, the default",
+  "keywords": [
+   "charset=utf8",
+   "charset utf8",
+   "character set utf8",
+   "character set = utf8",
+   "utf8_general_ci",
+   "utf8_unicode_ci"
+  ],
+  "excludes": [
+   "utf8mb4"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.0-en/charset-unicode-utf8.html",
+  "quote": "alias for the utf8mb3 character set, but this usage is now deprecated"
+ },
+ {
+  "id": "replication-8-4",
+  "version": "8.4",
+  "area": "Copies of a database",
+  "severity": "breaking",
+  "change": "The commands for replication have new names.",
+  "old": "START SLAVE, SHOW MASTER STATUS, CHANGE MASTER TO",
+  "new": "START REPLICA, SHOW BINARY LOG STATUS, CHANGE REPLICATION SOURCE TO",
+  "keywords": [
+   "start slave",
+   "stop slave",
+   "show slave status",
+   "reset slave",
+   "change master to",
+   "show master status",
+   "reset master"
+  ],
+  "excludes": [
+   "start replica",
+   "change replication source"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "SHOW MASTER STATUS: Use SHOW BINARY LOG STATUS."
+ },
+ {
+  "id": "expire-logs-8-4",
+  "version": "8.4",
+  "area": "Settings",
+  "severity": "breaking",
+  "change": "Old log files are cleaned up after a number of seconds instead of days.",
+  "old": "expire_logs_days",
+  "new": "binlog_expire_logs_seconds",
+  "keywords": [
+   "expire_logs_days"
+  ],
+  "excludes": [
+   "binlog_expire_logs_seconds"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "In place of expire_logs_days, use binlog_expire_logs_seconds"
+ },
+ {
+  "id": "upgrade-8-4",
+  "version": "8.4",
+  "area": "Installing",
+  "severity": "breaking",
+  "change": "The upgrade is done by the server itself when it starts.",
+  "old": "mysql_upgrade",
+  "new": "Start the new server",
+  "keywords": [
+   "mysql_upgrade"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "utility, deprecated in MySQL 8.0.16, has been removed"
+ },
+ {
+  "id": "mysqlpump-8-4",
+  "version": "8.4",
+  "area": "Backups",
+  "severity": "breaking",
+  "change": "mysqlpump was removed.",
+  "old": "mysqlpump",
+  "new": "mysqldump or MySQL Shell",
+  "keywords": [
+   "mysqlpump"
+  ],
+  "source": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/mysql-nutshell.html",
+  "quote": "Instead, use mysqldump or MySQL Shell's dump utilities."
+ }
+]

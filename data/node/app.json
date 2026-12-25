@@ -1,0 +1,40 @@
+{
+  "id": "node",
+  "name": "Node.js",
+  "latestStable": "26",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "floor": true,
+  "releasesSource": "https://nodejs.org/dist/index.json",
+  "aliases": {},
+  "detect": {
+    "stack": "web",
+    "names": ["node.js", "nodejs", "node js"],
+    "mentions": ["node", "node.js", "nodejs", "node js"],
+    "topics": ["node.js", "node", "nodejs", "node-modules"],
+    "terms": ["express", "npm", "javascript", "backend", "back end", "rest api", "server", "mongodb", "web development", "typescript", "coding"],
+    "channels": ["traversy media", "net ninja", "web dev simplified", "freecodecamp.org", "programming with mosh", "dave gray", "academind", "codevolution", "fireship"],
+    "negative": []
+  },
+  "releases": [
+    ["8","2017-05-30"],
+    ["9","2017-10-31"],
+    ["10","2018-04-24"],
+    ["11","2018-10-23"],
+    ["12","2019-04-23"],
+    ["13","2019-10-22"],
+    ["14","2020-04-21"],
+    ["15","2020-10-20"],
+    ["16","2021-04-20"],
+    ["17","2021-10-19"],
+    ["18","2022-04-18"],
+    ["19","2022-10-17"],
+    ["20","2023-04-17"],
+    ["21","2023-10-17"],
+    ["22","2024-04-24"],
+    ["23","2024-10-16"],
+    ["24","2025-05-06"],
+    ["25","2025-10-15"],
+    ["26","2026-05-05"]
+  ]
+}

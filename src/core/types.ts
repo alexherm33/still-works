@@ -1,0 +1,156 @@
+/** Shared types. Nothing in src/core may know about YouTube or about one particular application. */
+
+export type Severity = 'breaking' | 'moved' | 'minor';
+
+export interface Change {
+  id: string;
+  /** First release that has the change. */
+  version: string;
+  area: string;
+  change: string;
+  old: string;
+  new: string;
+  /** Phrases a tutorial made BEFORE the change would use. */
+  keywords: string[];
+  /** Phrases a tutorial made AFTER the change would use (for tutorials newer than the user's version). */
+  newKeywords?: string[];
+  /** At least one of these words must be near the keyword. */
+  requires?: string[];
+  /** None of these words may be near the keyword. */
+  excludes?: string[];
+  /** Affects every tutorial from before this version, whatever it is about. */
+  baseline?: boolean;
+  severity: Severity;
+  source: string;
+  /** Sentence from the source page; `npm run check-sources` confirms it. */
+  quote: string;
+  also?: { url: string; quote: string };
+  /** Code copied from the official page (`url`, or else `source`). `npm run check-sources` confirms it. */
+  example?: { before?: string; after: string; url?: string };
+}
+
+export interface AppConfig {
+  id: string;
+  name: string;
+  latestStable: string;
+  /** Day on which the releases and changes were last compared with the official pages. */
+  checked: string;
+  releasesSource: string;
+  /** The change list has names from code, which are the same in every language. */
+  codeNames?: boolean;
+  /** Names in package.json. */
+  npm?: string[];
+  /** [version, ISO date], oldest first. Order in this list defines which version is newer. */
+  releases: [string, string][];
+  /** Switched off until the user turns it on. */
+  offByDefault?: boolean;
+  /** Updates itself and has no version people talk about. Months take the place of versions ("2021-10"); src/data.ts fills `releases`. */
+  continuous?: { since: string; checked: string };
+  /** A language without versions to choose, such as CSS. Everything outdated on its list counts, whatever the date of the tutorial. */
+  living?: boolean;
+  /** Part of something larger that people name instead: MySQL is one kind of SQL. */
+  family?: { name: string; topics: string[] };
+  /** Minor versions that are not in the list count as the closest listed one: React 18.2 is 18. */
+  floor?: boolean;
+  /** Subscription edition that always has the newest features. In an older tutorial it means "the newest at that time". */
+  rolling?: string;
+  rollingLabel?: string;
+  /** An old version that stayed in use next to newer ones. Undated code that shows one of the signs is taken to be from it. */
+  legacy?: { version: string; until: string; source: string; signs: string[] };
+  aliases: Record<string, string>;
+  /** Extra "whole series" notations, such as Blender's 2.7 for 2.70-2.79. */
+  seriesPrefixes?: string[];
+  detect: {
+    names: string[];
+    /** Words that may stand directly before a version number. */
+    mentions: string[];
+    /** Names that are also ordinary words and need supporting evidence. */
+    ambiguous?: string[];
+    /** The application this one is used inside. A title or tag that names both is about this one: "Routing in React with React Router". */
+    partOf?: string;
+    /** Applications with the same word here are often used together, so one tutorial can be about several of them. */
+    stack?: string;
+    /** Frameworks with versions of their own and no list here. A title or tag that names one is not about the bare language. */
+    notWith?: string[];
+    /** Stack Overflow tags and subreddits that are only about this application. */
+    topics?: string[];
+    /** Accept "Beginner Tutorial 2.8" in a title, without the name right before the number. */
+    bareVersions?: boolean;
+    terms: string[];
+    channels: string[];
+    negative: string[];
+  };
+}
+
+export interface AppPack { app: AppConfig; changes: Change[] }
+
+/** A caption line with its second, or a paragraph with its position on the page. */
+export interface Segment { start: number; text: string }
+
+export type TranscriptState = 'ok' | 'none' | /** Captions, but nobody speaks. */ 'silent' | 'failed' | 'not-english' | 'pending';
+
+export interface Transcript { state: TranscriptState; segments: Segment[] }
+
+/** Where the tutorial was found. Decides the wording: a video has a transcript, a page has text. */
+export type Medium = 'video' | 'page' | 'answer' | 'post';
+
+export interface TutorialInfo {
+  id: string;
+  /** Default: video. */
+  medium?: Medium;
+  title: string;
+  description: string;
+  tags: string[];
+  channel: string;
+  category: string;
+  /** ISO date, or '' when unknown. */
+  published: string;
+  /** Date of the last edit, when the page mentions one. */
+  updated?: string;
+  /** Stack Overflow tags or the subreddit. */
+  topics?: string[];
+  lengthSeconds: number;
+}
+
+export interface ReaderComment { id: string; author: string; text: string; url: string }
+
+export type VersionSource = 'title' | 'description' | 'transcript' | 'date' | 'none';
+
+export interface VersionFinding {
+  source: VersionSource;
+  /** All versions covered, oldest first. */
+  versions: string[];
+  /** True when only a series was named ("Godot 4") and the exact release was derived from the upload date. */
+  approximate: boolean;
+  /** Uploaded before the first release in the data file, so the real version is older than `versions` says. */
+  beforeList?: boolean;
+  /** Old code that gave the version away, such as raw_input for Python 2. */
+  sign?: string;
+  /** Text that contained the version. */
+  snippet: string;
+  start?: number;
+}
+
+export interface ChangeMatch {
+  change: Change;
+  hits: { start: number; text: string; phrase: string }[];
+  /** `title` matches have no hits: there is no moment to jump to. */
+  via: 'transcript' | 'title' | 'ai';
+}
+
+export interface CommentEvidence { comment: ReaderComment; kind: 'problem' | 'confirms'; excerpt: string }
+
+export type VerdictKind = 'works' | 'some' | 'outdated' | 'unknown';
+export type Confidence = 'high' | 'medium' | 'low';
+
+export interface Verdict {
+  kind: VerdictKind;
+  confidence: Confidence;
+  /** Tutorial version used for the comparison, '' when unknown. */
+  from: string;
+  to: string;
+  direction: 'older' | 'same' | 'newer' | 'unknown';
+  reasons: string[];
+  confidenceNotes: string[];
+  baseline: Change[];
+}

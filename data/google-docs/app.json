@@ -1,0 +1,20 @@
+{
+  "id": "google-docs",
+  "name": "Google Docs",
+  "checked": "2026-12-25",
+  "continuous": {
+    "since": "2012-01",
+    "checked": "2026-12"
+  },
+  "aliases": {},
+  "releasesSource": "https://workspaceupdates.googleblog.com/",
+  "detect": {
+    "stack": "google",
+    "names": ["google docs", "google doc", "google document", "google documents"],
+    "mentions": ["google docs"],
+    "topics": ["google-docs", "googledocs"],
+    "terms": ["document", "template", "table of contents", "header", "footer", "margins", "voice typing", "apa", "mla", "inhoudsopgave", "koptekst"],
+    "channels": ["prolific oaktree", "teacher's tech", "technology for teachers and students", "google workspace"],
+    "negative": []
+  }
+}

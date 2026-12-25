@@ -1,0 +1,12 @@
+<!DOCTYPE html><!-- Written for the tests. Same elements and attributes as a Reddit post, but none of its text. -->
+<html lang="en"><head><meta charset="utf-8"><title>How I set up my React apps : r/reactjs</title></head>
+<body style="background:#0e1113;color:#eee;font:14px sans-serif">
+<main>
+<shreddit-post id="t3_test1" post-title="How I set up my React apps" subreddit-name="reactjs" author="writer" created-timestamp="2020-03-04T10:00:00.000000+0000" style="display:block">
+  <h1>How I set up my React apps</h1>
+  <div slot="text-body"><div><p>I start with npx create-react-app my-app, because it sets up everything in one go and I never have to think about webpack.</p><p>Then I open index.js, where ReactDOM.render puts the app on the page, and I add prop-types so I get a warning when I pass the wrong thing to a component.</p></div></div>
+</shreddit-post>
+<shreddit-comment author="reader1" thingid="t1_a" depth="0" permalink="/r/reactjs/comments/test1/_/a/" style="display:block"><div slot="comment"><p>This doesn't work in React 19, the render call was removed.</p></div></shreddit-comment>
+<shreddit-comment author="reader2" thingid="t1_b" depth="0" permalink="/r/reactjs/comments/test1/_/b/" style="display:block"><div slot="comment"><p>For old class components I still use ReactDOM.findDOMNode(this) and this.refs.input to focus a field.</p></div></shreddit-comment>
+<shreddit-comment author="reader3" thingid="t1_c" depth="0" permalink="/r/reactjs/comments/test1/_/c/" style="display:block"><div slot="comment"><p>Nice post, thank you!</p></div></shreddit-comment>
+</main></body></html>

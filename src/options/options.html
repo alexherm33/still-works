@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Works? options</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>Still Works?</h1>
+  <p>Choose the applications you follow tutorials for and the versions you use.</p>
+  <form id="form">
+    <table>
+      <thead><tr><th scope="col">Check tutorials for</th><th scope="col">Your version</th></tr></thead>
+      <tbody id="apps"></tbody>
+    </table>
+
+    <p class="help" id="checked"></p>
+
+    <h2>Take the versions from a project</h2>
+    <p id="project-help">Choose the <code>package.json</code> of the project you work on. It sets your versions of React, React Router, Next.js, Tailwind CSS and TypeScript. The file is read here and is not stored or sent anywhere.</p>
+    <label class="file"><input type="file" id="project" accept=".json,application/json" aria-describedby="project-help"><span>Choose package.json</span></label>
+    <ul id="project-result" role="status"></ul>
+
+    <h2>Where to check</h2>
+    <p>On these sites the answer appears by itself. On any other website, such as a blog or an online course, click the extension’s icon in the toolbar to check that page.</p>
+    <div id="sites"></div>
+
+    <h2>Local AI model (optional)</h2>
+    <p>Everything works without this. A model on this computer can catch names that YouTube’s captions misheard. The transcript goes to that address on your own computer and nowhere else.</p>
+    <label class="check"><input type="checkbox" id="ai-enabled"> Use a local model</label>
+    <fieldset id="ai-fields">
+      <legend class="hidden">Local model settings</legend>
+      <label for="ai-url">Address</label>
+      <input id="ai-url" type="url" spellcheck="false" autocomplete="off" aria-describedby="ai-url-help">
+      <p id="ai-url-help" class="help">Ollama: http://localhost:11434/v1 &nbsp; LM Studio: http://localhost:1234/v1</p>
+      <label for="ai-model">Model name</label>
+      <input id="ai-model" type="text" spellcheck="false" autocomplete="off">
+      <button type="button" id="ai-test">Test connection</button>
+    </fieldset>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

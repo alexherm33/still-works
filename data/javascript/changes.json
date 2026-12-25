@@ -1,0 +1,458 @@
+[
+ {
+  "id": "mutation-events",
+  "area": "Watching the page",
+  "severity": "breaking",
+  "change": "Browsers no longer send these events when the page changes.",
+  "old": "DOMNodeInserted, DOMSubtreeModified",
+  "new": "MutationObserver",
+  "keywords": [
+   "domnodeinserted",
+   "domnoderemoved",
+   "domsubtreemodified",
+   "domattrmodified",
+   "domcharacterdatamodified",
+   "mutation events"
+  ],
+  "excludes": [
+   "mutationobserver"
+  ],
+  "example": {
+   "before": "target.addEventListener('DOMNodeInserted',event => doSomething(event.target));",
+   "after": "const observer = new MutationObserver(mutationList =>\n  mutationList.filter(m => m.type === 'childList').forEach(m => {\n    m.addedNodes.forEach(doSomething);\n  }));\nobserver.observe(target,{childList: true, subtree: true});"
+  },
+  "source": "https://developer.chrome.com/blog/mutation-events-deprecation",
+  "quote": "Mutation events will be removed from Chrome 127 for all users"
+ },
+ {
+  "id": "web-sql",
+  "area": "Saving data",
+  "severity": "breaking",
+  "change": "The database in the browser, Web SQL, was removed.",
+  "old": "openDatabase()",
+  "new": "localStorage or IndexedDB",
+  "keywords": [
+   "opendatabase(",
+   "web sql",
+   "websql"
+  ],
+  "excludes": [
+   "indexeddb"
+  ],
+  "source": "https://developer.chrome.com/blog/deprecating-web-sql",
+  "quote": "Web SQL access in all contexts is no longer available from Chromium 119."
+ },
+ {
+  "id": "unload",
+  "area": "Leaving a page",
+  "severity": "moved",
+  "change": "Chrome no longer sends the unload event by default. Use visibilitychange or pagehide.",
+  "old": "unload, window.onunload",
+  "new": "visibilitychange or pagehide",
+  "keywords": [
+   "addeventlistener('unload'",
+   "addeventlistener(\"unload\"",
+   "window.onunload",
+   "onunload"
+  ],
+  "excludes": [
+   "visibilitychange",
+   "pagehide"
+  ],
+  "source": "https://developer.chrome.com/docs/web-platform/deprecating-unload",
+  "quote": "The unload event will no longer fire by default"
+ },
+ {
+  "id": "object-observe",
+  "area": "Objects",
+  "severity": "breaking",
+  "change": "Object.observe was removed from JavaScript.",
+  "old": "Object.observe(), Array.observe()",
+  "new": "Proxy",
+  "keywords": [
+   "object.observe",
+   "array.observe"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "These obsolete features have been entirely removed from JavaScript and can no longer be used as of the indicated version of JavaScript."
+ },
+ {
+  "id": "import-assert",
+  "area": "Importing",
+  "severity": "breaking",
+  "change": "The word assert in an import was replaced by with.",
+  "old": "import … assert { type: \"json\" }",
+  "new": "import … with { type: \"json\" }",
+  "keywords": [
+   "assert { type",
+   "assert {type",
+   "import assertion"
+  ],
+  "excludes": [
+   "with { type",
+   "with {type",
+   "import attributes"
+  ],
+  "also": {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import/with",
+   "quote": "The assertion feature is now non-standard."
+  },
+  "source": "https://v8.dev/features/import-attributes",
+  "quote": "is deprecated as of V8 v12.3 and is planned to be removed by v12.6"
+ },
+ {
+  "id": "getusermedia",
+  "area": "Camera and microphone",
+  "severity": "minor",
+  "change": "navigator.getUserMedia for the camera is replaced by one that returns a promise.",
+  "old": "navigator.getUserMedia()",
+  "new": "navigator.mediaDevices.getUserMedia()",
+  "keywords": [
+   "navigator.getusermedia",
+   "navigator.webkitgetusermedia",
+   "navigator.mozgetusermedia"
+  ],
+  "excludes": [
+   "mediadevices.getusermedia"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/getUserMedia",
+  "quote": "Please use the newer navigator.mediaDevices.getUserMedia() instead."
+ },
+ {
+  "id": "keycode",
+  "area": "Keyboard",
+  "severity": "minor",
+  "change": "Key numbers are outdated. Use the name of the key, such as \"Enter\".",
+  "old": "event.keyCode, event.which",
+  "new": "event.key or event.code",
+  "keywords": [
+   "keycode",
+   "event.which",
+   "e.which",
+   "event.charcode",
+   "e.charcode"
+  ],
+  "excludes": [
+   "event.key",
+   "e.key",
+   "event.code",
+   "e.code",
+   ".key ==="
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/keyCode",
+  "quote": "You should avoid using this if possible; it's been deprecated for some time."
+ },
+ {
+  "id": "keypress",
+  "area": "Keyboard",
+  "severity": "minor",
+  "change": "The keypress event is outdated.",
+  "old": "keypress, onkeypress",
+  "new": "keydown or beforeinput",
+  "keywords": [
+   "'keypress'",
+   "\"keypress\"",
+   "onkeypress",
+   "keypress event"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Element/keypress_event",
+  "quote": "Since this event has been deprecated, you should use beforeinput or keydown instead."
+ },
+ {
+  "id": "exec-command",
+  "area": "Copying text",
+  "severity": "minor",
+  "change": "Copying and editing through execCommand is outdated.",
+  "old": "document.execCommand(\"copy\")",
+  "new": "navigator.clipboard.writeText()",
+  "keywords": [
+   "execcommand"
+  ],
+  "excludes": [
+   "navigator.clipboard"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand",
+  "quote": "To access the clipboard, the newer Clipboard API is recommended over execCommand()."
+ },
+ {
+  "id": "document-write",
+  "area": "Writing to the page",
+  "severity": "minor",
+  "change": "document.write is strongly discouraged. It can erase the page.",
+  "old": "document.write()",
+  "new": "textContent, or append() with a new element",
+  "keywords": [
+   "document.write",
+   "document.writeln",
+   "document dot write"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Document/write",
+  "quote": "Use of the document.write() method is strongly discouraged."
+ },
+ {
+  "id": "substr",
+  "area": "Text",
+  "severity": "minor",
+  "change": "substr is only kept for old websites.",
+  "old": "text.substr()",
+  "new": "text.slice() or text.substring()",
+  "keywords": [
+   "substr"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/substr",
+  "quote": "people are advised to use the standard String.prototype.substring() and String.prototype.slice() methods instead"
+ },
+ {
+  "id": "escape",
+  "area": "Text",
+  "severity": "minor",
+  "change": "escape and unescape are outdated.",
+  "old": "escape(), unescape()",
+  "new": "encodeURIComponent(), decodeURIComponent()",
+  "keywords": [
+   "escape(",
+   "unescape(",
+   "unescape"
+  ],
+  "excludes": [
+   "css.escape(",
+   "regexp.escape(",
+   "_.escape(",
+   "re.escape("
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "The escape() and unescape() functions are deprecated."
+ },
+ {
+  "id": "trim-left",
+  "area": "Text",
+  "severity": "minor",
+  "change": "trimLeft and trimRight were renamed.",
+  "old": "trimLeft(), trimRight()",
+  "new": "trimStart(), trimEnd()",
+  "keywords": [
+   "trimleft",
+   "trimright"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "should be replaced with String.prototype.trimStart and String.prototype.trimEnd"
+ },
+ {
+  "id": "get-year",
+  "area": "Dates",
+  "severity": "minor",
+  "change": "getYear leaves out the century.",
+  "old": "date.getYear()",
+  "new": "date.getFullYear()",
+  "keywords": [
+   "getyear(",
+   ".getyear",
+   "setyear("
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getYear",
+  "quote": "it is deprecated and has been replaced by the getFullYear() method"
+ },
+ {
+  "id": "gmt-string",
+  "area": "Dates",
+  "severity": "minor",
+  "change": "toGMTString is the old name.",
+  "old": "toGMTString()",
+  "new": "toUTCString()",
+  "keywords": [
+   "togmtstring"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "The toGMTString() method is deprecated. Use toUTCString() instead."
+ },
+ {
+  "id": "proto",
+  "area": "Objects",
+  "severity": "minor",
+  "change": "Reading or setting __proto__ is outdated.",
+  "old": "object.__proto__",
+  "new": "Object.getPrototypeOf(), Object.setPrototypeOf()",
+  "keywords": [
+   "__proto__"
+  ],
+  "excludes": [
+   "object.setprototypeof",
+   "object.getprototypeof"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "The Object.prototype.__proto__ accessors are deprecated. Use Object.getPrototypeOf and Object.setPrototypeOf instead."
+ },
+ {
+  "id": "define-getter",
+  "area": "Objects",
+  "severity": "minor",
+  "change": "The old functions for getters and setters are outdated.",
+  "old": "__defineGetter__, __defineSetter__",
+  "new": "Object.defineProperty()",
+  "keywords": [
+   "__definegetter__",
+   "__definesetter__"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "Use Object.getOwnPropertyDescriptor and Object.defineProperty instead."
+ },
+ {
+  "id": "callee",
+  "area": "Functions",
+  "severity": "minor",
+  "change": "arguments.callee gives an error in strict mode, and so in modules.",
+  "old": "arguments.callee",
+  "new": "Give the function a name",
+  "keywords": [
+   "arguments.callee"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/arguments/callee",
+  "quote": "Accessing arguments.callee in strict mode will throw a TypeError."
+ },
+ {
+  "id": "regexp-statics",
+  "area": "Text",
+  "severity": "minor",
+  "change": "The last match on RegExp itself is outdated.",
+  "old": "RegExp.$1, RegExp.lastMatch",
+  "new": "The result of match() or exec()",
+  "keywords": [
+   "regexp.$1",
+   "regexp.$2",
+   "regexp.lastmatch",
+   "regexp.leftcontext",
+   "regexp.rightcontext"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Deprecated_and_obsolete_features",
+  "quote": "The following properties are deprecated. This does not affect their use in replacement strings"
+ },
+ {
+  "id": "sync-xhr",
+  "area": "Loading data",
+  "severity": "minor",
+  "change": "Waiting for a request blocks the whole page and is outdated.",
+  "old": "xhr.open(\"GET\", url, false)",
+  "new": "fetch() with await",
+  "keywords": [
+   "url, false)",
+   "synchronous xmlhttprequest",
+   "synchronous xhr",
+   "synchronous ajax",
+   "synchronous request"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Synchronous_and_Asynchronous_Requests",
+  "quote": "Synchronous XHR is now deprecated and should be avoided in favor of asynchronous requests."
+ },
+ {
+  "id": "create-event",
+  "area": "Events",
+  "severity": "minor",
+  "change": "Making an event in two steps is outdated.",
+  "old": "document.createEvent(), initEvent()",
+  "new": "new Event(\"change\")",
+  "keywords": [
+   "document.createevent",
+   "initevent",
+   "initmouseevent",
+   "initcustomevent"
+  ],
+  "excludes": [
+   "new event(",
+   "new customevent(",
+   "new mouseevent("
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Document/createEvent",
+  "quote": "Many methods used with createEvent, such as initCustomEvent, are deprecated."
+ },
+ {
+  "id": "return-value",
+  "area": "Events",
+  "severity": "minor",
+  "change": "Setting returnValue only supports old code.",
+  "old": "event.returnValue = false",
+  "new": "event.preventDefault()",
+  "keywords": [
+   "returnvalue = false",
+   "returnvalue=false"
+  ],
+  "excludes": [
+   "preventdefault"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Event/returnValue",
+  "quote": "it is present primarily to support existing code"
+ },
+ {
+  "id": "media-listener",
+  "area": "Events",
+  "severity": "minor",
+  "change": "matchMedia uses the normal way to listen now.",
+  "old": "matchMedia(…).addListener()",
+  "new": "matchMedia(…).addEventListener(\"change\")",
+  "keywords": [
+   "addlistener"
+  ],
+  "requires": [
+   "matchmedia",
+   "mediaquery",
+   "media query",
+   "mql"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList/addListener",
+  "quote": "The deprecated addListener() method of the MediaQueryList interface"
+ },
+ {
+  "id": "window-orientation",
+  "area": "Screen",
+  "severity": "minor",
+  "change": "The rotation of the screen has a new place.",
+  "old": "window.orientation",
+  "new": "screen.orientation",
+  "keywords": [
+   "window.orientation"
+  ],
+  "excludes": [
+   "screen.orientation"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/orientation",
+  "quote": "This property is deprecated. Use the Screen.orientation property instead"
+ },
+ {
+  "id": "perf-timing",
+  "area": "Measuring speed",
+  "severity": "minor",
+  "change": "performance.timing is outdated.",
+  "old": "performance.timing",
+  "new": "performance.getEntriesByType(\"navigation\")",
+  "keywords": [
+   "performance.timing"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Performance/timing",
+  "quote": "This property is deprecated in the Navigation Timing Level 2 specification."
+ },
+ {
+  "id": "app-name",
+  "area": "Recognising the browser",
+  "severity": "minor",
+  "change": "appName is \"Netscape\" in every browser, so it says nothing.",
+  "old": "navigator.appName",
+  "new": "Check whether a feature exists",
+  "keywords": [
+   "navigator.appname"
+  ],
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/appName",
+  "quote": "Do not rely on this property to return a real browser name."
+ },
+ {
+  "id": "document-domain",
+  "area": "Security",
+  "severity": "minor",
+  "change": "Chrome has announced that it will stop letting pages change document.domain.",
+  "old": "document.domain = \"…\"",
+  "new": "postMessage()",
+  "keywords": [
+   "document.domain ="
+  ],
+  "source": "https://developer.chrome.com/blog/immutable-document-domain",
+  "quote": "Chrome will disable modifying document.domain to relax the same-origin policy"
+ }
+]

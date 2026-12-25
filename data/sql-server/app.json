@@ -1,0 +1,32 @@
+{
+  "id": "sql-server",
+  "name": "SQL Server",
+  "latestStable": "2025",
+  "checked": "2026-12-25",
+  "codeNames": true,
+  "family": {
+    "name": "SQL",
+    "topics": ["sql", "join", "group-by", "sql-update", "sql-insert", "sql-delete", "subquery", "ansi-sql", "learnsql"]
+  },
+  "releasesSource": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2025",
+  "aliases": {},
+  "detect": {
+    "names": ["sql server", "mssql", "ms sql", "t-sql", "tsql", "ssms"],
+    "mentions": ["sql server", "mssql", "ms sql", "ms sql server", "microsoft sql server"],
+    "topics": ["sql-server", "sqlserver", "tsql", "t-sql", "ssms", "sql-server-2005", "sql-server-2008", "sql-server-2008-r2", "sql-server-2012", "sql-server-2014", "sql-server-2016", "sql-server-2017", "sql-server-2019", "sql-server-2022"],
+    "terms": ["sql", "database", "databases", "query", "queries", "table", "tables", "select", "join", "joins", "schema", "backend", "back end", "data analyst", "data analysis", "coding", "programming", "ssms", "management studio", "stored procedure"],
+    "channels": ["freecodecamp.org", "programming with mosh", "bro code", "alex the analyst", "database star", "techtfq", "amigoscode", "derek banas", "socratica", "caleb curry", "kudvenkat"],
+    "negative": []
+  },
+  "releases": [
+    ["2005","2006-01-14"],
+    ["2008","2008-11-06"],
+    ["2012","2012-05-20"],
+    ["2014","2014-06-05"],
+    ["2016","2016-06-01"],
+    ["2017","2017-09-29"],
+    ["2019","2019-11-04"],
+    ["2022","2022-11-16"],
+    ["2025","2025-11-18"]
+  ]
+}

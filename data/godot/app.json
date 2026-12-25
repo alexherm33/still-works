@@ -1,0 +1,67 @@
+{
+  "id": "godot",
+  "name": "Godot",
+  "latestStable": "4.8",
+  "checked": "2026-12-25",
+  "offByDefault": true,
+  "releasesSource": "https://godotengine.org/download/archive/",
+  "releases": [
+    ["3.0", "2018-01-29"],
+    ["3.1", "2019-03-13"],
+    ["3.2", "2020-01-29"],
+    ["3.3", "2021-04-22"],
+    ["3.4", "2021-11-06"],
+    ["3.5", "2022-08-05"],
+    ["3.6", "2024-09-09"],
+    ["4.0", "2023-03-01"],
+    ["4.1", "2023-07-06"],
+    ["4.2", "2023-11-30"],
+    ["4.3", "2024-08-15"],
+    ["4.4", "2025-03-03"],
+    ["4.5", "2025-09-15"],
+    ["4.6", "2026-01-26"],
+    ["4.7", "2026-06-18"],
+    ["4.8", "2026-12-10"]
+  ],
+  "aliases": {},
+  "detect": {
+    "bareVersions": true,
+    "topics": ["godot","gdscript","godot4"],
+    "names": [
+      "godot",
+      "godot engine",
+      "gdscript"
+    ],
+    "mentions": ["godot", "godot engine"],
+    "terms": [
+      "gdscript",
+      "game dev",
+      "gamedev",
+      "game development",
+      "2d game",
+      "3d game",
+      "platformer",
+      "tilemap",
+      "game engine",
+      "indie dev"
+    ],
+    "channels": [
+      "gdquest",
+      "heartbeast",
+      "godot engine",
+      "brackeys",
+      "clear code",
+      "bitlytic",
+      "kidscancode",
+      "game endeavor"
+    ],
+    "negative": [
+      "waiting for godot",
+      "beckett",
+      "vladimir",
+      "estragon",
+      "theatre",
+      "theater play"
+    ]
+  }
+}
