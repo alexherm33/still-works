@@ -21,6 +21,8 @@ if (fs.existsSync('website/site.ts')) {
   fs.mkdirSync('dist/website', { recursive: true });
   for (const file of ['index.html', 'site.css', 'favicon.svg']) fs.copyFileSync(`website/${file}`, `dist/website/${file}`);
   fs.cpSync('website/fonts', 'dist/website/fonts', { recursive: true });
+  // The page does not play these: lesson-wide.mp4 is only used to make lesson-desk.mp4, and the other two films are always shown as a close-up.
+  fs.cpSync('website/media', 'dist/website/media', { recursive: true, filter: (file) => !/\.json$|(lesson|answers|article)-wide\.mp4$/.test(file) });
   jobs.push({ ...common, minify: true, target: 'es2022', outdir: 'dist/website', entryPoints: { site: 'website/site.ts' } });
 }
 for (const job of jobs) {

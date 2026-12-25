@@ -7,11 +7,11 @@ import path from 'node:path';
 /** The 3D applications are off by default; the YouTube tests use them. */
 export const EVERYTHING = { disabled: [] };
 
-export async function launch(extension = 'dist/extension') {
+export async function launch(extension = 'dist/extension', options = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'still-works-test-'));
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    headless: !process.env.HEADED, locale: process.env.LOCALE ?? 'en-US', viewport: { width: 1400, height: 1000 },
+    headless: !process.env.HEADED, locale: process.env.LOCALE ?? 'en-US', viewport: { width: 1400, height: 1000 }, ...options,
     ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging', '--mute-audio'],
   });
   // Same as pressing "Reject all" on YouTube's cookie question, which would otherwise cover the page.

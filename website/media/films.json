@@ -1,0 +1,78 @@
+{
+ "answers": {
+  "phone": {
+   "seconds": 13.85,
+   "chapters": []
+  },
+  "wide": {
+   "seconds": 13.88,
+   "chapters": []
+  }
+ },
+ "article": {
+  "phone": {
+   "seconds": 18.73,
+   "chapters": []
+  },
+  "wide": {
+   "seconds": 15.18,
+   "chapters": []
+  }
+ },
+ "lesson": {
+  "phone": {
+   "seconds": 20.9,
+   "chapters": [
+    {
+     "name": "It reads the transcript",
+     "at": 0
+    },
+    {
+     "name": "The answer appears",
+     "at": 1.1
+    },
+    {
+     "name": "Open it to see why",
+     "at": 3.8
+    },
+    {
+     "name": "Jump to that moment",
+     "at": 11.53
+    },
+    {
+     "name": "Copy the new code",
+     "at": 14.72
+    }
+   ]
+  },
+  "wide": {
+   "seconds": 21.15,
+   "chapters": [
+    {
+     "name": "It reads the transcript",
+     "at": 0
+    },
+    {
+     "name": "The answer appears",
+     "at": 1.1
+    },
+    {
+     "name": "Open it to see why",
+     "at": 4
+    },
+    {
+     "name": "Jump to that moment",
+     "at": 11.68
+    },
+    {
+     "name": "Copy the new code",
+     "at": 14.87
+    }
+   ]
+  },
+  "desk": {
+   "from": 3.4,
+   "to": 18.85
+  }
+ }
+}

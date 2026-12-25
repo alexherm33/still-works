@@ -1,0 +1,36 @@
+// Puts the extension film on the green screen, and flies from the room into the screen and back.
+const W = 1920, H = 1200, mix = (a, b, t) => a + (b - a) * t, clamp = (t) => Math.min(1, Math.max(0, t)), smooth = (t) => { const u = clamp(t); return u ** 3 * (u * (u * 6 - 15) + 10); };
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}'));
+gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;uniform sampler2D room,film;uniform mat3 toRoom,toFilm;uniform float near;uniform vec2 px;out vec4 o;
+void main(){vec3 sum=vec3(0.);for(int a=0;a<4;a++)for(int b=0;b<4;b++){vec2 p=vec2(gl_FragCoord.x,${H}.-gl_FragCoord.y)+(vec2(a,b)+.5)/4.-.5;vec3 r=toRoom*vec3(p,1.);vec2 q=clamp(r.xy/r.z,vec2(.001),vec2(.999));vec3 c=texture(room,q).rgb;
+vec3 f=toFilm*vec3(p,1.);vec2 u=f.xy/f.z;vec2 e=min(u,1.-u)/px;if(f.z>0.){vec2 g=min(u,1.-u);float band=smoothstep(-.09,-.05,min(g.x,g.y)),most=max(c.r,c.b),spill=max(0.,c.g-most);vec3 k=vec3(c.r,min(c.g,most),c.b);k=mix(k,vec3(.03),smoothstep(.02,.18,spill));c=mix(c,k,band);}float m=smoothstep(-1.9,-1.1,min(e.x,e.y));if(f.z<0.)m=0.;vec3 s=texture(film,clamp(u,vec2(.0006),vec2(.9994)),-.7).rgb*mix(.93,1.,near);s=mix(vec3(.012),s,smoothstep(-.5,.5,min(e.x,e.y)));c=mix(c,s,m);sum+=c*c;}o=vec4(sqrt(sum/16.),1.);}`));
+gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr); gl.bindVertexArray(gl.createVertexArray());
+const U = (n) => gl.getUniformLocation(pr, n), aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+const tex = (unit, mip) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 16); return (img) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D); }; };
+const setRoom = tex(0, false), setFilm = tex(1, true); gl.uniform1i(U('room'), 0); gl.uniform1i(U('film'), 1);
+// The projective map from the unit square to four corners, and its inverse.
+const square = ([a, b, c, d]) => { const x1 = b[0] - c[0], x2 = d[0] - c[0], x3 = a[0] - b[0] + c[0] - d[0], y1 = b[1] - c[1], y2 = d[1] - c[1], y3 = a[1] - b[1] + c[1] - d[1], q = x1 * y2 - x2 * y1, g = (x3 * y2 - x2 * y3) / q, h = (x1 * y3 - x3 * y1) / q; return [b[0] - a[0] + g * b[0], d[0] - a[0] + h * d[0], a[0], b[1] - a[1] + g * b[1], d[1] - a[1] + h * d[1], a[1], g, h, 1]; };
+const mul = (m, n) => [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => m[i * 3] * n[j] + m[i * 3 + 1] * n[3 + j] + m[i * 3 + 2] * n[6 + j]));
+const inv = (m) => { const [a, b, c, d, e, f, g, h, i] = m, k = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g); return [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d].map((v) => v / k); };
+const video = async (u) => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(await (await fetch(u)).blob()); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); return v; };
+const seek = (v, t) => new Promise((ok) => { if (Math.abs(v.currentTime - t) < 1e-4) return ok(); let n = 0; const go = () => { if (++n === 2) ok(); }; v.requestVideoFrameCallback(go); v.onseeked = go; setTimeout(ok, 400); v.currentTime = t; });
+const track = await (await fetch('/track')).json(), room = await video('/room'), film = await video('/film'); const END = 21.15, IN = [1.15, 2.55], OUT = [19.75, 21.0];
+const S = Math.max(W / track.W, H / track.H), ox = (W - track.W * S) / 2, oy = (H - track.H * S) / 2, N = track.out.length;
+const corners = (f) => [0, 1, 2, 3].map((i) => [0, 1].map((k) => { let s = 0, n = 0; for (let j = -4; j <= 4; j++) { const o = track.out[f + j]; if (o) { s += o.c[i][k]; n++; } } return s / n * S + (k ? oy : ox); }));
+const grow = (q, by) => { const m = [0, 1].map((k) => q.reduce((s, c) => s + c[k], 0) / 4); return q.map((c) => c.map((v, k) => m[k] + (v - m[k]) * (1 + by))); };
+const full = [[0, 0], [W, 0], [W, H], [0, H]]; let roomAt = -1, filmAt = -1;
+async function draw(t) {
+  // The end is the beginning backwards, so the film can start again without a jump.
+  const back = t > END / 2, lt = back ? END - t : t, rf = Math.min(N - 1, Math.floor(lt * 24)), k = back ? 1 - smooth((t - OUT[0]) / (OUT[1] - OUT[0])) : smooth((t - IN[0]) / (IN[1] - IN[0]));
+  if (k < 1 && rf !== roomAt) { await seek(room, (rf + 0.5) / 24); setRoom(room); roomAt = rf; }
+  const ff = Math.min(1268, Math.round(t * 60)); if (ff !== filmAt) { await seek(film, (ff + 0.5) / 60); setFilm(film); filmAt = ff; }
+  const from = grow(corners(Math.min(rf, N - 1)), 0.014), w0 = (from[1][0] - from[0][0] + from[2][0] - from[3][0]) / 2, u = k <= 0 ? 0 : k >= 1 ? 1 : ((w0 * (W / w0) ** k) - w0) / (W - w0), to = from.map((c, i) => c.map((v, j) => mix(v, full[i][j], u)));
+  const place = square(to), start = square(from), unFilm = inv(place), toRoom = mul([1 / (track.W * S), 0, -ox / (track.W * S), 0, 1 / (track.H * S), -oy / (track.H * S), 0, 0, 1], mul(start, unFilm)); const width = mix(w0, W, u);
+  gl.uniformMatrix3fv(U('toRoom'), true, toRoom); gl.uniformMatrix3fv(U('toFilm'), true, unFilm); gl.uniform1f(U('near'), u); gl.uniform2f(U('px'), 1 / width, 1.6 / width); gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+window.segment = async (from, to) => { let config = null, bad = null; const out = [], b64 = (b) => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  const e = new VideoEncoder({ output: (c, m) => { if (m?.decoderConfig?.description && !config) config = b64(m.decoderConfig.description); const d = new Uint8Array(c.byteLength); c.copyTo(d); out.push({ data: b64(d), at: Math.round(c.timestamp * 60 / 1e6), key: c.type === 'key' }); }, error: (x) => { bad = x; } }); e.configure({ codec: 'avc1.640033', width: W, height: H, framerate: 60, bitrate: W * H * 4, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: 'prefer-software', avc: { format: 'avc' } });
+  for (let f = from; f < to; f++) { await draw(f / 60); const v = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / 60) }); e.encode(v, { keyFrame: (f - from) % 120 === 0 }); v.close(); while (e.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 3)); if (bad) throw bad; } await e.flush(); if (bad) throw bad; return { config, out }; };
+window.ready = true;

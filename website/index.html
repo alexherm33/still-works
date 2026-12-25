@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Still Works? Check coding and office tutorials against your version</title>
 <meta name="description" content="A Chrome extension that shows whether a tutorial for React, TypeScript, Python, MySQL, Excel and other coding and office apps still works in the version you use, and which steps changed.">
+<meta property="og:title" content="Still Works? Does this tutorial still work in your version?">
+<meta property="og:description" content="A Chrome extension that shows which steps of a coding or office tutorial changed in the version you use.">
+<meta property="og:image" content="https://alexherm33.github.io/still-works/media/lesson-wide.webp">
+<meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -27,8 +31,27 @@
     <p>Still Works? is a Chrome extension for people who learn to code or work with office apps from videos, articles and answers. It puts a short answer next to the tutorial and shows which steps changed, with the exact spot and the official source.</p>
   </section>
 
+  <section class="show" aria-labelledby="show-title">
+    <h2 id="show-title" class="hidden">The extension at work</h2>
+    <div class="stage"><div class="slab screen"><video class="clip" id="lesson" data-name="a video lesson" muted loop playsinline controls preload="none" width="1920" height="1200" aria-label="Film without sound. Under the title of a React Router lesson from 2020 appears: Mostly outdated. The panel lists five steps that changed, jumps to one of them in the video, and copies the new code.">
+      <source src="media/lesson-phone.mp4" type="video/mp4" media="(max-width: 600px)">
+      <source src="media/lesson-desk.mp4" type="video/mp4">
+    </video><div class="pop" id="pop" aria-hidden="true"></div></div></div>
+    <div class="reel">
+      <ol data-chapters="lesson">
+        <li>It reads the transcript</li>
+        <li>The answer appears</li>
+        <li>Open it to see why</li>
+        <li>Jump to that moment</li>
+        <li>Copy the new code</li>
+      </ol>
+      <div class="controls" data-controls="lesson"></div>
+      <p class="note"><span class="desk">Scene made with AI. </span>The extension on the screen is real, filmed on an example lesson that was written for this website.</p>
+    </div>
+  </section>
+
   <section class="demo" aria-labelledby="demo-title">
-    <h2 id="demo-title" class="hidden">Try it</h2>
+    <h2 id="demo-title">Try it with your version</h2>
     <fieldset class="apps" id="demo-apps"><legend class="hidden">Example tutorial</legend></fieldset>
     <div class="scrub">
       <label for="version">Drag to the version you use: <output id="version-out" for="version"></output></label>
@@ -50,28 +73,48 @@
 
   <section id="where" class="where">
     <h2>Where you see it</h2>
-    <div class="places">
-      <table>
-        <caption class="hidden">Websites</caption>
-        <tbody>
-          <tr><th scope="row">YouTube</th><td>One answer under the video title. It checks what is said, using the transcript, and links to the second. Search results show the version, so you can choose before you click.</td></tr>
-          <tr><th scope="row">Stack Overflow</th><td>One result above every answer, because each was written at another time.</td></tr>
-          <tr><th scope="row">Reddit</th><td>One answer for the post. Replies only get one when something in them changed.</td></tr>
-          <tr><th scope="row">Any other page</th><td>Blogs, documentation, course sites: click the extension’s icon to check the page you have open. Nothing happens until you click.</td></tr>
-          <tr><th scope="row">No badge?</th><td>Click the icon. It says why, and you can choose an application to check the page anyway. A question that only says “SQL” needs this too, because every database has its own SQL.</td></tr>
-        </tbody>
-      </table>
-      <div class="known">
-        <h3>Coding</h3>
-        <p>React, React Router, Next.js, Tailwind CSS, TypeScript, JavaScript, HTML, CSS, Python, Node.js, VS Code</p>
-        <h3>Databases</h3>
-        <p>MySQL, PostgreSQL, SQL Server</p>
-        <h3>Office</h3>
-        <p>Excel, Word, PowerPoint, Google Sheets, Google Docs, Notion</p>
-        <p class="aside">A tutorial that uses several of these, such as React with Tailwind CSS, is checked on all of them.</p>
-        <p class="aside">VS Code, Notion and the Google apps update themselves. For those it compares the date of the tutorial with today.</p>
-        <p class="aside">JavaScript, HTML and CSS have no versions, and browsers keep running most old code. There it points out what is outdated, whatever the date.</p>
-        <p class="aside">Blender, Unity, Unreal Engine and Godot are included too, but switched off until you want them.</p>
+    <div class="shot">
+      <div><h3>YouTube, before you click</h3><p>Search results show for which version a video was made, so you can choose the right one. A <code>~</code> means that it is estimated from the age of the video.</p></div>
+      <div class="stage"><div class="slab" data-side="-1"><img src="media/search.webp" width="1360" height="1052" loading="lazy" alt="Three search results for “react router tutorial”. Below them it says: React Router 8, React Router ~5 → 8, and React Router 6 → 8."></div></div>
+    </div>
+    <div class="shot">
+      <div><h3>YouTube, below the title</h3><p>One answer for the whole video. It checks what is said, using the transcript, and links to the second. It works for office apps too, and follows YouTube’s dark mode.</p></div>
+      <div class="stage"><div class="slab" data-side="1"><img src="media/excel.webp" width="1360" height="972" loading="lazy" alt="An Excel 2013 lesson in dark mode. Below the title: Some steps probably changed, Excel 2013 → 365. The open panel says that the transcript mentions five things that changed."></div></div>
+    </div>
+    <div class="shot">
+      <div><h3>Stack Overflow and Reddit</h3><p>Every answer on Stack Overflow gets its own result, because each was written at another time. On Reddit the post gets one, and replies only when something in them changed.</p></div>
+      <figure>
+        <div class="stage"><div class="slab" data-side="-1"><video class="clip" id="answers" data-name="two answers to a question" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. Two answers to the same question. The one from 2019 says: Some steps probably changed, because ReactDOM.render was removed. The one from 2024 says: Still works.">
+          <source src="media/answers-phone.mp4" type="video/mp4">
+        </video></div></div>
+        <figcaption data-controls="answers">Two answers, five years apart.</figcaption>
+      </figure>
+    </div>
+    <div class="shot">
+      <div><h3>Any other page</h3><p>Blogs, documentation, course sites: click the extension’s icon to check the page you have open. Click on a finding to go to that step. Nothing happens until you click the icon.</p></div>
+      <figure>
+        <div class="stage"><div class="slab" data-side="1"><video class="clip" id="article" data-name="a blog article" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. On a blog article about Tailwind CSS from 2021 someone clicks the icon of the extension. A panel opens with: Mostly outdated. A click on a finding scrolls to that line in the article and outlines it.">
+          <source src="media/article-phone.mp4" type="video/mp4">
+        </video></div></div>
+        <figcaption data-controls="article">From the icon to the step in the text.</figcaption>
+      </figure>
+    </div>
+    <div class="shot alone">
+      <div><h3>No badge?</h3><p>Click the icon. It says why, and you can choose an application to check the page anyway. A question that only says “SQL” needs this too, because every database has its own SQL.</p></div>
+      <div class="stage"><div class="slab" data-side="-1"><img src="media/sql.webp" width="1640" height="820" loading="lazy" alt="A question about joining two tables. The panel says that SQL is different in every database and lets you choose MySQL, PostgreSQL or SQL Server."></div></div>
+    </div>
+    <div class="known">
+      <div><h3>Coding</h3>
+      <p>React, React Router, Next.js, Tailwind CSS, TypeScript, JavaScript, HTML, CSS, Python, Node.js, VS Code</p></div>
+      <div><h3>Databases</h3>
+      <p>MySQL, PostgreSQL, SQL Server</p></div>
+      <div><h3>Office</h3>
+      <p>Excel, Word, PowerPoint, Google Sheets, Google Docs, Notion</p></div>
+      <div class="asides">
+        <p>A tutorial that uses several of these, such as React with Tailwind CSS, is checked on all of them.</p>
+        <p>VS Code, Notion and the Google apps update themselves. For those it compares the date of the tutorial with today.</p>
+        <p>JavaScript, HTML and CSS have no versions, and browsers keep running most old code. There it points out what is outdated, whatever the date.</p>
+        <p>Blender, Unity, Unreal Engine and Godot are included too, but switched off until you want them.</p>
       </div>
     </div>
   </section>
@@ -89,10 +132,15 @@
       </tbody>
     </table>
     <div class="twocol">
-      <div><h3>An old tutorial is not automatically a bad one</h3><p>The number of versions in between never leads to “Mostly outdated”. That takes steps that are really in the tutorial.</p></div>
-      <div><h3>You see what to do instead</h3><p>Every change has its old and new name. For many coding changes you can open the old and new code from the official guide and copy the new one.</p></div>
-      <div><h3>It knows your version</h3><p>Choose your versions in the options, or choose the <code>package.json</code> of your project and let it set React, React Router, Next.js, Tailwind CSS and TypeScript for you.</p></div>
-      <div><h3>You see how sure it is</h3><p>Confidence is high when the tutorial names one exact version and shows what changed. It drops when something is missing, or when a page was edited later. If no version is named, it is estimated from the date, marked as estimated, and the confidence is always low.</p></div>
+      <div class="stack">
+        <div><h3>An old tutorial is not automatically a bad one</h3><p>The number of versions in between never leads to “Mostly outdated”. That takes steps that are really in the tutorial.</p></div>
+        <div><h3>You see what to do instead</h3><p>Every change has its old and new name. For many coding changes you can open the old and new code from the official guide and copy the new one.</p></div>
+        <div><h3>You see how sure it is</h3><p>Confidence is high when the tutorial names one exact version and shows what changed. It drops when something is missing, or when a page was edited later. If no version is named, it is estimated from the date, marked as estimated, and the confidence is always low.</p></div>
+      </div>
+      <div>
+        <div><h3>It knows your version</h3><p>Choose your versions in the options, or choose the <code>package.json</code> of your project and let it set React, React Router, Next.js, Tailwind CSS and TypeScript for you.</p>
+        <div class="stage"><div class="slab" data-side="-1"><img src="media/options.webp" width="1200" height="632" loading="lazy" alt="The options after choosing a package.json: React 18, React Router 6, Next.js 14, Tailwind CSS 3 and TypeScript 5.4 were read from it."></div></div></div>
+      </div>
     </div>
   </section>
 

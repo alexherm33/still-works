@@ -1,0 +1,21 @@
+// Follows the green screen through a video: fits a line to each edge, and crosses the lines for the corners.
+import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
+const [root, ...files] = process.argv.slice(2); const { chromium } = await import(pathToFileURL(root + '/node_modules/playwright-core/index.mjs'));
+const br = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+for (const file of files) { const p = await br.newPage(); await p.route('https://t.test/**', (r) => (r.request().url().endsWith('/v') ? r.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(file) }) : r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html>' }))); await p.goto('https://t.test/');
+  const r = await p.evaluate(async () => {
+    const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(await (await fetch('/v')).blob()); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
+    const W = v.videoWidth, H = v.videoHeight, c = new OffscreenCanvas(W, H), g = c.getContext('2d', { willReadFrequently: true }), out = [];
+    const line = (pts) => { let q = pts; for (let k = 0; k < 4; k++) { const n = q.length, mx = q.reduce((s, a) => s + a[0], 0) / n, my = q.reduce((s, a) => s + a[1], 0) / n; let xx = 0, xy = 0; for (const [a, b] of q) { xx += (a - mx) ** 2; xy += (a - mx) * (b - my); } const m = xy / xx, b = my - m * mx; if (k === 3) return [m, b]; const e = q.map(([x, y]) => Math.abs(y - m * x - b)).sort((x, y) => x - y)[Math.floor(q.length * 0.8)]; q = q.filter(([x, y]) => Math.abs(y - m * x - b) <= Math.max(e, 0.05)); } };
+    for (let f = 0; f < Math.round(v.duration * 24); f++) { await new Promise((ok) => { let n = 0; const go = () => { if (++n === 2) ok(); }; v.requestVideoFrameCallback(go); v.onseeked = go; setTimeout(ok, 300); v.currentTime = (f + 0.5) / 24; }); g.drawImage(v, 0, 0);
+      const d = g.getImageData(0, 0, W, H).data, val = (x, y) => { const i = (y * W + x) * 4; return Math.max(0, Math.min(1, (d[i + 1] - Math.max(d[i], d[i + 2])) / 150)); };
+      let x0 = W, x1 = 0, y0 = H, y1 = 0, area = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (val(x, y) > 0.5) { area++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const cross = (get, a, b, s) => { for (let k = a; k !== b; k += s) { const p1 = get(k), p2 = get(k + s); if (p1 < 0.5 && p2 >= 0.5) return k + s * (0.5 - p1) / (p2 - p1); } return null; }; const T = [], B = [], L = [], Q = [], w = x1 - x0, h = y1 - y0;
+      for (let x = Math.round(x0 + w * 0.15); x < x1 - w * 0.15; x++) { const t = cross((y) => val(x, y), Math.max(0, y0 - 4), y1, 1), b = cross((y) => val(x, y), Math.min(H - 2, y1 + 4), y0, -1); if (t !== null) T.push([x, t]); if (b !== null) B.push([x, b]); }
+      for (let y = Math.round(y0 + h * 0.2); y < y1 - h * 0.22; y++) { const l = cross((x) => val(x, y), Math.max(0, x0 - 4), x1, 1), r = cross((x) => val(x, y), Math.min(W - 2, x1 + 4), x0, -1); if (l !== null) L.push([y, l]); if (r !== null) Q.push([y, r]); }
+      const [t, b, l, r] = [T, B, L, Q].map(line), meet = ([m, k], [n, j]) => { const y = (m * j + k) / (1 - m * n); return [n * y + j, y]; }; out.push({ area, c: [meet(t, l), meet(t, r), meet(b, r), meet(b, l)] }); }
+    return { W, H, out }; });
+  fs.writeFileSync(`${file}.track.json`, JSON.stringify(r)); const k = 1920 / r.W; console.log(file.split('/').pop(), `${r.W}x${r.H}`, r.out.length, 'frames; numbers in pixels of a 1920 wide picture');
+  for (const [i, n] of ['top left', 'top right', 'bottom right', 'bottom left'].entries()) { const xs = r.out.map((o) => o.c[i][0] * k), ys = r.out.map((o) => o.c[i][1] * k), step = Math.max(...r.out.slice(1).map((o, j) => Math.hypot(o.c[i][0] - r.out[j].c[i][0], o.c[i][1] - r.out[j].c[i][1]) * k)); console.log(n.padEnd(13), `start ${xs[0].toFixed(1)},${ys[0].toFixed(1)}  x ${Math.min(...xs).toFixed(1)}..${Math.max(...xs).toFixed(1)}  y ${Math.min(...ys).toFixed(1)}..${Math.max(...ys).toFixed(1)}  largest jump ${step.toFixed(2)}`); }
+  const a = r.out.map((o) => o.area); console.log('green area', Math.min(...a), '-', Math.max(...a)); await p.close(); }
+await br.close();

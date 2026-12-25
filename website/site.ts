@@ -7,6 +7,8 @@ import { clock, h } from '../src/ui/dom.ts';
 import { verdictMark } from '../src/ui/marks.ts';
 import { View } from '../src/ui/view.ts';
 import { EXAMPLES, type Example } from './examples.ts';
+import { sides } from './depth.ts';
+import './films.ts';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const range = get<HTMLInputElement>('version');
@@ -26,11 +28,18 @@ let view: View;
 /** The wording depends on the kind of tutorial, so every example gets its own panel. */
 function newView(medium: Medium): void {
   view = new View(actions, medium);
+  // On this page the panel is as wide as the film above it.
+  view.host.shadowRoot!.append(h('style', {}, '.panel{max-width:none}'));
   get('view').replaceChildren(view.host);
   view.toggle(true);
   view.setDark(dark.matches);
 }
 dark.addEventListener('change', () => view.setDark(dark.matches));
+
+/** The sizes in the panel are in pixels, so it is enlarged as much as the text around it. */
+const enlarge = () => get('view').style.setProperty('zoom', String(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16));
+addEventListener('resize', enlarge);
+enlarge();
 
 const SAID: Record<Medium, string> = { video: 'What is said in the video', page: 'What the article says', answer: 'What the answer says', post: 'What the post says' };
 
@@ -47,11 +56,13 @@ function load(next: Example): void {
   const place = (i: number) => (i / (shown.length - 1)) * 100;
 
   const rail = h('div', { class: 'rail', 'aria-hidden': 'true' });
-  shown.forEach((_v, i) => rail.append(h('i', { class: 'tick', style: `left:${place(i)}%` })));
+  rail.append(h('i', { class: 'floor' }));
   rail.append(h('span', { class: 'made', style: 'left:0' }, 'tutorial made'));
   const hits = changesBetween(pack, example.from, shown.at(-1)!).filter((c) => example.lines.some((l) => findChangeIn(c, l.text).length));
   const versions = [...new Set(hits.map((c) => c.version))];
-  for (const v of versions) rail.append(h('i', { class: 'frame', style: `left:${place(shown.indexOf(v))}%`, 'data-version': v }));
+  // Every release is a block. The ones with something from this tutorial are keyframes.
+  get('timeline').style.setProperty('--count', String(shown.length));
+  shown.forEach((v, i) => rail.append(h('div', { class: `release-block${i === 0 ? ' made-in' : ''}${versions.includes(v) ? ' frame' : ''}`, style: `left:${place(i)}%`, 'data-version': v }, h('b', {}, h('span', {}, v)), ...sides())));
   let last = -100;
   shown.forEach((v, i) => {
     const wanted = i === 0 || i === shown.length - 1 || versions.includes(v);
@@ -80,8 +91,8 @@ function update(): void {
     video: { id: 'example', medium: example.medium, title: example.title, description: '', tags: [], channel: '', category: '', published: '', lengthSeconds: 600 },
   });
   view.render(pack, analysis);
-  for (const frame of get('timeline').querySelectorAll<HTMLElement>('.frame')) {
-    frame.classList.toggle('hit', versionIndex(pack.app, frame.dataset.version!) <= versionIndex(pack.app, version));
+  for (const block of get('timeline').querySelectorAll<HTMLElement>('.release-block')) {
+    block.classList.toggle('up', versionIndex(pack.app, block.dataset.version!) <= versionIndex(pack.app, version));
   }
   const active = analysis.matches.map((m) => m.change);
   get('lines').replaceChildren(...example.lines.map((line) => {
