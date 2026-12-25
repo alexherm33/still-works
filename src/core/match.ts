@@ -33,7 +33,7 @@ function contextAllows(change: Change, text: string, index: number, length: numb
 }
 
 export function findChangeIn(change: Change, text: string, reverse = false, wholeText = false): { index: number; length: number; phrase: string }[] {
-  const phrases = reverse ? change.newKeywords ?? [] : change.keywords;
+  const phrases = reverse ? change.newKeywords ?? [] : wholeText ? change.keywords : [...change.keywords, ...(change.spoken ?? [])];
   const hits = phrases.flatMap((phrase) => findPhrase(text, phrase).map((m) => ({ index: m.index, length: m[0].length, phrase: m[0] })));
   hits.sort((a, b) => a.index - b.index || b.length - a.length);
   // "auto smooth" and "auto smoothing" at the same spot are one mention.

@@ -12,6 +12,8 @@ export interface Change {
   new: string;
   /** Phrases a tutorial made BEFORE the change would use. */
   keywords: string[];
+  /** How automatic captions write a name: "cell padding" for cellpadding. In a text those are ordinary words, so there they are not used. */
+  spoken?: string[];
   /** Phrases a tutorial made AFTER the change would use (for tutorials newer than the user's version). */
   newKeywords?: string[];
   /** At least one of these words must be near the keyword. */
@@ -49,7 +51,7 @@ export interface AppConfig {
   /** A language without versions to choose, such as CSS. Everything outdated on its list counts, whatever the date of the tutorial. */
   living?: boolean;
   /** Part of something larger that people name instead: MySQL is one kind of SQL. */
-  family?: { name: string; topics: string[] };
+  family?: { name: string; topics: string[]; /** Members without a list here. */ others?: string[] };
   /** Minor versions that are not in the list count as the closest listed one: React 18.2 is 18. */
   floor?: boolean;
   /** Subscription edition that always has the newest features. In an older tutorial it means "the newest at that time". */
@@ -95,6 +97,8 @@ export interface Transcript { state: TranscriptState; segments: Segment[] }
 export type Medium = 'video' | 'page' | 'answer' | 'post';
 
 export interface TutorialInfo {
+  /** Words from the address of a page, the most specific part first. Only used to recognise the application. */
+  address?: string;
   id: string;
   /** Default: video. */
   medium?: Medium;

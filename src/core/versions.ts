@@ -87,7 +87,9 @@ const NUMBER = String.raw`\d{1,4}(?:\.\d{1,2}){0,2}(?:\.?x)?[a-c]?`;
 const MEASURE = String.raw`(?!\s*(?:%|(?:k|m|mb|gb|cm|mm|km|meters?|metres?|units?|sec(?:ond)?s?|min(?:ute)?s?|hours?|hrs?|days?|weeks?|months?|years?|million|thousand|percent|dollars?|euros?|times|fps|px)\b))`;
 /** Countable things: "Blender 5 tips". Only for whole numbers with a space before them, so "UE5 tips" and "Blender 2.8 tips" stay versions. */
 const COUNTED = String.raw`(?:(?<=\.\d{1,2}(?:\.?x|[a-c])?)|(?<=[a-z]\d{1,2})|(?!\s*(?:tips|tricks|things|ways|steps|secrets|(?:\w+\s+)?mistakes|questions|exercises|functions|formulas|programs|models|projects|tutorials|add-?ons|assets|shortcuts|tools|modifiers|examples|free)\b))`;
-const UNIT = MEASURE + COUNTED;
+/** "Next.js 16:00" is a time in a list of chapters. */
+const CLOCK = String.raw`(?!:\d\d)`;
+const UNIT = CLOCK + MEASURE + COUNTED;
 
 /** Finds versions that are clearly tied to the application's name, plus lists and ranges that follow ("Blender 2.8, 2.9 and 3.0"). */
 export function findMentions(app: AppConfig, text: string, published = ''): Mention[] {
@@ -130,15 +132,24 @@ function bareInTitle(app: AppConfig, title: string, published: string): Mention[
 }
 
 /** Talking about another version than the one in use: "unlike Blender 2.7", "in older versions like ...". */
-const COMPARISON = /\b(unlike|before|prior to|older?|previous(?:ly)?|used to|earlier|back in|since|than|instead of|coming from|not|upgrade from|switched from|was in|until)\b[^.!?]{0,40}$/i;
-const IN_USE = /\b(using|use|i'm in|i am in|we're in|we are in|running|recorded in|recorded with|made in|made with|made for|working in|works? (?:in|with)|for|this is|version|welcome to|in)\b[^.!?]{0,25}$/i;
+const COMPARISON = /\b(unlike|before|prior to|older?|previous(?:ly)?|used to|earlier|back in|since|than|instead of|coming from|not|upgrade from|switched from|was in|until)\b(?:[^.!?]|\.(?=[a-z])){0,40}$/i;
+/** In a text: "introduced in Next.js 9.3" or "new in Python 3.14". That is about one feature, not about the version the text was written for. */
+const FEATURE = /\b(?:introduced|added|available|new|new features?|(?:new )?addition|starting|became|deprecated|removed|supported|as)(?:\s+(?:it|this|that|them|only|support))?\s+(?:in|with|from|since|of)\b(?:[^.!?]|\.(?=[a-z])){0,25}$/i;
+/** "If you have Excel 365, you can also ..." */
+const CONDITION = /\b(?:if|when|unless|in case|for those)\b(?:[^.!?]|\.(?=[a-z])){0,25}\b(?:have|has|use|using|on|run|running|still|with|own)\b(?:[^.!?]|\.(?=[a-z])){0,30}$/i;
+const IN_USE = /\b(using|use|i'm in|i am in|we're in|we are in|running|recorded in|recorded with|made in|made with|made for|working in|works? (?:in|with)|for|this is|version|welcome to|in)\b(?:[^.!?]|\.(?=[a-z])){0,25}$/i;
 
 export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Segment[]): VersionFinding {
   const { published } = video;
   if (app.living) return { source: 'date', versions: ['now'], approximate: false, snippet: published.slice(0, 10) };
   if (app.continuous) return fromDate(app, published);
   const uploaded = Date.parse(published);
-  const plausible = (m: Mention) => Number.isNaN(uploaded) || Date.parse(releaseDate(app, m.version)) <= uploaded + BETA_WINDOW_DAYS * DAY;
+  const written = (video.medium ?? 'video') !== 'video';
+  // The text of a page can be edited later, and its title and description say what it is about now.
+  const edited = written ? Date.parse(video.updated ?? '') : NaN;
+  const latest = edited > uploaded ? edited : uploaded;
+  const plausible = (m: Mention) => Number.isNaN(uploaded) || Date.parse(releaseDate(app, m.version)) <= latest + BETA_WINDOW_DAYS * DAY;
+  const passing = (before: string) => written && (FEATURE.test(before) || CONDITION.test(before));
   const finding = (source: VersionFinding['source'], mentions: Mention[], snippet: string, start?: number): VersionFinding => ({
     source, snippet, ...(start === undefined ? {} : { start }),
     versions: [...new Set(mentions.map((m) => m.version))].sort((a, b) => compareVersions(app, a, b)),
@@ -152,15 +163,18 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
 
   for (const line of video.description.split('\n')) {
     if (isLinkLine(line)) continue;
-    const mentions = findMentions(app, line, published).filter((m) => plausible(m) && !COMPARISON.test(line.slice(0, m.index)));
+    const mentions = findMentions(app, line, published).filter((m) => (written || plausible(m)) && !COMPARISON.test(line.slice(0, m.index)) && !passing(line.slice(0, m.index)));
     if (mentions.length) return finding('description', mentions, line.trim());
   }
 
-  const spoken = spokenVersion(app, segments, published, plausible);
+  const estimate = fromDate(app, published);
+  const spoken = spokenVersion(app, segments, published, plausible, passing)
+    // Without a date, a remark such as "new in React 16.8" is still better than nothing.
+    ?? (written && !estimate.versions.length ? spokenVersion(app, segments, published, plausible, (before) => CONDITION.test(before)) : null);
   if (spoken) return finding('transcript', [spoken.mention], spoken.snippet, spoken.start);
 
   const old = legacyVersion(app, published, segments);
-  return old ?? fromDate(app, published);
+  return old ?? estimate;
 }
 
 function fromDate(app: AppConfig, published: string): VersionFinding {
@@ -188,7 +202,7 @@ function refine(app: AppConfig, finding: VersionFinding, video: TutorialInfo, se
   return usable ? exact : finding;
 }
 
-function spokenVersion(app: AppConfig, segments: Segment[], published: string, plausible: (m: Mention) => boolean) {
+function spokenVersion(app: AppConfig, segments: Segment[], published: string, plausible: (m: Mention) => boolean, passing: (before: string) => boolean) {
   if (!segments.length) return null;
   const tally = new Map<string, { score: number; mention: Mention; snippet: string; start: number }>();
   segments.forEach((seg, i) => {
@@ -199,7 +213,7 @@ function spokenVersion(app: AppConfig, segments: Segment[], published: string, p
       if (mention.index > own.length + 12 || !plausible(mention)) continue;
       if (mention.index > own.length && findMentions(app, digitsFromWords(segments[i + 1]!.text), published).length) continue;
       const before = `${digitsFromWords(segments[i - 1]?.text ?? '')} ${text.slice(0, mention.index)}`;
-      if (COMPARISON.test(before)) continue;
+      if (COMPARISON.test(before) || passing(before)) continue;
       const score = (IN_USE.test(before) ? 3 : 1) - (mention.approximate ? 0.5 : 0);
       const entry = tally.get(mention.version);
       if (entry) entry.score += score;

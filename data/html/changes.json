@@ -32,7 +32,9 @@
    "cache manifest",
    "<html manifest",
    "applicationcache",
-   "appcache",
+   "appcache"
+  ],
+  "spoken": [
    "application cache"
   ],
   "excludes": [
@@ -160,7 +162,9 @@
   "old": "bgcolor=\"…\"",
   "new": "background-color in CSS",
   "keywords": [
-   "bgcolor",
+   "bgcolor"
+  ],
+  "spoken": [
    "bg color"
   ],
   "source": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/table",
@@ -176,9 +180,11 @@
   "keywords": [
    "cellpadding",
    "cellspacing",
-   "cell padding",
-   "cell spacing",
    "<table border"
+  ],
+  "spoken": [
+   "cell padding",
+   "cell spacing"
   ],
   "source": "https://html.spec.whatwg.org/multipage/obsolete.html",
   "quote": "cellpadding on table elements cellspacing on table elements"

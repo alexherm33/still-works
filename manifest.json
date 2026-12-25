@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Still Works?",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Shows whether a coding or office tutorial still works in your version. On YouTube, Stack Overflow, Reddit and any page you choose.",
   "minimum_chrome_version": "116",
   "permissions": [

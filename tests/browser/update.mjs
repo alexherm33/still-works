@@ -95,6 +95,44 @@ await scenario('old Reddit tab', async () => {
   check('Reddit: the next post asks to reload, once', asks.test(await text(notice.first())) && (await notice.count()) === 1, `${await notice.count()}`);
 });
 
+await scenario('difficult pages', async () => {
+  const words = '<p>In React you make a component. React shows it again when its state changes, with hooks such as useState.</p>'.repeat(12);
+  const difficult = async (name, extra) => {
+    const url = `https://example.com/${name}`;
+    await context.route(url, (route) => route.fulfill({ contentType: 'text/html', body: `<!DOCTYPE html><html lang="en"><title>React tutorial</title><body><main><h1>React tutorial</h1>${words}</main>${extra}</body></html>` }));
+    const page = await context.newPage();
+    await page.goto(url);
+    await clickIcon(page);
+    const host = page.locator('[data-still-works][data-float]');
+    await host.locator('button.badge').waitFor({ timeout: 6000 });
+    return { page, host };
+  };
+  const dialog = await difficult('dialog', '<dialog><p>We use cookies.</p><button onclick="this.closest(`dialog`).close()">Allow all</button></dialog><script>document.querySelector(`dialog`).showModal()</script>');
+  await dialog.host.locator('button.badge').click({ timeout: 3000 });
+  check('the panel can be used while a cookie dialog is open', !(await dialog.host.locator('section.panel').isVisible()));
+  await shot(dialog.page, 'dialog');
+  await dialog.page.getByText('Allow all').click();
+  await dialog.page.waitForTimeout(300);
+  check('and stays when that dialog closes', await dialog.host.locator('button.badge').isVisible());
+  const layer = await difficult('layer', '<div style="position:fixed;inset:0;z-index:2147483647;background:#0008"></div>');
+  await layer.host.locator('button.badge').click({ timeout: 3000 });
+  check('nothing on the page can cover it', !(await layer.host.locator('section.panel').isVisible()));
+  const rebuilt = await difficult('rebuilt', '');
+  await rebuilt.page.evaluate(() => { const copy = document.body.innerHTML; document.documentElement.replaceChildren(document.createElement('body')); document.body.innerHTML = copy; });
+  await rebuilt.page.waitForTimeout(300);
+  check('it comes back when a website builds its page again', (await rebuilt.host.count()) === 1 && await rebuilt.host.locator('button.badge').isVisible());
+  await rebuilt.page.keyboard.press('Escape');
+  await rebuilt.page.waitForTimeout(200);
+  check('and closes for good with Escape', (await rebuilt.host.count()) === 0);
+  const small = await context.newPage();
+  await small.setViewportSize({ width: 360, height: 420 });
+  await small.goto('https://example.com/rebuilt').catch(() => {});
+  await clickIcon(small);
+  const host = small.locator('[data-still-works][data-float]');
+  await host.locator('button.badge').waitFor({ timeout: 6000 });
+  check('it fits in a small window', await host.evaluate((h) => { const r = h.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+});
+
 await close();
 console.log(failed ? `${failed} update checks failed.` : 'All update checks passed.');
 process.exit(failed ? 1 : 0);

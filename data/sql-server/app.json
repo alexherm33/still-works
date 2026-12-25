@@ -6,6 +6,7 @@
   "codeNames": true,
   "family": {
     "name": "SQL",
+    "others": ["oracle", "sqlite", "mariadb", "ms access", "db2", "bigquery", "snowflake"],
     "topics": ["sql", "join", "group-by", "sql-update", "sql-insert", "sql-delete", "subquery", "ansi-sql", "learnsql"]
   },
   "releasesSource": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2025",

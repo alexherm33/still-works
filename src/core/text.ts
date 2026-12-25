@@ -44,6 +44,8 @@ export const hasSpeech = (segments: Segment[]): boolean => segments.map((s) => s
 
 const ENGLISH = new Set(['the', 'and', 'to', 'you', 'of', 'a', 'is', 'it', 'this', 'that', 'in', 'so', 'we', "it's", "i'm", 'going', 'your']);
 export function looksEnglish(segments: Segment[]): boolean {
-  const words = segments.slice(0, 80).map((s) => s.text).join(' ').toLowerCase().split(/\s+/);
+  // The menu above an article says little about its language, so whole sentences go first.
+  const sentences = segments.filter((s) => s.text.split(/\s+/).length >= 6);
+  const words = (sentences.length >= 5 ? sentences : segments).slice(0, 80).map((s) => s.text).join(' ').toLowerCase().split(/\s+/);
   return words.filter((w) => ENGLISH.has(w)).length / Math.max(1, words.length) >= 0.12;
 }

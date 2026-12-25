@@ -5,7 +5,7 @@ import { changesBetween } from './match.ts';
 import { peopleReportingProblems } from './comments.ts';
 
 /** Raise this when the rules change, so cached results are thrown away. */
-export const RULES_VERSION = 7;
+export const RULES_VERSION = 8;
 
 export const LABELS: Record<VerdictKind, string> = {
   works: 'Still works',

@@ -7,6 +7,7 @@
   "codeNames": true,
   "family": {
     "name": "SQL",
+    "others": ["oracle", "sqlite", "mariadb", "ms access", "db2", "bigquery", "snowflake"],
     "topics": ["sql", "join", "group-by", "sql-update", "sql-insert", "sql-delete", "subquery", "ansi-sql", "learnsql"]
   },
   "releasesSource": "https://docs.oracle.com/cd/E17952_01/mysql-9.7-relnotes-en/index.html",

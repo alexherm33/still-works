@@ -8,7 +8,7 @@
   "aliases": {},
   "detect": {
     "stack": "web",
-    "names": ["css", "css3"],
+    "names": ["css", "css3", "flexbox", "css grid"],
     "mentions": ["css"],
     "topics": ["css", "css3", "flexbox", "css-grid", "css-selectors", "css-animations", "css-position", "css-transitions", "media-queries", "responsive-design"],
     "notWith": ["bootstrap", "jquery", "wordpress", "angular", "angularjs", "angular2", "vue", "sass", "scss", "material-ui", "foundation", "materialize", "bulma", "elementor", "shopify"],

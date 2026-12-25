@@ -13,7 +13,17 @@ export interface Piece {
   quiet?: boolean;
 }
 
-const SKIP = 'script,style,noscript,template,svg,nav,footer,aside,form,button,select,textarea,input,[hidden],[aria-hidden="true"],[data-still-works]';
+const SKIP = 'script,style,noscript,template,svg,nav,footer,aside,button,select,textarea,input,[hidden],[aria-hidden="true"],[data-still-works]';
+/** A menu or a list of other articles: many links and hardly any other text. */
+function isMenu(el: Element): boolean {
+  if (!/^(UL|OL|DL|DIV|SECTION|TABLE)$/.test(el.tagName)) return false;
+  const links = el.getElementsByTagName('a');
+  if (links.length < 8) return false;
+  let linked = 0;
+  for (const a of links) linked += squash(a.textContent).length;
+  return linked >= squash(el.textContent).length * 0.8;
+}
+
 /** Reader comments on blogs are not part of the article. */
 const COMMENTS = '#comments,.comments,.comment-list,.comments-area,#disqus_thread';
 const MAX_TEXT_NODES = 20_000;
@@ -22,7 +32,7 @@ const MAX_TEXT_NODES = 20_000;
  * Splits everything readable below `root` into paragraphs, lines of code blocks included.
  * Works by layout and not by tag names, so it also reads sites that build everything out of <div> and <span>.
  */
-export function readBlocks(root: Element): { segments: Segment[]; blocks: Element[] } {
+export function readBlocks(root: Element, skipMenus = false): { segments: Segment[]; blocks: Element[] } {
   const isBlock = new Map<Element, boolean>();
   const block = (el: Element): boolean => {
     let known = isBlock.get(el);
@@ -39,7 +49,7 @@ export function readBlocks(root: Element): { segments: Segment[]; blocks: Elemen
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => {
     if (node.nodeType === Node.TEXT_NODE || node.nodeName === 'BR') return NodeFilter.FILTER_ACCEPT;
     const el = node as Element;
-    if (el.matches(SKIP) || el.matches(COMMENTS) || getComputedStyle(el).display === 'none') return NodeFilter.FILTER_REJECT;
+    if (el.matches(SKIP) || el.matches(COMMENTS) || getComputedStyle(el).display === 'none' || (skipMenus && isMenu(el))) return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_SKIP;
   });
   const blocks: Element[] = [];

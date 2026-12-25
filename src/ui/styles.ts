@@ -53,7 +53,7 @@ ul{list-style:none;margin:0;padding:0}
 .bar .title{flex:1}
 .close{display:grid;place-items:center;width:32px;height:32px;flex:none;border:0;border-radius:3px;background:none;cursor:pointer}
 .close:hover{background:var(--hover)}
-:host([data-float]){position:fixed!important;z-index:2147483647!important;top:12px!important;right:12px!important;width:min(440px,calc(100vw - 24px))!important;max-height:calc(100vh - 24px)!important;overflow:auto!important;margin:0!important;padding:10px 14px!important;background:var(--ground)!important;border:1px solid var(--soft)!important;border-radius:3px!important}
+:host([data-float]){box-sizing:border-box!important;position:fixed!important;z-index:2147483647!important;inset:12px 12px auto auto!important;width:min(470px,calc(100vw - 24px))!important;max-height:calc(100vh - 24px)!important;overflow:auto!important;margin:0!important;padding:10px 14px!important;background:var(--ground)!important;border:1px solid var(--soft)!important;border-radius:3px!important}
 :host([data-float]) .panel{padding:10px 0 2px}
 .time+.time{margin-left:-8px}
 .time:hover,.plain:hover{background:var(--hover)}

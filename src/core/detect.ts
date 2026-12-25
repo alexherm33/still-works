@@ -10,19 +10,23 @@ const NOT_TUTORIAL = ['short film', 'trailer', 'teaser', 'showreel', 'demo reel'
 
 const LESSON = ['tutorial', 'course', 'crash course', 'full course', 'basics', 'for beginners', 'project', 'explained', 'cursus', 'handleiding', 'voor beginners', 'uitleg'];
 
+/** The title, and for a page its address too: "Installation" on tailwindcss.com is about Tailwind CSS. */
+const titleOf = (video: TutorialInfo): string => (video.address ? `${video.title} | ${video.address}` : video.title);
+
 const mediumOf = (video: TutorialInfo): Medium => video.medium ?? 'video';
 const count = (text: string, phrases: string[]) => phrases.filter((p) => hasPhrase(text, p)).length;
 
 const isOnTopic = (app: AppConfig, video: TutorialInfo): boolean => (video.topics ?? []).some((t) => app.detect.topics?.includes(t.toLowerCase()));
-const isWithFramework = (app: AppConfig, video: TutorialInfo): boolean => Boolean(app.detect.notWith?.some((n) => hasPhrase(`${video.title} | ${(video.topics ?? []).join(' | ')}`, n)));
+const isWithFramework = (app: AppConfig, video: TutorialInfo): boolean => Boolean(app.detect.notWith?.some((n) => hasPhrase(`${titleOf(video)} | ${(video.topics ?? []).join(' | ')}`, n)));
 
 /** How strongly the video is about the application. 3 or more counts as "about it". */
 export function appScore({ app }: AppPack, video: TutorialInfo): number {
   const { names, terms, channels, negative, ambiguous = [] } = app.detect;
   const tags = video.tags.join(' | ');
-  const everything = `${video.title}\n${tags}\n${video.description}`;
+  const title = titleOf(video);
+  const everything = `${title}\n${tags}\n${video.description}`;
   const nameIn = (text: string) => names.filter((n) => hasPhrase(text, n));
-  const inTitle = nameIn(video.title);
+  const inTitle = nameIn(title);
   const inTags = nameIn(tags);
   const support = count(everything, terms);
   const known = channels.includes(video.channel.trim().toLowerCase());
@@ -39,8 +43,8 @@ export function appScore({ app }: AppPack, video: TutorialInfo): number {
   score += Math.min(2, support);
 
   // "Unity" and "react" are ordinary words: the name alone proves nothing, but "React tutorial" and "React 17" are clear.
-  const clear = inTitle.some((n) => LESSON.some((l) => hasPhrase(video.title, `${n} ${l}`))
-    || findPhrase(video.title, n).some((m) => /^\s+(?:v\d+|\d+(?:\.\d+)+|\d+(?=\s*(?:$|[-–:|,()&+]|and\b|with\b|tutorial|course|app|project)))/i.test(video.title.slice(m.index + m[0].length))));
+  const clear = inTitle.some((n) => LESSON.some((l) => hasPhrase(title, `${n} ${l}`))
+    || findPhrase(title, n).some((m) => /^\s+(?:v\d+|\d+(?:\.\d+)+|\d+(?=\s*(?:$|[-–:|,()&+]|and\b|with\b|tutorial|course|app|project)))/i.test(title.slice(m.index + m[0].length))));
   const allNames = [...inTitle, ...inTags];
   if (allNames.length && allNames.every((n) => ambiguous.includes(n)) && !support && !known && !onTopic && !clear) score -= 3;
   score -= 3 * count(everything, negative);
@@ -67,20 +71,55 @@ const teaches = (video: TutorialInfo, pack: AppPack): boolean => mediumOf(video)
 
 /** "SQL Tutorial": the title has the shared name of a few applications, but does not say which one it is. */
 export function familyOf(packs: AppPack[], video: TutorialInfo): AppPack[] {
-  if (packs.some(({ app }) => isOnTopic(app, video) || app.detect.names.some((n) => hasPhrase(video.title, n)))) return [];
-  return packs.filter((p) => p.app.family && hasPhrase(video.title, p.app.family.name) && teaches(video, p));
+  if (packs.some(({ app }) => isOnTopic(app, video) || app.detect.names.some((n) => hasPhrase(titleOf(video), n)))) return [];
+  return packs.filter((p) => p.app.family && hasPhrase(titleOf(video), p.app.family.name) && teaches(video, p));
 }
 
-/** The one of these applications that the text itself clearly talks about: at least twice, and twice as often as any other. */
+/** The one of these applications that the text itself clearly talks about: at least twice, and twice as often as all others together. */
 export function mostNamed(packs: AppPack[], segments: Segment[]): AppPack | null {
   const text = segments.map((s) => s.text).join(' ');
-  const [first, second] = packs.map((pack) => ({ pack, n: pack.app.detect.names.reduce((n, name) => n + findPhrase(text, name).length, 0) })).sort((a, b) => b.n - a.n);
-  return first && first.n >= 2 && first.n >= 2 * (second?.n ?? 0) ? first.pack : null;
+  const times = (names: string[]) => names.reduce((n, name) => n + findPhrase(text, name).length, 0);
+  const [first, ...rest] = packs.map((pack) => ({ pack, n: times(pack.app.detect.names) })).sort((a, b) => b.n - a.n);
+  const others = rest.reduce((n, r) => n + r.n, times(packs[0]?.app.family?.others ?? []));
+  return first && first.n >= 2 && first.n >= 2 * others ? first.pack : null;
+}
+
+/** Things people write tutorials about that have no list here. A page about one of these is not about CSS because it mentions CSS. */
+const WITHOUT_LIST = ['php', 'ruby', 'rails', 'java', 'kotlin', 'swift', 'golang', 'go', 'rust', 'c++', 'c#', '.net', 'docker', 'kubernetes', 'git', 'linux', 'jquery', 'angular', 'vue', 'svelte', 'bootstrap', 'sass', 'wordpress', 'laravel', 'django', 'flask', 'mongodb', 'oracle', 'sqlite', 'mariadb'];
+
+/**
+ * For a page that the user asked to check, when its title and address name nothing: the application that the text itself is about.
+ * It must be named often for the length of the text, clearly more than any other, and between words that belong to it.
+ */
+export function aboutText(packs: AppPack[], segments: Segment[], title = ''): AppPack | null {
+  const text = segments.map((s) => s.text).join(' ');
+  const enough = Math.max(5, (text.split(/\s+/).length / 1000) * 2);
+  const times = (phrases: string[]) => phrases.reduce((sum, p) => sum + findPhrase(text, p).length, 0);
+  // "How jQuery works" is not about HTML, but "Virtualenv (Windows & Linux)" can still be about Python.
+  const rivals = WITHOUT_LIST.filter((t) => hasPhrase(title, t));
+  // "BACKUP LOG WITH NO_LOG": a title with a name from one of the lists says it all, if the text agrees.
+  const byCode = title ? packs.filter((p) => p.changes.some((c) => c.keywords.some((k) => /[^a-z ]/i.test(k) && hasPhrase(title, k))) && times(p.app.detect.names)) : [];
+  if (byCode.length === 1) return byCode[0]!;
+  const counted = packs.map((pack) => {
+    const { names, ambiguous = [], terms, negative } = pack.app.detect;
+    // "React" is a name, "react" can be an ordinary word.
+    const n = names.reduce((sum, name) => sum + findPhrase(text, name).filter((m) => !ambiguous.includes(name) || /^[A-Z]/.test(m[0])).length, 0);
+    const known = count(text, terms);
+    // Snakes and Monty Python are full of the word too.
+    const other = count(text, negative) >= 3 || times(negative) * 5 > n;
+    return { pack, n: n >= enough && (known >= 2 || (known === 1 && n >= 2 * enough)) && !other ? n : 0 };
+  }).filter((c) => c.n).sort((a, b) => b.n - a.n);
+  // Every web page is full of CSS and JavaScript, so those only count when nothing more specific does.
+  const specific = counted.filter((c) => !c.pack.app.living);
+  const [first, second] = specific.length ? specific : counted;
+  if (first && rivals.length && (first.pack.app.living || first.n < 2 * times(rivals))) return null;
+  const related = second && (second.pack.app.detect.partOf === first!.pack.app.id || first!.pack.app.detect.partOf === second.pack.app.id);
+  return first && (!second || related || first.n >= 1.5 * second.n) ? first.pack : null;
 }
 
 /** Returns the pack the tutorial belongs to, or null when nothing should be shown. */
 export function detectApp(packs: AppPack[], video: TutorialInfo): AppPack | null {
-  const title = video.title.toLowerCase();
+  const title = titleOf(video).toLowerCase();
   const position = (p: AppPack) => Math.min(...p.app.detect.names.map((n) => title.indexOf(n)).map((i) => (i < 0 ? Infinity : i)));
   // "React Router" also contains "React". Only a whole course about React is still about React.
   const insists = ({ app }: AppPack, other: AppPack) => app.detect.partOf === other.app.id
