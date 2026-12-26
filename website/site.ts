@@ -1,14 +1,14 @@
 import { analyze } from '../src/core/analyze.ts';
 import { analyzeOthers, overall } from '../src/core/report.ts';
-import type { AppPack, Medium, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
+import type { AppPack, Medium, Severity, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
 import { LABELS } from '../src/core/verdict.ts';
 import { detectVersion, fullName, versionIndex, versionLabel } from '../src/core/versions.ts';
 import { PACKS, packById } from '../src/data.ts';
 import { clock, h } from '../src/ui/dom.ts';
-import { verdictMark } from '../src/ui/marks.ts';
+import { LIVING_LABEL, SEVERITY_LABEL, severityMark, verdictMark } from '../src/ui/marks.ts';
 import { View } from '../src/ui/view.ts';
+import { Board } from './board.ts';
 import { EXAMPLES, type Example } from './examples.ts';
-import { sides } from './depth.ts';
 import { isLink, readPasted, recognize, transcriptOf } from './paste.ts';
 import './films.ts';
 
@@ -20,7 +20,6 @@ const range = get<HTMLInputElement>('version');
 /** What is checked: one of the examples, or a text that someone pasted. */
 interface Tutorial { pack: AppPack; info: TutorialInfo; transcript: Transcript; /** '' when unknown. */ from: string }
 
-const dark = matchMedia('(prefers-color-scheme: dark)');
 const actions = {
   seek: (seconds: number) => {
     for (const li of get('lines').children) li.classList.toggle('now', (li as HTMLElement).dataset.start === String(seconds));
@@ -37,9 +36,8 @@ function newView(medium: Medium): void {
   view.host.shadowRoot!.append(h('style', {}, '.panel{max-width:none}'));
   get('view').replaceChildren(view.host);
   view.toggle(true);
-  view.setDark(dark.matches);
+  view.setDark(true);
 }
-dark.addEventListener('change', () => view.setDark(dark.matches));
 
 /** The sizes in the panel are in pixels, so it is enlarged as much as the text around it. */
 const enlarge = () => get('view').style.setProperty('zoom', String(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16));
@@ -54,6 +52,23 @@ let tutorial: Tutorial;
 let shown: string[] = [];
 
 const check = (userVersion: string) => analyze({ pack: tutorial.pack, userVersion, comments: [], transcript: tutorial.transcript, video: tutorial.info });
+
+const board = new Board(get('board'), get('answer'));
+/** The answer in large letters. Its colour lights the section, and says the same as its words. */
+function answer(kind: VerdictKind, origin = 0.5): void {
+  get('demo').dataset.answer = kind;
+  get('answer').textContent = LABELS[kind];
+  board.show(kind, origin);
+}
+
+/** The stage at one version: everything up to it stands and is switched on. */
+function stand(at: number, kind: VerdictKind): void {
+  const place = shown.length > 1 ? at / (shown.length - 1) : 0.5;
+  get('timeline').style.setProperty('--at', String(place));
+  for (const part of get('timeline').querySelectorAll<HTMLElement>('[data-version]')) part.classList.toggle('up', shown.indexOf(part.dataset.version!) <= at);
+  get('version-out').textContent = fullName(tutorial.pack.app, shown[at]!);
+  answer(kind, place);
+}
 
 function show(next: Tutorial, version = ''): void {
   tutorial = next;
@@ -74,22 +89,30 @@ function show(next: Tutorial, version = ''): void {
   update();
 }
 
+/** The four sides of a block. They are behind its front, so only the ones that are turned to you can be seen. */
+const sides = () => ['l', 'r', 't', 'b'].map((s) => h('i', { class: `side side-${s}` }));
+
 /** Every release is a block. The ones with something from this tutorial are keyframes. */
 function timeline(made: number): void {
   const place = (i: number) => (i / (shown.length - 1)) * 100;
   const rail = h('div', { class: 'rail', 'aria-hidden': 'true' });
-  rail.append(h('i', { class: 'floor' }));
+  const floor = h('i', { class: 'floor' });
+  rail.append(floor);
   rail.append(h('span', { class: `made${place(made) > 50 ? ' before' : ''}`, style: `left:${place(made)}%` }, 'tutorial made'));
   const versions = new Set([shown.at(-1)!, ...(made ? [shown[0]!] : [])].flatMap((v) => check(v).matches.map((m) => m.change.version)));
   get('timeline').style.setProperty('--count', String(shown.length));
+  get('timeline').classList.toggle('many', shown.length > 8);
+  get('timeline').style.setProperty('--from', String(Math.max(0, made) / (shown.length - 1)));
+  // What is switched on throws its light on the ground, and a line runs from the tutorial to you.
+  floor.append(...shown.map((v, i) => h('i', { class: `pool${i === made ? ' made-in' : versions.has(v) ? ' frame' : ''}`, style: `left:${place(i)}%`, 'data-version': v })), h('i', { class: 'beam' }));
   shown.forEach((v, i) => rail.append(h('div', { class: `release-block${i === made ? ' made-in' : ''}${versions.has(v) && i !== made ? ' frame' : ''}`, style: `left:${place(i)}%`, 'data-version': v }, h('b', {}, h('span', {}, v)), ...sides())));
   let last = -100;
   shown.forEach((v, i) => {
-    const wanted = i === 0 || i === made || i === shown.length - 1 || versions.has(v);
-    if (!wanted || place(i) - last < 7 || (i !== shown.length - 1 && 100 - place(i) < 7)) return;
+    if (place(i) - last < 7 || (i !== shown.length - 1 && 100 - place(i) < 7)) return;
     last = place(i);
-    rail.append(h('span', { class: 'num', style: `left:${place(i)}%` }, v));
+    rail.append(h('span', { class: 'num', style: `left:${place(i)}%`, 'data-version': v }, v));
   });
+  rail.append(h('i', { class: 'playhead' }));
   get('timeline').querySelector('.rail')?.remove();
   get('timeline').prepend(rail);
 }
@@ -110,23 +133,45 @@ function update(): void {
   const { pack, info, transcript } = tutorial;
   const version = shown[Number(range.value)]!;
   const label = fullName(pack.app, version);
-  get('version-out').textContent = label;
   range.setAttribute('aria-valuetext', label);
   const analysis = check(version);
   const others = info.medium === 'text' ? analyzeOthers(PACKS, pack, { video: info, transcript, versionOf: (p) => p.app.latestStable }) : [];
   view.render(pack, analysis, others);
-  for (const block of get('timeline').querySelectorAll<HTMLElement>('.release-block')) {
-    block.classList.toggle('up', versionIndex(pack.app, block.dataset.version!) <= versionIndex(pack.app, version));
-  }
   const hits = [analysis, ...others.map((o) => o.analysis)].flatMap((a) => a.matches.flatMap((m) => m.hits));
   get('lines').replaceChildren(...transcript.segments.map((line) => {
     const timed = info.medium === 'video';
     return h('li', { id: `line-${line.start}`, 'data-start': line.start, class: timed ? 'timed' : '' }, timed && h('time', {}, clock(line.start)),
       h('span', {}, ...marked(line.text, hits.filter((x) => x.start === line.start).map((x) => x.phrase))));
   }));
-  if (info.medium === 'text') get('own-status').textContent = `${LABELS[overall(analysis.verdict.kind, others)]}, ${label}`;
+  const kind = overall(analysis.verdict.kind, others);
+  stand(Number(range.value), kind);
+  get('status').textContent = `${LABELS[kind]}, ${label}`;
 }
-range.addEventListener('input', update);
+range.addEventListener('input', () => { clearInterval(passing); update(); });
+
+/**
+ * Once, when the blocks first come into view: time passes, from the version of the tutorial to the newest, and the answer changes on the way.
+ * Only the stage moves. The panel and the slider already show the end, so nothing on the page shifts.
+ */
+let passing = 0;
+function passTime(): void {
+  let at = 0;
+  const end = Number(range.value);
+  const kinds = shown.map((v) => check(v).verdict.kind);
+  stand(at, kinds[at]!);
+  passing = window.setInterval(() => { at++; stand(at, kinds[at]!); if (at >= end) clearInterval(passing); }, 520);
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const arrive = new IntersectionObserver(([entry]) => {
+    if (!entry!.isIntersecting) return;
+    arrive.disconnect();
+    if (untouched) passTime();
+  }, { threshold: 0.9 });
+  arrive.observe(get('timeline'));
+}
+/** Until someone chooses a tutorial or a version. */
+let untouched = true;
+range.addEventListener('input', () => { untouched = false; });
 
 function load({ app, medium, title, from, lines }: Example): void {
   newView(medium);
@@ -150,7 +195,7 @@ function checkOwn(): void {
   const link = isLink(own.value);
   const empty = !pasted.segments.length;
   recognized.textContent = empty || link ? 'Recognize it' : found.pack ? `Recognized: ${found.pack.app.name}` : 'Not recognized, choose one';
-  get('result').hidden = empty;
+  get('result').hidden = get('board').hidden = empty;
   get('captions').hidden = link || !pack;
   if (pack && !link && !empty) {
     const transcript = transcriptOf(pack, pasted.segments);
@@ -163,7 +208,8 @@ function checkOwn(): void {
     : found.family.length ? `This is about ${found.family[0]!.app.family!.name}, which is different in every database. Choose the one you use: ${found.family.map((p) => p.app.name).join(', ')}.`
       : 'It is not clear which application this is about, or there is no list for it yet. If it is one of the applications above, choose it.';
   if (why) view.message(why);
-  get('own-status').textContent = why;
+  answer('unknown');
+  get('status').textContent = why;
 }
 
 let typing = 0;
@@ -181,18 +227,18 @@ function choose(example: Example | null): void {
   get('lines').classList.toggle('long', !example);
   get('lines').scrollTop = 0;
   get('video-title').textContent = '';
-  if (example) { get('result').hidden = get('captions').hidden = false; load(example); } else { newView('text'); checkOwn(); }
+  if (example) { get('result').hidden = get('captions').hidden = get('board').hidden = false; load(example); } else { newView('text'); checkOwn(); }
 }
-for (const example of [...EXAMPLES, null]) {
+for (const example of [null, ...EXAMPLES]) {
   const input = h('input', { type: 'radio', name: 'example', checked: example === EXAMPLES[0], autocomplete: 'off' });
-  input.addEventListener('change', () => choose(example));
+  input.addEventListener('change', () => { untouched = false; clearInterval(passing); choose(example); });
   get('demo-apps').append(h('label', {}, input, example?.name ?? 'Your own text'));
 }
 choose(EXAMPLES[0]!);
 
 /* ---------- rules ---------- */
 
-for (const th of document.querySelectorAll<HTMLElement>('[data-mark]')) th.prepend(verdictMark(th.dataset.mark as VerdictKind));
+for (const tag of document.querySelectorAll<HTMLElement>('.tag')) tag.prepend(verdictMark(tag.dataset.answer as VerdictKind));
 
 /* ---------- change list ---------- */
 
@@ -209,16 +255,26 @@ const groups = (name: (p: AppPack) => string) => GROUPS.map(([label, belongs]) =
 picker.append(...groups(({ app, changes }) => `${app.name} (${changes.length})`));
 ownApp.append(...groups(({ app }) => app.name));
 
+const KINDS: Severity[] = ['breaking', 'moved', 'minor'];
+
 function ledger(all: boolean): void {
   const { app, changes } = packById(picker.value)!;
+  // The same marks and words as in the panel, so someone who knows one can read the other.
+  const labels = app.living ? LIVING_LABEL : SEVERITY_LABEL;
+  get('ledger-key').replaceChildren(...KINDS.map((kind) => ({ kind, count: changes.filter((c) => c.severity === kind).length })).filter(({ count }) => count)
+    .map(({ kind, count }) => h('li', {}, severityMark(kind), h('span', {}, `${labels[kind]} (${count})`))));
   const versions = [...new Set(changes.map((c) => c.version))].sort((a, b) => versionIndex(app, b) - versionIndex(app, a));
   const heading = (v: string) => (app.living ? 'Outdated now' : versionLabel(app, v));
   get('ledger').replaceChildren(...versions.slice(0, all ? undefined : FIRST).map((v) => h('section', { class: 'release', 'aria-label': app.living ? `Outdated in ${app.name}` : `${app.name} ${versionLabel(app, v)}` },
     h('h3', {}, heading(v)),
-    h('ul', {}, ...changes.filter((c) => c.version === v).map((c) => h('li', {}, h('span', { class: 'area' }, c.area), h('span', {}, c.change), h('a', { href: c.source, 'aria-label': `Source: ${c.change}` }, 'Source')))))));
+    h('ul', {}, ...changes.filter((c) => c.version === v).map((c) => h('li', {}, h('span', { class: 'area' }, severityMark(c.severity), h('span', { class: 'hidden' }, `${labels[c.severity]}: `), h('span', {}, c.area)), h('span', {}, c.change), h('a', { href: c.source, 'aria-label': `Source: ${c.change}` }, 'Source')))))));
   more.hidden = all || versions.length <= FIRST;
   more.textContent = `Show all ${changes.length} changes in ${app.name}`;
 }
 picker.addEventListener('change', () => ledger(false));
+for (const name of document.querySelectorAll<HTMLElement>('[data-app]')) {
+  name.append(h('small', {}, String(packById(name.dataset.app!)!.changes.length)));
+  name.addEventListener('click', () => { picker.value = name.dataset.app!; ledger(false); });
+}
 more.addEventListener('click', () => { ledger(true); get('ledger').children[FIRST]?.querySelector('a')?.focus(); });
 ledger(false);

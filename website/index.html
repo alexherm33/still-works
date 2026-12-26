@@ -9,6 +9,7 @@
 <meta property="og:description" content="A Chrome extension that shows which steps of a coding or office tutorial changed in the version you use.">
 <meta property="og:image" content="https://alexherm33.github.io/still-works/media/lesson-wide.webp">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -26,17 +27,14 @@
 </header>
 
 <main id="main">
-  <section class="intro">
+  <section class="hero">
     <h1>Does this tutorial still work in your version?</h1>
-    <p>Still Works? is a Chrome extension for people who learn to code or work with office apps from videos, articles and answers. It puts a short answer next to the tutorial and shows which steps changed, with the exact spot and the official source.</p>
-  </section>
-
-  <section class="show" aria-labelledby="show-title">
-    <h2 id="show-title" class="hidden">The extension at work</h2>
-    <div class="stage"><div class="slab screen"><video class="clip" id="lesson" data-name="a video lesson" muted loop playsinline controls preload="none" width="1920" height="1200" aria-label="Film without sound. Under the title of a React Router lesson from 2020 appears: Mostly outdated. The panel lists five steps that changed, jumps to one of them in the video, and copies the new code.">
+    <div class="show">
+    <p class="pitch">Still Works? is a Chrome extension for people who learn to code or work with office apps from videos, articles and answers. It puts a short answer next to the tutorial and shows which steps changed, with the exact spot and the official source.</p>
+    <div class="stage"><video class="clip" id="lesson" data-name="a video lesson" muted loop playsinline controls preload="none" width="1920" height="1200" aria-label="Film without sound. Under the title of a React Router lesson from 2020 appears: Mostly outdated. The panel lists five steps that changed, jumps to one of them in the video, and copies the new code.">
       <source src="media/lesson-phone.mp4" type="video/mp4" media="(max-width: 600px)">
       <source src="media/lesson-desk.mp4" type="video/mp4">
-    </video><div class="pop" id="pop" aria-hidden="true"></div></div></div>
+    </video><div class="pop" id="pop" aria-hidden="true"></div></div>
     <div class="reel">
       <ol data-chapters="lesson">
         <li>It reads the transcript</li>
@@ -48,12 +46,14 @@
       <div class="controls" data-controls="lesson"></div>
       <p class="note"><span class="desk">Scene made with AI. </span>The extension on the screen is real, filmed on an example lesson that was written for this website.</p>
     </div>
+    </div>
   </section>
 
-  <section class="demo" aria-labelledby="demo-title">
+  <section class="demo" id="demo" data-answer="outdated" aria-labelledby="demo-title">
     <h2 id="demo-title">Try it with your version</h2>
-    <p class="lead">Choose an example, or paste a text of your own.</p>
+    <p class="lead">Paste a text of your own, or choose an example.</p>
     <fieldset class="apps" id="demo-apps"><legend class="hidden">Tutorial to check</legend></fieldset>
+    <div class="field">
     <div class="own" id="own" hidden>
       <div class="own-box">
         <label for="own-text">Paste the text of a tutorial, or a piece of code</label>
@@ -66,15 +66,19 @@
         <select id="own-year" autocomplete="off"><option value="">I don’t know</option></select>
         <p class="note">Your text stays on this page. It is not sent or saved.</p>
       </div>
-      <p class="hidden" id="own-status" role="status"></p>
     </div>
+    <p class="hidden" id="status" role="status"></p>
+    <p class="video-title" id="video-title"></p>
+    <div class="board" id="board" aria-hidden="true"><p class="answer" id="answer"></p></div>
     <div class="scrub" id="scrub">
-      <label for="version">Drag to the version you use: <output id="version-out" for="version"></output></label>
+      <label for="version">Drag to the version you use: <output id="version-out" for="version" aria-live="off"></output></label>
+      <p>A colored block changed something in this tutorial.</p>
       <div class="timeline" id="timeline"><input type="range" id="version" step="1"></div>
     </div>
+    </div>
+    <div class="sheet">
     <div class="pair" id="result">
       <div class="watch">
-        <p class="video-title" id="video-title"></p>
         <div id="view"></div>
       </div>
       <div class="captions" id="captions">
@@ -84,53 +88,60 @@
     </div>
     <p class="note"><span id="about-examples">These five tutorials were written for this page and do not exist elsewhere. </span>The answer is worked out here by the same code and the same change list as in the extension.</p>
     <noscript><p class="note">The example and the change list need JavaScript.</p></noscript>
+    </div>
   </section>
 
   <section id="where" class="where">
     <h2>Where you see it</h2>
-    <div class="shot">
+    <div class="quilt">
+    <div class="shot" data-answer="none">
       <div><h3>YouTube, before you click</h3><p>Search results show for which version a video was made, so you can choose the right one. A <code>~</code> means that it is estimated from the age of the video.</p></div>
-      <div class="stage"><div class="slab" data-side="-1"><img src="media/search.webp" width="1360" height="1052" loading="lazy" alt="Three search results for “react router tutorial”. Below them it says: React Router 8, React Router ~5 → 8, and React Router 6 → 8."></div></div>
+      <img src="media/search.webp" width="1360" height="1052" loading="lazy" alt="Three search results for “react router tutorial”. Below them it says: React Router 8, React Router ~5 → 8, and React Router 6 → 8.">
     </div>
-    <div class="shot">
+    <div class="shot" data-answer="some">
       <div><h3>YouTube, below the title</h3><p>One answer for the whole video. It checks what is said, using the transcript, and links to the second. It works for office apps too, and follows YouTube’s dark mode.</p></div>
-      <div class="stage"><div class="slab" data-side="1"><img src="media/excel.webp" width="1360" height="972" loading="lazy" alt="An Excel 2013 lesson in dark mode. Below the title: Some steps probably changed, Excel 2013 → 365. The open panel says that the transcript mentions five things that changed."></div></div>
+      <img src="media/excel.webp" width="1360" height="972" loading="lazy" alt="An Excel 2013 lesson. Below the title: Some steps probably changed, Excel 2013 → 365. The open panel says that the transcript mentions five things that changed.">
     </div>
-    <div class="shot">
+    <div class="shot" data-answer="some">
       <div><h3>Stack Overflow and Reddit</h3><p>Every answer on Stack Overflow gets its own result, because each was written at another time. On Reddit the post gets one, and replies only when something in them changed.</p></div>
       <figure>
-        <div class="stage"><div class="slab" data-side="-1"><video class="clip" id="answers" data-name="two answers to a question" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. Two answers to the same question. The one from 2019 says: Some steps probably changed, because ReactDOM.render was removed. The one from 2024 says: Still works.">
+        <video class="clip" id="answers" data-name="two answers to a question" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. Two answers to the same question. The one from 2019 says: Some steps probably changed, because ReactDOM.render was removed. The one from 2024 says: Still works.">
           <source src="media/answers-phone.mp4" type="video/mp4">
-        </video></div></div>
+        </video>
         <figcaption data-controls="answers">Two answers, five years apart.</figcaption>
       </figure>
     </div>
-    <div class="shot">
+    <div class="shot" data-answer="outdated">
       <div><h3>Any other page</h3><p>Blogs, documentation, course sites: click the extension’s icon to check the page you have open. Click on a finding to go to that step. Nothing happens until you click the icon.</p></div>
       <figure>
-        <div class="stage"><div class="slab" data-side="1"><video class="clip" id="article" data-name="a blog article" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. On a blog article about Tailwind CSS from 2021 someone clicks the icon of the extension. A panel opens with: Mostly outdated. A click on a finding scrolls to that line in the article and outlines it.">
+        <video class="clip" id="article" data-name="a blog article" muted loop playsinline controls preload="none" width="960" height="1200" aria-label="Film without sound. On a blog article about Tailwind CSS from 2021 someone clicks the icon of the extension. A panel opens with: Mostly outdated. A click on a finding scrolls to that line in the article and outlines it.">
           <source src="media/article-phone.mp4" type="video/mp4">
-        </video></div></div>
+        </video>
         <figcaption data-controls="article">From the icon to the step in the text.</figcaption>
       </figure>
     </div>
-    <div class="shot alone">
+    <div class="shot alone" data-answer="unknown">
       <div><h3>No badge?</h3><p>Click the icon. It says why, and you can choose an application to check the page anyway. A question that only says “SQL” needs this too, because every database has its own SQL.</p></div>
-      <div class="stage"><div class="slab" data-side="-1"><img src="media/sql.webp" width="1640" height="820" loading="lazy" alt="A question about joining two tables. The panel says that SQL is different in every database and lets you choose MySQL, PostgreSQL or SQL Server."></div></div>
+      <img src="media/sql.webp" width="1640" height="820" loading="lazy" alt="A question about joining two tables. The panel says that SQL is different in every database and lets you choose MySQL, PostgreSQL or SQL Server.">
     </div>
-    <div class="known">
-      <div><h3>Coding</h3>
-      <p>React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap, TypeScript, JavaScript, HTML, CSS, Python, pandas, Django, Node.js, VS Code</p></div>
-      <div><h3>Databases</h3>
-      <p>MySQL, PostgreSQL, SQL Server</p></div>
-      <div><h3>Office</h3>
-      <p>Excel, Word, PowerPoint, Outlook, Microsoft Teams, Google Sheets, Google Docs, Notion</p></div>
-      <div class="asides">
-        <p>A tutorial that uses several of these, such as React with Tailwind CSS, is checked on all of them.</p>
-        <p>VS Code, Teams, Notion and the Google apps update themselves. For those it compares the date of the tutorial with today.</p>
-        <p>JavaScript, HTML and CSS have no versions, and browsers keep running most old code. There it points out what is outdated, whatever the date.</p>
-        <p>Blender, Unity, Unreal Engine and Godot are included too, but switched off until you want them.</p>
-      </div>
+    </div>
+  </section>
+
+  <section id="apps" class="known">
+    <h2>What it knows</h2>
+    <p class="lead">Choose an app to see its change list. The number says how many changes are on it.</p>
+    <div class="families">
+      <h3>Coding</h3>
+      <div><ul class="names"><li><a href="#changes" data-app="react">React</a></li><li><a href="#changes" data-app="react-router">React Router</a></li><li><a href="#changes" data-app="nextjs">Next.js</a></li><li><a href="#changes" data-app="vue">Vue</a></li><li><a href="#changes" data-app="tailwind">Tailwind CSS</a></li><li><a href="#changes" data-app="bootstrap">Bootstrap</a></li><li><a href="#changes" data-app="typescript">TypeScript</a></li><li><a href="#changes" data-app="javascript">JavaScript</a></li><li><a href="#changes" data-app="html">HTML</a></li><li><a href="#changes" data-app="css">CSS</a></li><li><a href="#changes" data-app="python">Python</a></li><li><a href="#changes" data-app="pandas">pandas</a></li><li><a href="#changes" data-app="django">Django</a></li><li><a href="#changes" data-app="node">Node.js</a></li><li><a href="#changes" data-app="vscode">VS Code</a></li></ul>
+        <p>A tutorial that uses several of these, such as React with Tailwind CSS, is checked on all of them. JavaScript, HTML and CSS have no versions, and browsers keep running most old code. There it points out what is outdated, whatever the date.</p></div>
+      <h3>Databases</h3>
+      <div><ul class="names"><li><a href="#changes" data-app="mysql">MySQL</a></li><li><a href="#changes" data-app="postgresql">PostgreSQL</a></li><li><a href="#changes" data-app="sql-server">SQL Server</a></li></ul></div>
+      <h3>Office</h3>
+      <div><ul class="names"><li><a href="#changes" data-app="excel">Excel</a></li><li><a href="#changes" data-app="word">Word</a></li><li><a href="#changes" data-app="powerpoint">PowerPoint</a></li><li><a href="#changes" data-app="outlook">Outlook</a></li><li><a href="#changes" data-app="teams">Microsoft Teams</a></li><li><a href="#changes" data-app="google-sheets">Google Sheets</a></li><li><a href="#changes" data-app="google-docs">Google Docs</a></li><li><a href="#changes" data-app="notion">Notion</a></li></ul>
+        <p>VS Code, Teams, Notion and the Google apps update themselves. For those it compares the date of the tutorial with today.</p></div>
+      <h3>3D and games</h3>
+      <div><ul class="names"><li><a href="#changes" data-app="blender">Blender</a></li><li><a href="#changes" data-app="unity">Unity</a></li><li><a href="#changes" data-app="unreal">Unreal Engine</a></li><li><a href="#changes" data-app="godot">Godot</a></li></ul>
+        <p>Switched off until you want them.</p></div>
     </div>
   </section>
 
@@ -140,10 +151,10 @@
     <table>
       <thead><tr><th scope="col">Answer</th><th scope="col">When you see it</th></tr></thead>
       <tbody>
-        <tr><th scope="row" data-mark="outdated">Mostly outdated</th><td>The tutorial mentions at least three things that were removed or replaced. Two are enough if two different commenters also report problems.</td></tr>
-        <tr><th scope="row" data-mark="some">Some steps probably changed</th><td>One thing was removed or moved, three were renamed, two commenters report problems, or the tutorial is from before a full redesign.</td></tr>
-        <tr><th scope="row" data-mark="works">Still works</th><td>It was made for your version, or everything was read and none of the rules above apply.</td></tr>
-        <tr><th scope="row" data-mark="unknown">Not enough information</th><td>No version or date was found, a video has no transcript to check, or the tutorial is older than the change list.</td></tr>
+        <tr><th scope="row"><span class="tag" data-answer="outdated">Mostly outdated</span></th><td>The tutorial mentions at least three things that were removed or replaced. Two are enough if two different commenters also report problems.</td></tr>
+        <tr><th scope="row"><span class="tag" data-answer="some">Some steps probably changed</span></th><td>One thing was removed or moved, three were renamed, two commenters report problems, or the tutorial is from before a full redesign.</td></tr>
+        <tr><th scope="row"><span class="tag" data-answer="works">Still works</span></th><td>It was made for your version, or everything was read and none of the rules above apply.</td></tr>
+        <tr><th scope="row"><span class="tag" data-answer="unknown">Not enough information</span></th><td>No version or date was found, a video has no transcript to check, or the tutorial is older than the change list.</td></tr>
       </tbody>
     </table>
     <div class="twocol">
@@ -154,7 +165,7 @@
       </div>
       <div>
         <div><h3>It knows your version</h3><p>Choose your versions in the options, or let a file of your project do it. A <code>package.json</code> sets React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap and TypeScript, and a <code>requirements.txt</code> sets Django and pandas.</p>
-        <div class="stage"><div class="slab" data-side="-1"><img src="media/options.webp" width="1200" height="677" loading="lazy" alt="The options after choosing a package.json: React 18, React Router 6, Next.js 14, Tailwind CSS 3 and TypeScript 5.4 were read from it."></div></div></div>
+        <img src="media/options.webp" width="1200" height="677" loading="lazy" alt="The options after choosing a package.json: React 18, React Router 6, Next.js 14, Tailwind CSS 3 and TypeScript 5.4 were read from it."></div>
       </div>
     </div>
   </section>
@@ -163,6 +174,7 @@
     <h2>The change list</h2>
     <p class="lead">Everything is checked against this list. Each entry links to the release notes or documentation of the software itself, and was checked against that page. The lists do not update by themselves, so the panel shows how old they are and says so when they are out of date.</p>
     <div class="filter"><label for="ledger-app">Show changes in</label><select id="ledger-app"></select></div>
+    <ul class="key" id="ledger-key"></ul>
     <div id="ledger"></div>
     <button type="button" id="more"></button>
   </section>
@@ -170,13 +182,13 @@
   <section id="limits" class="limits">
     <h2>What it cannot tell you</h2>
     <div class="columns">
-      <p><strong>Changes that are not on the list.</strong> It covers what people run into most, not every release note. “Still works” means that nothing on the list was mentioned. JavaScript, HTML, CSS and databases rarely remove anything, so there you will mostly see “Still works”.</p>
-      <p><strong>Other packages.</strong> A React tutorial can also use Redux or Material UI, which have their own versions. Those are not checked.</p>
-      <p><strong>Steps that are only shown.</strong> If someone clicks a button without naming it, the transcript does not have it. The same goes for screenshots in an article.</p>
-      <p><strong>Other languages.</strong> In a video in another language it can only find names from code, such as <code>useHistory</code>. If it finds none, you see “Not enough information”. Office videos in other languages are not checked, because their menus have other names.</p>
-      <p><strong>Misheard words.</strong> Automatic captions get technical names wrong. A model on your own computer, such as Ollama or LM Studio, can repair some of these. It is optional and off by default.</p>
-      <p><strong>Course videos.</strong> On a course site it reads the text on the page. Open the transcript there first, if the course has one.</p>
-      <p><strong>Tomorrow’s websites.</strong> YouTube, Stack Overflow and Reddit change their pages. When they do, the extension can stop working there until it is updated.</p>
+      <p><strong>Changes that are not on the list</strong> It covers what people run into most, not every release note. “Still works” means that nothing on the list was mentioned. JavaScript, HTML, CSS and databases rarely remove anything, so there you will mostly see “Still works”.</p>
+      <p><strong>Other packages</strong> A React tutorial can also use Redux or Material UI, which have their own versions. Those are not checked.</p>
+      <p><strong>Steps that are only shown</strong> If someone clicks a button without naming it, the transcript does not have it. The same goes for screenshots in an article.</p>
+      <p><strong>Other languages</strong> In a video in another language it can only find names from code, such as <code>useHistory</code>. If it finds none, you see “Not enough information”. Office videos in other languages are not checked, because their menus have other names.</p>
+      <p><strong>Misheard words</strong> Automatic captions get technical names wrong. A model on your own computer, such as Ollama or LM Studio, can repair some of these. It is optional and off by default.</p>
+      <p><strong>Course videos</strong> On a course site it reads the text on the page. Open the transcript there first, if the course has one.</p>
+      <p><strong>Tomorrow’s websites</strong> YouTube, Stack Overflow and Reddit change their pages. When they do, the extension can stop working there until it is updated.</p>
     </div>
   </section>
 

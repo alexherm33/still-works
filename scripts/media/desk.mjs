@@ -142,7 +142,7 @@ async function drawInBrowser({ width: W, height: H, fps, frames, from, to, rate,
           float most = max(c.r, c.b), green = max(0., c.g - most);
           vec3 clean = mix(vec3(c.r, min(c.g, most), c.b), vec3(.03), smoothstep(.02, .18, green));
           c = mix(c, clean, smoothstep(-.09, -.05, min(inside.x, inside.y)));
-          // In the room the screen is a little darker than white.
+          // In the room the screen is a little less bright.
           vec3 shown = texture(film, clamp(on, .0006, .9994), -.7).rgb * mix(.93, 1., near);
           c = mix(c, shown, smoothstep(-1.4, -.6, min(pixels.x, pixels.y)));
         }

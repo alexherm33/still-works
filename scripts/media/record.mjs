@@ -167,7 +167,7 @@ async function pictures() {
     await search.locator('[data-still-works-hint]').nth(2).waitFor();
     await shot(search, 'search', { x: 0, y: 0, width: 680, height: 526 });
 
-    const excel = await open('https://www.youtube.com/watch?v=excel', lessonPage('excel', { dark: true }));
+    const excel = await open('https://www.youtube.com/watch?v=excel', lessonPage('excel'));
     await excel.locator('ytd-watch-metadata button.badge:not(.busy)').waitFor();
     await excel.locator('ytd-watch-metadata button.badge').click();
     await excel.mouse.move(900, 540);
@@ -180,6 +180,7 @@ async function pictures() {
     await shot(sql, 'sql', { x: 0, y: 0, width: 820, height: 410 });
 
     const options = await context.newPage();
+    await options.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await options.setViewportSize({ width: 640, height: 900 });
     await options.goto(`chrome-extension://${extensionId}/options.html`);
     await options.locator('#project').setInputFiles({ name: 'package.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ dependencies: { react: '^18.3.1', 'react-router-dom': '^6.22.0', next: '14.2.3' }, devDependencies: { tailwindcss: '^3.4.0', typescript: '~5.4.5' } })) });

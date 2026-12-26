@@ -1,5 +1,5 @@
 // Checks the built website: the films, the example and the change list, on a wide screen and on a phone.
-// npm run build && node tests/browser/website.mjs   (SITE=https://... checks a published one)
+// npm run build && node tests/browser/website.mjs   (SITE=https://... checks a published one, ONLY=phone only the visits with that in their name)
 import fs from 'node:fs';
 import http from 'node:http';
 import { chromium } from 'playwright-core';
@@ -23,7 +23,18 @@ await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
 const site = process.env.SITE ?? `http://127.0.0.1:${server.address().port}/still-works/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 
+// A few visits at a time: with all of them at once the films stutter, and that is what some checks look at.
+let busy = 0;
+const queue = [];
 const visit = async (name, options, run) => {
+  if (!new RegExp(process.env.ONLY ?? '').test(name)) return;
+  if (busy >= 6) await new Promise((r) => { queue.push(r); });
+  busy++;
+  const began = Date.now();
+  try { await look(name, options, run); } finally { busy--; queue.shift()?.(); }
+  if (process.env.TIMES) console.log(`time ${name} ${((Date.now() - began) / 1000).toFixed(1)}`);
+};
+const look = async (name, options, run) => {
   const page = await browser.newPage(options);
   const problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
@@ -47,9 +58,6 @@ const film = (page, id = 'lesson') => page.evaluate((i) => { const v = document.
 await Promise.all([
   visit('wide', { viewport: { width: 1366, height: 768 } }, async (page) => {
     await page.waitForTimeout(1500);
-    const turned = (id) => page.evaluate((i) => Math.abs(new DOMMatrix(getComputedStyle(document.getElementById(i).closest('.slab')).transform).m13), id);
-    // Before anything is scrolled into view.
-    const before = await turned('article');
     const playing = await film(page);
     check('the film plays by itself', !playing.paused && playing.at > 0.3 && playing.file === 'lesson-desk.mp4', JSON.stringify(playing));
     check('it says that the scene was made with AI', await page.getByText('Scene made with AI.').isVisible());
@@ -69,6 +77,18 @@ await Promise.all([
     await page.locator('#answers').scrollIntoViewIfNeeded();
     await page.waitForTimeout(900);
     check('the next film starts when it comes into view', !(await film(page, 'answers')).paused);
+    // A white page in a film would outshine the answer.
+    const bright = await page.evaluate(async () => {
+      const files = [...[...document.querySelectorAll('main img')].map((i) => i.src), ...['lesson-wide', 'answers-phone', 'article-phone'].map((film) => new URL(`media/${film}.webp`, location.href).href)];
+      return Promise.all(files.map(async (file) => {
+        const image = new Image(); image.src = file; await image.decode();
+        const small = new OffscreenCanvas(40, 40); const pen = small.getContext('2d'); pen.drawImage(image, 0, 0, 40, 40);
+        const { data } = pen.getImageData(0, 0, 40, 40); let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+        return [file.split('/').pop(), Math.round(sum / 1600)];
+      }));
+    });
+    check('the films and pictures are as dark as the page', bright.length === 7 && bright.every(([, light]) => light < 90), JSON.stringify(bright));
     check('the example works', /Mostly outdated/.test(await page.locator('#view button.badge').innerText()));
 
     const standing = () => page.locator('.release-block').evaluateAll((all) => all.map((b) => (b.classList.contains('up') ? 'up' : 'down') + (b.classList.contains('frame') ? '*' : '')).join(' '));
@@ -79,23 +99,27 @@ await Promise.all([
     const numbers = await page.locator('.release-block b').evaluateAll((all) => all.every((b) => b.firstElementChild.getBoundingClientRect().width <= b.getBoundingClientRect().width));
     check('the numbers fit on the blocks', numbers);
 
-    // The page is calm: a screen turns once when it comes into view, and after that nothing moves but one film.
+    // The page is calm: nothing moves by itself but one film, and the square around it takes the colour of the answer in it.
     const place = async (id, y) => { await page.evaluate(([i, to]) => { const r = document.getElementById(i).getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * to, behavior: 'instant' }); }, [id, y]); };
     const playing2 = () => page.evaluate(() => [...document.querySelectorAll('video.clip')].filter((v) => !v.paused).map((v) => v.id).join());
     await place('article', 0.5);
-    await page.waitForTimeout(1300);
-    check('a screen turns to the reader once', before > 0.05 && await turned('article') < 0.001, `${before} then ${await turned('article')}`);
-    await place('article', 0.95);
-    await page.mouse.move(700, 384);
-    await page.waitForTimeout(400);
-    check('and then stands still', await turned('article') < 0.001);
+    const colour = (id, at) => page.evaluate(async ([i, to]) => { const v = document.getElementById(i); v.pause(); await new Promise((r) => { v.addEventListener('seeked', () => setTimeout(r, 450), { once: true }); v.currentTime = to; }); return `${v.closest('.shot').dataset.answer} ${getComputedStyle(v.closest('.shot')).getPropertyValue('--field')}`; }, [id, at]);
+    const seen = [await colour('article', 2), await colour('article', 6), await colour('answers', 6), await colour('answers', 11.5)].join(', ');
+    check('the square around a film has the colour of the answer in it', seen === 'none rgb(169, 172, 167), outdated rgb(255, 91, 62), some rgb(255, 194, 51), works rgb(53, 214, 143)', seen);
     for (const y of [1.1, 0.7, 0.3]) { await place('article', y); await page.waitForTimeout(250); check(`one film at a time (${y})`, (await playing2()).split(',').length === 1, await playing2()); }
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(300);
-    const first = await turned('lesson');
-    await page.mouse.move(200, 700);
-    await page.waitForTimeout(300);
-    check('the first screen does not follow the mouse', first < 0.001 && await turned('lesson') < 0.001);
+
+    // The words stay beside the panel, which is much longer.
+    await page.evaluate(() => { const r = document.querySelector('.watch').getBoundingClientRect(); scrollTo({ top: scrollY + r.bottom - innerHeight, behavior: 'instant' }); });
+    await page.waitForTimeout(200);
+    const words = await page.locator('.captions').evaluate((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
+    check('the words stay beside a long answer', words.top >= 0 && words.bottom <= 768, JSON.stringify(words));
+
+    const names = await page.evaluate(() => { const a = [...document.querySelectorAll('[data-app]')].map((n) => `${n.dataset.app} ${n.querySelector('small').textContent}`).sort(); const b = [...document.querySelectorAll('#ledger-app option')].map((o) => `${o.value} ${/\((\d+)\)/.exec(o.textContent)[1]}`).sort(); return { same: a.join() === b.join(), count: a.length, missing: b.filter((x) => !a.includes(x)).join() }; });
+    check('every app is on the page, with the length of its list', names.same && names.count >= 30, JSON.stringify(names));
+    await page.locator('[data-app=django]').click();
+    await page.waitForTimeout(900);
+    const list = await page.evaluate(() => ({ app: document.querySelector('#ledger-app').value, first: document.querySelector('#ledger section').getAttribute('aria-label'), top: Math.round(document.querySelector('#changes').getBoundingClientRect().top), kinds: [...document.querySelectorAll('#ledger-key li')].reduce((n, li) => n + Number(/\((\d+)\)/.exec(li.textContent)[1]), 0) }));
+    check('a name leads to its change list', list.app === 'django' && /^Django /.test(list.first) && Math.abs(list.top) < 60 && list.kinds === Number(await page.locator('[data-app=django] small').innerText()), JSON.stringify(list));
   }),
   visit('very wide', { viewport: { width: 3840, height: 2000 } }, async (page) => {
     const wide = await page.evaluate(() => {
@@ -198,6 +222,68 @@ await Promise.all([
     check(`a long text does not make the page endless (${name})`, at['#lines'].height < 1400, JSON.stringify(at));
     check(`nothing sticks out at the side (${name})`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   })),
+  // Once, when the blocks come into view, time passes from the version of the tutorial to yours. Whoever drags takes over.
+  ...[false, true].map((drag) => visit(drag ? 'time passes, and someone drags' : 'time passes', { viewport: { width: 1366, height: 768 } }, async (page) => {
+    await page.evaluate(() => {
+      window.seen = []; window.panel = 0;
+      const note = () => { const now = `${document.querySelector('#version-out').textContent} ${document.querySelector('#demo').dataset.answer} ${document.querySelectorAll('.release-block.up').length}`; if (window.seen.at(-1) !== now) window.seen.push(now); };
+      note();
+      new MutationObserver(note).observe(document.querySelector('#demo'), { subtree: true, childList: true, attributes: true });
+      new MutationObserver(() => { window.panel++; }).observe(document.querySelector('#view > *').shadowRoot, { subtree: true, childList: true });
+      document.querySelector('#timeline').scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    await page.waitForTimeout(drag ? 700 : 3000);
+    if (drag) {
+      await page.locator('#version').focus();
+      await page.keyboard.press('Home');
+      await page.waitForTimeout(1500);
+      check('someone who drags is not overruled', await page.evaluate(() => window.seen.at(-1)) === 'Next.js 12 works 1', JSON.stringify(await page.evaluate(() => window.seen)));
+      return;
+    }
+    const { seen, panel } = await page.evaluate(() => ({ seen: window.seen, panel: window.panel }));
+    const settled = seen.filter((s, i) => Number(s.split(' ').at(-1)) === Number(/\d+/.exec(s)[0]) - 11 && s !== seen[i - 1]);
+    check('the answer changes on the way from 12 to 16', ['12 works 1', '13 some 2', '16 outdated 5'].every((s) => settled.includes(`Next.js ${s}`)) && seen.at(-1) === 'Next.js 16 outdated 5', JSON.stringify(seen));
+    check('and the panel below stays as it is', panel === 0, String(panel));
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    await page.evaluate(() => document.querySelector('#timeline').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(900);
+    check('it happens only once', await page.evaluate((n) => window.seen.length === n, seen.length));
+  })),
+  // The answer in large letters: on one line, or two on a phone, and as high for every answer, so nothing moves while someone drags.
+  ...[['very wide', 3840, 1930], ['laptop', 1366, 768], ['narrow window', 760, 800], ['phone', 360, 740]].map(([name, width, height]) => visit(`the answer, ${name}`, { viewport: { width, height }, reducedMotion: 'reduce' }, async (page) => {
+    await page.evaluate(() => document.fonts.ready);
+    const look = () => page.evaluate(() => {
+      const [demo, answer, field] = ['#demo', '#answer', '.field'].map((q) => document.querySelector(q));
+      const range = document.createRange(); range.selectNodeContents(answer);
+      const light = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const colour = getComputedStyle(field).getPropertyValue('--field');
+      const [a, b] = [light(colour), 0];
+      // The lights: how much of the wall is lit, how far to the right, and in which colour.
+      const wall = document.querySelector('#board canvas');
+      const { data } = wall.getContext('2d').getImageData(0, 0, wall.width, wall.height);
+      const [r, g, b0] = colour.match(/\d+/g).map(Number);
+      let [lit, right] = [0, 0];
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 250 && Math.abs(r - data[i]) < 3 && Math.abs(g - data[i + 1]) < 3 && Math.abs(b0 - data[i + 2]) < 3) { lit++; right = Math.max(right, (i / 4) % wall.width); }
+      const badge = document.querySelector('#view > *').shadowRoot.querySelector('.badge strong')?.textContent;
+      return { kind: demo.dataset.answer, text: answer.textContent, badge, wide: range.getBoundingClientRect().width / answer.clientWidth, high: Math.round(answer.getBoundingClientRect().height), top: Math.round(document.querySelector('#timeline').getBoundingClientRect().top + scrollY), contrast: (a + 0.05) / (b + 0.05), colour, lit: lit / (wall.width * wall.height), right: right / wall.width };
+    });
+    const all = [];
+    await page.locator('#version').focus();
+    for (const key of ['Home', 'ArrowRight', 'End']) { await page.keyboard.press(key); all.push(await look()); }
+    check(`the answer changes with the version (${name})`, all.map((a) => a.kind).join() === 'works,some,outdated' && all.every((a) => a.text === a.badge) && new Set(all.map((a) => a.colour)).size === 3, JSON.stringify(all));
+    check(`and nothing else moves (${name})`, new Set(all.map((a) => `${a.high} ${a.top}`)).size === 1, JSON.stringify(all.map((a) => [a.high, a.top])));
+    await page.getByText('Your own text', { exact: true }).click();
+    await page.locator('#own-text').fill('Hello, how are you today?');
+    await page.waitForTimeout(450);
+    all.push(await look());
+    check(`a long answer fills the line and none is wider (${name})`, all.every((a) => a.wide <= 1) && all.filter((a) => a.kind !== 'works').every((a) => a.wide > 0.9), all.map((a) => `${a.kind} ${a.wide.toFixed(2)}`).join());
+    check(`the lights show the same answer, as wide as its text (${name})`, all.every((a) => a.lit > 0.05 && a.lit < 0.6 && Math.abs(a.right - a.wide) < 0.06), all.map((a) => `${a.kind} ${a.lit.toFixed(2)} ${a.right.toFixed(2)} ${a.wide.toFixed(2)}`).join());
+    check(`every colour can be read on black (${name})`, all.every((a) => a.contrast >= 4.5), all.map((a) => `${a.kind} ${a.contrast.toFixed(1)}`).join());
+    check(`the box for your own text is found without scrolling sideways (${name})`, await page.locator('#demo-apps label').first().evaluate((l) => l.textContent === 'Your own text' && l.getBoundingClientRect().right <= innerWidth));
+    const title = await page.evaluate(() => { const h = document.querySelector('h1'); const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().width / h.clientWidth; });
+    check(`the question is as wide as the page (${name})`, title > 0.95 && title <= 1, String(title));
+  })),
   visit('phone', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }, async (page) => {
     await page.locator('#lesson').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
@@ -215,12 +301,12 @@ await Promise.all([
     await page.waitForTimeout(1200);
     const quiet = await film(page);
     check('nothing plays for people who prefer less motion', quiet.paused && quiet.at === 0);
-    const still = () => page.evaluate(() => [...document.querySelectorAll('.slab')].map((e) => getComputedStyle(e).transform).join());
+    const still = () => page.evaluate(() => [...document.querySelectorAll('.shot')].map((e) => getComputedStyle(e).getPropertyValue('--field')).join());
     const before = await still();
     await page.mouse.move(700, 300);
     await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
     await page.waitForTimeout(300);
-    check('and no screen turns', before === await still());
+    check('and no colour changes by itself', before === await still());
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     check('they see the result as a picture', await page.locator('#lesson').evaluate((v) => /lesson-wide\.webp/.test(getComputedStyle(v).backgroundImage)));
     await page.getByRole('button', { name: 'Play the film: a video lesson' }).click();

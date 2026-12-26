@@ -228,11 +228,11 @@ async function encodeInBrowser({ frames, posterAt, stage, bar, width, height, fp
     const x = Math.min(Math.max(camera.x, half.x), stage.width - half.x) - half.x;
     const y = Math.min(Math.max(camera.y, half.y), stage.height - half.y) - half.y;
     g.setTransform(k, 0, 0, k, -x * k, -y * k);
-    g.fillStyle = '#d4d7d0';
+    g.fillStyle = '#2b2d2b';
     g.fillRect(0, 0, stage.width, bar);
-    g.fillStyle = '#f3f4f1';
+    g.fillStyle = '#131413';
     g.beginPath(); g.roundRect(14, 7, stage.width - 70, bar - 14, 3); g.fill();
-    g.fillStyle = '#51544e';
+    g.fillStyle = '#d0d3ce';
     g.font = '13px Arial, sans-serif';
     g.textBaseline = 'middle';
     g.fillText(address, 26, bar / 2 + 0.5);
@@ -243,7 +243,7 @@ async function encodeInBrowser({ frames, posterAt, stage, bar, width, height, fp
     g.translate(pointer.x, pointer.y);
     const s = 1.25 * (1 - 0.13 * pointer.press);
     g.scale(s, s);
-    g.fillStyle = '#171916'; g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.lineJoin = 'round';
+    g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.6; g.lineJoin = 'round';
     g.stroke(arrow); g.fill(arrow);
   };
 

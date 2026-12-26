@@ -1,17 +1,24 @@
 /** The films on the page: the one that is best in view plays by itself, never two at once, and every one can be stopped. */
 import { h } from '../src/ui/dom.ts';
 import { verdictMark } from '../src/ui/marks.ts';
+import { light } from './light.ts';
 import films from './media/films.json';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const saving = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
 const size = matchMedia('(max-width: 600px)').matches ? 'phone' : 'wide';
 
-/** What comes out of the screen: the same thing as in the film at that moment, but larger. Only for the answer and the result, so the page stays calm. */
-const POPS: { chapter: number; parts: () => (Node | string)[] }[] = [
-  { chapter: 1, parts: () => [verdictMark('outdated'), h('strong', {}, 'Mostly outdated'), 'React Router 5 → 8'] },
-  { chapter: 4, parts: () => [h('code', {}, 'useNavigate()'), 'ready to paste'] },
+/** The label in front of the film: the same thing as in the film at that moment, but larger. Only for the answer and the result, so the page stays calm. */
+const POPS: { chapter: number; answer: 'outdated' | 'none'; parts: () => (Node | string)[] }[] = [
+  { chapter: 1, answer: 'outdated', parts: () => [verdictMark('outdated'), h('strong', {}, 'Mostly outdated'), 'React Router 5 → 8'] },
+  { chapter: 4, answer: 'none', parts: () => [h('code', {}, 'useNavigate()'), 'ready to paste'] },
 ];
+
+/** Which answer can be seen in a film, and from when. The square around it takes the colour of that answer. Look at the films again when they are made again. */
+const SHOWS: Record<string, [from: number, answer: string][]> = {
+  answers: [[0, 'some'], [9.8, 'works'], [12.9, 'some']],
+  article: [[0, 'none'], [4, 'outdated']],
+};
 
 interface Clip {
   video: HTMLVideoElement;
@@ -70,8 +77,15 @@ for (const video of document.querySelectorAll<HTMLVideoElement>('video.clip')) {
     choose();
   }, { threshold: [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95] }).observe(video);
 
+  const square = video.closest<HTMLElement>('.shot');
+  if (square) {
+    const colour = () => { square.dataset.answer = SHOWS[video.id]!.findLast(([from]) => video.currentTime >= from)![1]; };
+    video.addEventListener('timeupdate', () => { if (!video.paused) colour(); });
+    video.addEventListener('seeked', colour);
+  }
+
   const list = document.querySelector<HTMLOListElement>(`[data-chapters="${video.id}"]`);
-  if (list) chapters(video, list, show);
+  if (list) { chapters(video, list, show); light(video); }
 }
 
 /** The chapters below or beside a film are its timeline: every keyframe can be clicked. */
@@ -96,7 +110,7 @@ function chapters(video: HTMLVideoElement, list: HTMLOListElement, play: () => v
       popped = current;
       pop.classList.toggle('out', current >= 0);
       // The old text stays while it fades away.
-      if (current >= 0) pop.replaceChildren(...POPS[current]!.parts());
+      if (current >= 0) { pop.dataset.answer = POPS[current]!.answer; pop.replaceChildren(...POPS[current]!.parts()); }
     }
     for (const [i, item] of items.entries()) {
       const from = marks[i]!.at;

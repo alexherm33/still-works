@@ -183,7 +183,9 @@ Ollama refuses browser extensions by default. Set the environment variable `OLLA
 
 Under *Your own text*, visitors can paste an article, a transcript or some code and get the same answer as in the extension, without installing it. `website/paste.ts` reads the text and recognizes the application; the rest is the code from `src/core`. The text stays in the browser: it is not sent or saved.
 
-The films and pictures show the real extension on example pages from `scripts/media/pages.mjs`, which were written for the website. After a change in how the extension looks, make them again with `npm run build && npm run media`, and commit `website/media`.
+A colour on the page always means an answer: red for mostly outdated, yellow for some steps, green for still works, blue for not enough information. They are `data-answer` in `website/site.css`. Only the yellow of the logo is not an answer. The page is black, so whatever is bright is switched on: the answer is drawn on a wall of small lights (`website/board.ts`), and the first film lights the space around it (`website/light.ts`). The light behind the other films changes colour with the answer in the film; the moments are in `SHOWS` in `website/films.ts`, so check them after making the films again.
+
+The films and pictures show the real extension on example pages from `scripts/media/pages.mjs`, which were written for the website. The pages are dark, like the website, and the extension follows by itself. After a change in how the extension looks, make them again with `npm run build && npm run media`, and commit `website/media`.
 
 On wide screens the first film starts at a desk. That room and the person are one still picture made with AI, `scripts/media/desk.png`, and the page says so. `scripts/media/desk.mjs` makes it move and puts `lesson-wide.mp4` on the laptop. `ONLY=desk npm run media` makes only that film again.
 

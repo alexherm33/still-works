@@ -1,10 +1,11 @@
 // The pages in the films and pictures on the website. Everything on them was written for that; none of it comes from a real website.
 // They have the element names that the extension looks for, so what you see on them is the real extension.
+// They are dark, like the website around them. The extension sees that and follows by itself.
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-const BASE = `*{box-sizing:border-box}body{margin:0;background:#fff;color:#0f0f0f;font:14px/1.5 Roboto,Arial,sans-serif}
-html[dark] body{background:#0f0f0f;color:#f1f1f1}h1{margin:0;font-size:20px;line-height:1.3;font-weight:700}p{margin:0}
+const BASE = `*{box-sizing:border-box}body{margin:0;background:#131413;color:#f1f1f1;font:14px/1.5 Roboto,Arial,sans-serif}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:700}p{margin:0}
 ::-webkit-scrollbar{display:none}code,pre{font-family:Consolas,monospace}`;
 
 /* ---------- a video lesson ---------- */
@@ -35,21 +36,20 @@ const screen = (content, mark) => (typeof content === 'string'
   ? `<pre>${content.split('\n').map((l, i) => `<span${i + 1 === mark ? ' class="at"' : ''}><i>${i + 1}</i>${esc(l) || ' '}</span>`).join('')}</pre>`
   : `<table>${content.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`);
 
-export function lessonPage(id, { dark = false } = {}) {
+export function lessonPage(id) {
   const l = LESSONS[id];
   const facts = { videoDetails: { videoId: id, title: l.title, author: l.by, keywords: l.tags, lengthSeconds: String(l.length), shortDescription: 'An example lesson.' },
     microformat: { playerMicroformatRenderer: { category: 'Education', publishDate: `${l.date}T09:00:00Z` } }, captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ languageCode: 'en' }] } } };
-  return `<!DOCTYPE html><html lang="en"${dark ? ' dark' : ''}><head><meta charset="utf-8"><title>${esc(l.title)}</title><style>${BASE}
+  return `<!DOCTYPE html><html lang="en" dark><head><meta charset="utf-8"><title>${esc(l.title)}</title><style>${BASE}
 ytd-watch-flexy{display:grid;grid-template-columns:620px 1fr;gap:0 28px;padding:0 20px 900px}
-.top{position:sticky;top:0;z-index:2;background:inherit;padding:16px 0 10px}.stick{position:sticky;top:0;z-index:2;background:#fff;margin:0 -20px;padding:16px 20px 12px;grid-column:1/-1;display:grid;grid-template-columns:420px 1fr;gap:28px}
-html[dark] .stick{background:#0f0f0f}
-#movie_player{position:relative;height:236px;background:#1d2126;color:#e9ecef;overflow:hidden}
-#movie_player .file{padding:7px 14px;background:#14171b;color:#aab2bb;font-size:12px}
-#movie_player pre{margin:8px 0;font-size:12.5px;line-height:21px}#movie_player pre span{display:block;padding-right:14px;white-space:pre}#movie_player pre i{display:inline-block;width:38px;padding-right:14px;text-align:right;color:#66707a;font-style:normal}#movie_player pre .at{background:#2f3944}
-#movie_player table{border-collapse:collapse;margin:0;width:100%;background:#fff;color:#1b1f23;font-size:12.5px}#movie_player td{border:1px solid #d5dade;padding:5px 9px}#movie_player tr:first-child td,#movie_player td:first-child{background:#eceff1;color:#5b646c;text-align:center}#movie_player tr:nth-child(2) td:nth-child(n+2),#movie_player tr:last-child td:nth-child(n+2){font-weight:700}
-.bar{position:absolute;inset:auto 0 0;height:30px;padding:9px 14px 0;background:#14171be6;font-size:12px;line-height:14px;color:#e9ecef}.bar::before,.bar u{content:"";position:absolute;left:0;top:0;height:3px;background:#59626b;width:100%}.bar u{background:#f2b632;width:0}
-h2{margin:0 0 6px;font-size:14px}ol{margin:0;padding:0;list-style:none;color:#555}li{padding:6px 10px;margin-left:-10px;border-radius:3px}li.now{background:#eceeea;color:#0f0f0f}html[dark] ol{color:#aaa}html[dark] li.now{background:#272a25;color:#f1f1f1}
-ytd-watch-metadata{display:block}.by{color:#606060;margin-top:12px}html[dark] .by{color:#aaa}
+.top{position:sticky;top:0;z-index:2;background:inherit;padding:16px 0 10px}.stick{position:sticky;top:0;z-index:2;background:#131413;margin:0 -20px;padding:16px 20px 12px;grid-column:1/-1;display:grid;grid-template-columns:420px 1fr;gap:28px}
+#movie_player{position:relative;height:236px;background:#1f201f;color:#ececec;overflow:hidden}
+#movie_player .file{padding:7px 14px;background:#2b2d2b;color:#b0b3ae;font-size:12px}
+#movie_player pre{margin:8px 0;font-size:12.5px;line-height:21px}#movie_player pre span{display:block;padding-right:14px;white-space:pre}#movie_player pre i{display:inline-block;width:38px;padding-right:14px;text-align:right;color:#7b7e79;font-style:normal}#movie_player pre .at{background:#3a3d3a}
+#movie_player table{border-collapse:collapse;margin:0;width:100%;background:#dcdedb;color:#1b1f23;font-size:12.5px}#movie_player td{border:1px solid #bfc2bd;padding:5px 9px}#movie_player tr:first-child td,#movie_player td:first-child{background:#cacdc8;color:#464945;text-align:center}#movie_player tr:nth-child(2) td:nth-child(n+2),#movie_player tr:last-child td:nth-child(n+2){font-weight:700}
+.bar{position:absolute;inset:auto 0 0;height:30px;padding:9px 14px 0;background:#131413e6;font-size:12px;line-height:14px;color:#ececec}.bar::before,.bar u{content:"";position:absolute;left:0;top:0;height:3px;background:#5e615d;width:100%}.bar u{background:#f2b632;width:0}
+h2{margin:0 0 6px;font-size:14px}ol{margin:0;padding:0;list-style:none;color:#a9aca7}li{padding:6px 10px;margin-left:-10px;border-radius:3px}li.now{background:#292b29;color:#f1f1f1}
+ytd-watch-metadata{display:block}.by{color:#a9aca7;margin-top:12px}
 ytd-engagement-panel-section-list-renderer,ytd-video-description-transcript-section-renderer{position:absolute;left:0;top:1400px}
 @media (max-width:600px){ytd-watch-flexy{display:block}.stick{grid-template-columns:1fr}.stick>div+div{display:none}#movie_player{margin:-16px -20px 0;height:226px}#movie_player table{font-size:12px}}</style></head><body><ytd-watch-flexy>
 <div class="stick"><div id="movie_player"></div><div><h2>In this course</h2><ol>${l.list.map((t, i) => `<li${i === l.now ? ' class="now"' : ''}>${i + 1}. ${esc(t)}</li>`).join('')}</ol></div></div>
@@ -76,10 +76,10 @@ export function searchPage() {
     ['React Router tutorial: pages and links', 'Example lessons', '6 years ago', '9:20', '<Switch>\n  <Route path="/" component={Home} />\n</Switch>'],
     ['React Router v6 tutorial: forms and redirects', 'Another example', '4 years ago', '24:51', 'const navigate = useNavigate();\nnavigate("/");'],
   ];
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Search</title><style>${BASE}
-ytd-page-manager,ytd-search{display:block}ytd-search{padding:18px 20px}.ask{width:420px;padding:9px 14px;border:1px solid #c6c9c3;border-radius:3px;color:#0f0f0f;margin-bottom:20px}
-ytd-video-renderer{display:grid;grid-template-columns:232px 1fr;gap:18px;margin-bottom:18px}.thumb{position:relative;height:130px;background:#1d2126;color:#e9ecef;overflow:hidden}.thumb pre{margin:16px 12px;font-size:10.5px;line-height:17px}.thumb b{position:absolute;right:7px;bottom:7px;padding:1px 5px;background:#000c;font-size:12px;font-weight:400}
-#video-title{color:inherit;text-decoration:none;font-size:17px;line-height:1.35}ytd-video-meta-block{display:block;color:#606060;font-size:12px;line-height:19px}#channel-name a{color:inherit;text-decoration:none}#metadata-line span+span::before{content:" · "}</style></head><body><ytd-page-manager><ytd-search>
+  return `<!DOCTYPE html><html lang="en" dark><head><meta charset="utf-8"><title>Search</title><style>${BASE}
+ytd-page-manager,ytd-search{display:block}ytd-search{padding:18px 20px}.ask{width:420px;padding:9px 14px;border:1px solid #5e615d;border-radius:3px;margin-bottom:20px}
+ytd-video-renderer{display:grid;grid-template-columns:232px 1fr;gap:18px;margin-bottom:18px}.thumb{position:relative;height:130px;background:#292b29;color:#ececec;overflow:hidden}.thumb pre{margin:16px 12px;font-size:10.5px;line-height:17px}.thumb b{position:absolute;right:7px;bottom:7px;padding:1px 5px;background:#000c;font-size:12px;font-weight:400}
+#video-title{color:inherit;text-decoration:none;font-size:17px;line-height:1.35}ytd-video-meta-block{display:block;color:#a9aca7;font-size:12px;line-height:19px}#channel-name a{color:inherit;text-decoration:none}#metadata-line span+span::before{content:" · "}</style></head><body><ytd-page-manager><ytd-search>
 <div class="ask">react router tutorial</div>
 ${results.map(([title, by, age, length, code], i) => `<ytd-video-renderer><div class="thumb"><pre>${esc(code)}</pre><b>${length}</b></div><div><a id="video-title" href="/watch?v=example-000${i}">${esc(title)}</a><ytd-video-meta-block><div id="metadata-line"><span>Example</span><span>${age}</span></div><div id="channel-name"><a>${by}</a></div></ytd-video-meta-block></div></ytd-video-renderer>`).join('\n')}
 </ytd-search></ytd-page-manager></body></html>`;
@@ -94,9 +94,9 @@ const ANSWERS = [
 
 export function questionPage({ title = 'How do I show my first component on the page?', words = 'I wrote a component, but the page stays empty. What am I missing?', tags = ['reactjs', 'javascript'], answers = ANSWERS } = {}) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${tags[0]} - ${esc(title)} - Stack Overflow</title><style>${BASE}
-body{padding:22px 40px 700px;max-width:860px}.s-prose{font-size:15px}.s-prose pre{background:#f1f2ef;padding:12px 14px;border-radius:3px;margin:12px 0;font-size:13px;line-height:1.5}.s-prose :not(pre)>code{background:#f1f2ef;padding:2px 5px;border-radius:3px;font-size:13px}
-.question .s-prose{margin:12px 0}.post-tag{display:inline-block;margin-right:6px;padding:3px 8px;background:#e6e9e2;border-radius:3px;color:#33423a;text-decoration:none;font-size:12px}h2{margin:26px 0 0;font-size:17px;font-weight:400}
-.answer{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #dfe1dc}.votes{font-size:20px;text-align:center;color:#55605a}.votes small{display:block;font-size:11px;line-height:1}.user-info{margin-top:10px;color:#6a736d;font-size:12px}
+body{padding:22px 40px 700px;max-width:860px}.s-prose{font-size:15px}.s-prose pre{background:#1f201f;padding:12px 14px;border-radius:3px;margin:12px 0;font-size:13px;line-height:1.5}.s-prose :not(pre)>code{background:#292b29;padding:2px 5px;border-radius:3px;font-size:13px}
+.question .s-prose{margin:12px 0}.post-tag{display:inline-block;margin-right:6px;padding:3px 8px;background:#2b2d2b;border-radius:3px;color:#d0d3ce;text-decoration:none;font-size:12px}h2{margin:26px 0 0;font-size:17px;font-weight:400}
+.answer{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid #323432}.votes{font-size:20px;text-align:center;color:#a9aca7}.votes small{display:block;font-size:11px;line-height:1}.user-info{margin-top:10px;color:#a9aca7;font-size:12px}
 @media (max-width:600px){body{padding:18px 20px 700px}.answer{grid-template-columns:1fr;gap:4px}.votes{display:none}.s-prose pre{font-size:12px;padding:10px;overflow:hidden}}</style></head><body>
 <div id="question-header"><h1 itemprop="name"><a class="question-hyperlink">${esc(title)}</a></h1></div>
 <div class="question js-question" id="question"><div class="s-prose js-post-body" itemprop="text"><p>${esc(words)}</p></div><div class="post-taglist">${tags.map((t) => `<a href="/questions/tagged/${t}" class="s-tag post-tag" rel="tag">${t}</a>`).join('')}</div></div>
@@ -109,7 +109,7 @@ ${answers.map((a) => `<div id="answer-${a.id}" class="answer js-answer" data-ans
 
 export function articlePage() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Style a contact form with Tailwind CSS</title><style>${BASE}
-body{font:16px/1.65 Georgia,serif;color:#22252a}main{max-width:464px;margin:0;padding:34px 10px 700px 44px}h1{font-size:31px;line-height:1.15;letter-spacing:-.01em}time{display:block;margin:10px 0 20px;color:#6b7075;font:13px Arial}h2{font-size:20px;margin:20px 0 6px}p{margin:0 0 14px}aside{position:absolute;left:560px;top:42px;width:320px;padding-left:24px;border-left:1px solid #dcdfd9;font:14px/1.45 Arial,sans-serif;color:#4c5157}aside b{display:block;margin-bottom:12px;color:#22252a}aside span{display:block;padding:10px 0;border-top:1px solid #eceeea}pre{background:#23282e;color:#e8ecef;padding:14px 16px;font-size:13px;line-height:1.55;margin:0 0 16px;overflow:hidden}
+body{font:16px/1.65 Georgia,serif;color:#e3e5e1}main{max-width:464px;margin:0;padding:34px 10px 700px 44px}h1{font-size:31px;line-height:1.15;letter-spacing:-.01em}time{display:block;margin:10px 0 20px;color:#a9aca7;font:13px Arial}h2{font-size:20px;margin:20px 0 6px}p{margin:0 0 14px}aside{position:absolute;left:560px;top:42px;width:320px;padding-left:24px;border-left:1px solid #323432;font:14px/1.45 Arial,sans-serif;color:#a9aca7}aside b{display:block;margin-bottom:12px;color:#f1f1f1}aside span{display:block;padding:10px 0;border-top:1px solid #2b2d2b}pre{background:#1f201f;color:#ececec;padding:14px 16px;font-size:13px;line-height:1.55;margin:0 0 16px;overflow:hidden}
 @media (max-width:600px){aside{display:none}h2{margin-top:26px}main{max-width:none;padding:26px 22px 700px}h1{font-size:27px}pre{font-size:12px}}</style></head><body><main><article>
 <h1>Style a contact form with Tailwind CSS</h1><time datetime="2021-05-14">14 May 2021</time>
 <p>A contact form is a good first project: a few fields, a button and a card around them. We make one from start to finish with Tailwind CSS 2.</p>
