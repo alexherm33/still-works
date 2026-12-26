@@ -300,7 +300,7 @@ await Promise.all([
     check('a chapter below the film brings the film into view', top >= -1 && !(await film(page)).paused, `${top}`);
   }),
   ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`policies, ${name}`, { viewport: { width, height } }, async (page) => {
-    const footer = () => page.evaluate(() => ({ owner: /Made and owned by @Tenvane/.test(document.querySelector('footer').innerText), links: [...document.querySelectorAll('footer li a')].map((a) => a.getAttribute('href')),
+    const footer = () => page.evaluate(() => ({ owner: /Made and owned by @Tenvane/.test(document.querySelector('footer').innerText) && document.querySelector('footer a').href === 'https://chromewebstore.google.com/search/tenvane', links: [...document.querySelectorAll('footer li a')].map((a) => a.getAttribute('href')),
       mail: [...new Set(document.documentElement.outerHTML.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi))].join(), shown: document.querySelector('footer a[href="mailto:info@doesitstillwork.eu"]')?.innerText }));
     const home = await footer();
     await page.locator('footer').getByRole('link', { name: 'Cookies' }).click();
