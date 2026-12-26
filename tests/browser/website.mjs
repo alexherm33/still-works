@@ -300,7 +300,8 @@ await Promise.all([
     check('a chapter below the film brings the film into view', top >= -1 && !(await film(page)).paused, `${top}`);
   }),
   ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`policies, ${name}`, { viewport: { width, height } }, async (page) => {
-    const footer = () => page.evaluate(() => ({ owner: /Made and owned by @Tenvane/.test(document.querySelector('footer').innerText), links: [...document.querySelectorAll('footer li a')].map((a) => a.getAttribute('href')) }));
+    const footer = () => page.evaluate(() => ({ owner: /Made and owned by @Tenvane/.test(document.querySelector('footer').innerText), links: [...document.querySelectorAll('footer li a')].map((a) => a.getAttribute('href')),
+      mail: [...new Set(document.documentElement.outerHTML.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi))].join(), shown: document.querySelector('footer a[href="mailto:info@doesitstillwork.eu"]')?.innerText }));
     const home = await footer();
     await page.locator('footer').getByRole('link', { name: 'Cookies' }).click();
     await page.waitForURL(/policies\.html#cookies$/);
@@ -308,6 +309,7 @@ await Promise.all([
     check(`the footer leads to the right policy (${name})`, await page.locator('#cookies h2').evaluate((h) => { const r = h.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
     const here = await footer();
     check(`both pages name the owner and link to every policy (${name})`, home.owner && here.owner && home.links.length === 4 && home.links.every((l, i) => l === `policies.html${here.links[i]}`), JSON.stringify([home, here]));
+    check(`both pages show the address for visitors and no other (${name})`, [home, here].every((p) => p.mail === 'info@doesitstillwork.eu' && p.shown === p.mail), JSON.stringify([home.mail, here.mail]));
     check(`every link on the page has a target (${name})`, await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every((a) => document.querySelector(a.getAttribute('href')))));
     const text = await page.locator('main').innerText();
     const limit = /const LIMIT = (\d+)/.exec(fs.readFileSync('src/core/cache.ts', 'utf8'))[1];
