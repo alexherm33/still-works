@@ -166,6 +166,11 @@ await Promise.all([
     check('a whole page with Bootstrap, and the version in its link', /Mostly outdated\s*Bootstrap 4 → 5\.3/.test(await badge.innerText()), await badge.innerText());
     await paste("import Vue from 'vue'\nVue.use(VueRouter)\nnew Vue({ render: h => h(App) }).$mount('#app')");
     check('Vue 2 is known by its code', /Mostly outdated\s*Vue ~2 → 3\.5/.test(await badge.innerText()) && /is Vue 2 code/.test(await panel.innerText()), await panel.innerText());
+    await paste("import pandas as pd\ndf = pd.read_csv('train.csv', error_bad_lines=False)\ndf = df.append(extra, ignore_index=True)\nfor name, column in df.iteritems():\n    print(name)");
+    check('old pandas code is known by its own names', /Mostly outdated\s*pandas ~1\.5 → 3\.1/.test(await badge.innerText()), await badge.innerText());
+    await paste("pip install django==3.2\nfrom django.conf.urls import url\nurlpatterns = [url(r'^about/$', views.about)]\nif request.is_ajax(): return JsonResponse(data)");
+    check('Django, with the version from the command', /Some steps probably changed\s*Django 3\.2 → 6\.1/.test(await badge.innerText()), await badge.innerText());
+    await paste("import Vue from 'vue'\nVue.use(VueRouter)\nnew Vue({ render: h => h(App) }).$mount('#app')");
 
     check('nothing is sent or saved', !sent.length && await page.evaluate(() => localStorage.length + sessionStorage.length === 0 && !document.cookie), sent.join(' '));
     await page.getByText('Python answer', { exact: true }).click();

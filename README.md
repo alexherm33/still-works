@@ -4,7 +4,7 @@ A Chrome extension that shows whether a tutorial still works in the version of t
 
 | Group | Applications |
 |---|---|
-| Coding | React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap, TypeScript, JavaScript, HTML, CSS, Python, Node.js, VS Code |
+| Coding | React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap, TypeScript, JavaScript, HTML, CSS, Python, pandas, Django, Node.js, VS Code |
 | Databases (SQL) | MySQL, PostgreSQL, SQL Server |
 | Office | Excel, Word, PowerPoint, Google Sheets, Google Docs, Notion |
 | 3D and games (off by default) | Blender, Unity, Unreal Engine, Godot |
@@ -35,7 +35,7 @@ After changing code or data, run `npm run build` again, press the reload arrow o
 
 ## Set your versions
 
-Choose them in the options, or choose the `package.json` of a project there. That sets React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap and TypeScript. The file is read in the options page and is not stored or sent anywhere. A version that cannot be read, such as `workspace:*`, is reported and left as it was.
+Choose them in the options, or choose a file of your project there. A `package.json` sets React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap and TypeScript, and a `requirements.txt` sets Django and pandas. For `Django>=4.2,<5.0` it takes the newest version that fits, because that is what pip installs. The file is read in the options page and is not stored or sent anywhere. A version that cannot be read, such as `workspace:*`, is reported and left as it was.
 
 ## Permissions
 
@@ -53,13 +53,13 @@ YouTube videos, YouTube search results, Stack Overflow and Reddit can each be sw
 
 ## How the answer is decided
 
-It looks for the tutorial's version in the title, then the description, then the transcript or text. If none is named, it looks for a version in the code itself, such as `bootstrap@4.5.2` in a link, and in the tags of a Stack Overflow question, such as `bootstrap-4`. After that it estimates one from the date. Then it takes the changes released **after** that version, up to yours, and searches the transcript or text for them. The title of a video counts too.
+It looks for the tutorial's version in the title, then the description, then the transcript or text. If none is named, it looks for a version in the code itself, such as `bootstrap@4.5.2` in a link or `django==4.2` in a command, and in the tags of a Stack Overflow question, such as `bootstrap-4`. After that it estimates one from the date. Then it takes the changes released **after** that version, up to yours, and searches the transcript or text for them. The title of a video counts too.
 
 VS Code, Google Sheets, Google Docs and Notion update themselves, so there is no version to compare. For those, the date of the tutorial takes its place.
 
 **JavaScript, HTML and CSS** have no versions to compare, and browsers keep running most old code. So everything outdated on the list counts, whatever the date of the tutorial. Things that browsers still accept are shown and counted in the badge, such as `Still works  JavaScript, 2 outdated`, but do not change the answer. Things that were removed do, by the same rules as below. A question about jQuery, Angular, Svelte or another framework with its own versions gets no badge for the bare language.
 
-**Old versions that stayed in use.** People kept writing Python 2, Vue 2 and Bootstrap 3 and 4 code for years after the next version came out. So when only the date is known, code that no longer works in the newer version counts for more than the date: a text from 2022 with `data-toggle` was made for Bootstrap 4. That does not apply when the text shows the new way too.
+**Old versions that stayed in use.** People kept writing Python 2, Vue 2, Bootstrap 3 and 4 and old Django code for years after the next version came out. So when only the date is known, code that no longer works in the newer version counts for more than the date: a text from 2022 with `data-toggle` was made for Bootstrap 4. That does not apply when the text shows the new way too.
 
 **SQL** is different in every database, so there is a list per database. For a video that only says "SQL", the database that is clearly named most in the transcript is used. If there is none, and for a question that only says "SQL", there is no badge: click the icon and choose the database.
 
@@ -79,7 +79,7 @@ A version gap alone can never give *Mostly outdated*.
 
 **Written tutorials** that show both the old and the new way count as up to date for that change.
 
-**Several applications in one tutorial.** React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap and Node.js are often used together, as are the Microsoft apps and the Google apps. Another application is checked too when it is named in the title, tags or description, or at least twice in the text. It has its own part in the panel. It can raise the answer to *Some steps probably changed*, but never to *Mostly outdated*. A single mention in passing does not count. Vue is not checked next to React, or Bootstrap next to Tailwind CSS: tags often name them all, but a tutorial is about one of them.
+**Several applications in one tutorial.** React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap, Django and Node.js are often used together, as are Python, pandas and Django, the Microsoft apps and the Google apps. Another application is checked too when it is named in the title, tags or description, or at least twice in the text. It has its own part in the panel. It can raise the answer to *Some steps probably changed*, but never to *Mostly outdated*. A single mention in passing does not count. Vue is not checked next to React, or Bootstrap next to Tailwind CSS: tags often name them all, but a tutorial is about one of them.
 
 **Other languages.** Names from code are the same everywhere, so for the coding languages, libraries and databases on the list they are also searched in transcripts that are not in English. What is found counts. If nothing is found, the answer is *Not enough information*, because that proves nothing.
 
@@ -114,7 +114,7 @@ Each application has a folder in `data/`. An entry in `changes.json` looks like 
 ```
 
 - `quote` must be copied exactly from the source page. `npm run check-sources` downloads every page and fails if a sentence is not there.
-- `keywords` are what a tutorial from **before** the change would say. Add likely caption mistakes.
+- `keywords` are what a tutorial from **before** the change would say. Add likely caption mistakes. `…` stands for anything within the same brackets: `resample(…how=` finds `resample('D', how='sum')`.
 - `example` is optional: `before` and `after` with code copied from the source page, and `url` when it comes from another official page. `npm run check-sources` confirms this code too.
 - `spoken` is optional: how automatic captions write a name, such as "cell padding" for `cellpadding`. In a text those are ordinary words, so they only count in videos.
 - `common` is optional: other applications use these names too, such as Tailwind CSS with `ml-4`. They count as usual, but do not decide what a loose piece of code is about.
@@ -132,14 +132,18 @@ These settings in `app.json` are optional:
 | `continuous` | The application updates itself. `since` is the first month to compare and `checked` the month the list was last checked. Changes use months as versions, such as `"2023-09"`. Update `checked` whenever you review the list. |
 | `codeNames` | The list has names from code, so it is also used for transcripts in other languages. |
 | `npm` | Names of the package in `package.json`. |
+| `pip` | Names of the package in `requirements.txt`. |
+| `versionLinks` | Addresses with the version right after them, such as `docs.djangoproject.com/en/`. |
 | `living` | A language without versions, such as CSS. Its changes have no `version`, and it has no `releases`. |
 | `family` | A shared name that says too little by itself, with its Stack Overflow tags: "SQL" for the databases. `others` are members without a list, such as Oracle. |
 | `floor` | Versions that are not listed count as the closest listed one below: React 18.2 is 18. |
 | `rolling` | A subscription edition that is always the newest, such as Excel 365. |
 | `legacy` | Old versions that people kept using, oldest first, recognised by their code: `raw_input` means Python 2. `unless` has names that only newer texts use, and `until` is the day from which the signs no longer count. |
 | `detect.topics` | Stack Overflow tags and subreddits about this application. |
-| `detect.partOf` | The application it is used inside. React Router is part of React, so a title that names both is about React Router. |
-| `detect.stack` | Applications with the same word here are checked together when a tutorial uses several of them. |
+| `detect.partOf` | The applications it is used inside. React Router is part of React, so a title that names both is about React Router. |
+| `detect.subject` | People follow whole courses about it. "Python Django Course" is about Django, while "React Course with React Router" is about React. |
+| `detect.lowercase` | The name is written in small letters, such as pandas, so a capital says nothing. |
+| `detect.stack` | One word or several. Applications with the same word here are checked together when a tutorial uses several of them. |
 | `detect.rivals` | Applications that do the same job, such as Vue and React. They are not checked next to each other. |
 | `detect.code` | Names in code that only this application has, to recognise a loose piece of code on the website. |
 | `detect.notWith` | Frameworks with their own versions. When the title or tags name one, this application is left out. |
@@ -167,7 +171,7 @@ Ollama refuses browser extensions by default. Set the environment variable `OLLA
 | `npm run check-sources` | Confirms every quote and code example on the official pages |
 | `npm run check-releases` | Shows which lists are behind on the newest releases |
 | `npm run test:browser` | Runs the built extension in your Chrome on real YouTube videos and search results, a Stack Overflow question and articles, and on copies of the page structure of YouTube, Stack Overflow and Reddit |
-| `npm run test:websites` | Clicks the icon on about 240 real pages of 209 websites and checks the panel and the application it names. `PART=1/3` does a third. Websites change and it visits all of them, so use it sparingly |
+| `npm run test:websites` | Clicks the icon on about 300 real pages of 231 websites and checks the panel and the application it names. `PART=1/3` does a third. Websites change and it visits all of them, so use it sparingly |
 | `node tests/browser/try.mjs VIDEO_ID` | Prints what the extension says about a video |
 
 ## Website
@@ -190,6 +194,7 @@ On wide screens the first film starts at a desk. That room and the person are on
 - A page without a date or a version gets *Not enough information* when nothing on the list is mentioned. Much official documentation is like that.
 - Other packages in a tutorial, such as Redux or Express, have their own versions and are not checked.
 - In-between releases of React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap and Node.js count as the closest version on the list. Vue 2.7 counts as Vue 2, and Bootstrap 5.2 as Bootstrap 5.
+- The pandas list starts at 0.16 (2015) and the Django list at 1.4 (2012). Other Python packages, such as NumPy, Matplotlib, Flask and Django REST framework, have no list.
 - Only what is **said** in a video or **written** on a page can be matched, not what is only shown in the picture.
 - Menu names are English, so videos about office apps in other languages are not checked. The panel says so.
 - Python, Node.js and the databases have few or no code examples, because their official pages mostly describe changes in words.

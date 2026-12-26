@@ -29,18 +29,22 @@ for (const app of apps) {
 }
 
 let bad = 0, good = 0;
-const queue = [...wanted];
+const pause = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
+// One page at a time from each site, several sites at once.
+const sites = Object.values(Object.groupBy(wanted, ([url]) => new URL(url).host)).sort((a, b) => a.length - b.length);
 const worker = async () => {
-  for (let job; (job = queue.shift());) {
-    const [url, refs] = job;
+  for (let site; (site = sites.pop());) for (const [url, refs] of site) {
     let text = '';
     let code = '';
-    // Some sites answer with a temporary error when several pages are asked for at once.
+    let wait = 0;
     for (let attempt = 1; attempt <= 3 && !text; attempt++) {
-      if (attempt > 1) await new Promise((r) => setTimeout(r, 1500 * attempt));
+      if (attempt > 1) await pause(wait || 1.5 * attempt);
       try {
         const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (source check)', 'accept-language': 'en-US,en' }, signal: AbortSignal.timeout(20000) });
-        if (res.ok) { const html = await res.text(); text = toText(html); code = toCode(html); } else if (attempt === 3 || res.status < 500) { console.log(`HTTP ${res.status}  ${url}`); break; }
+        if (res.ok) { const html = await res.text(); text = toText(html); code = toCode(html); } else if (res.status === 429 && attempt < 3) {
+          // Too many requests: the site can say how many seconds to wait.
+          wait = Math.min(Number(res.headers.get('retry-after')) || 15 * attempt, 60);
+        } else if (attempt === 3 || res.status < 500) { console.log(`HTTP ${res.status}  ${url}`); break; }
       } catch (e) { if (attempt === 3) console.log(`UNREACHABLE  ${url}  (${e.message})`); }
     }
     for (const r of refs) {

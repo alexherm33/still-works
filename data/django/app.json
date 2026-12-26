@@ -1,0 +1,76 @@
+{
+  "id": "django",
+  "name": "Django",
+  "latestStable": "6.1",
+  "checked": "2026-12-26",
+  "codeNames": true,
+  "pip": ["django"],
+  "versionLinks": ["docs.djangoproject.com/en/"],
+  "floor": true,
+  "releasesSource": "https://pypi.org/pypi/Django/json",
+  "aliases": {"1.0":"1.4","1.1":"1.4","1.2":"1.4","1.3":"1.4"},
+  "legacy": [
+    {
+      "version": "1.9",
+      "source": "https://docs.djangoproject.com/en/stable/releases/1.10/",
+      "signs": ["patterns('", "patterns(\"", "context_instance=", "template_dirs =", "template_context_processors", "manage.py syncdb"],
+      "unless": ["django.urls", "django 2", "django 3", "django 4", "django 5", "django 6"]
+    },
+    {
+      "version": "1.11",
+      "source": "https://docs.djangoproject.com/en/stable/releases/2.0/",
+      "signs": ["django.core.urlresolvers", "middleware_classes", "user.is_authenticated()", "include(admin.site.urls)"],
+      "unless": ["django.urls", "django 2", "django 3", "django 4", "django 5", "django 6"]
+    },
+    {
+      "version": "2.2",
+      "source": "https://docs.djangoproject.com/en/stable/releases/3.0/",
+      "signs": ["{% load staticfiles", "render_to_response", "python_2_unicode_compatible"],
+      "unless": ["django 3", "django 4", "django 5", "django 6"]
+    },
+    {
+      "version": "3.2",
+      "source": "https://docs.djangoproject.com/en/stable/releases/4.0/",
+      "signs": ["url(r'^", "url(r\"^", "django.conf.urls import url", "ugettext", "force_text", ".is_ajax()", "{% ifequal", "django-admin.py"],
+      "unless": ["re_path", "gettext_lazy as", "force_str", "django 4", "django 5", "django 6"]
+    }
+  ],
+  "detect": {
+    "stack": ["python", "web"],
+    "partOf": ["python", "postgresql", "mysql"],
+    "subject": true,
+    "names": ["django", "python django"],
+    "mentions": ["django", "django version", "django v"],
+    "ambiguous": ["django"],
+    "topics": ["django", "django-models", "django-views", "django-templates", "django-forms", "django-admin", "django-urls", "django-rest-framework", "django-queryset", "django-orm", "django-migrations", "django-settings", "django-staticfiles", "django-authentication", "django-class-based-views", "djangolearning"],
+    "notWith": ["wagtail", "django cms", "django-cms", "django oscar", "django-oscar", "mezzanine"],
+    "code": ["from django", "django.db", "django.urls", "django.contrib", "django.shortcuts", "django.http", "django.conf", "models.model", "models.charfield", "models.foreignkey", "models.textfield", "urlpatterns", "manage.py", "django-admin", "installed_apps", "{% csrf_token %}", "{% load static", "{% url", "admin.site.register"],
+    "terms": ["python", "models", "views", "templates", "template", "migrations", "makemigrations", "orm", "queryset", "rest framework", "drf", "manage.py", "startapp", "startproject", "admin panel", "web framework", "framework", "backend", "web development", "web app", "web application", "pip", "pip install", "urls.py", "views.py", "models.py", "settings.py", "heroku", "gunicorn", "celery", "postgresql", "postgres", "mysql", "sqlite", "database", "docker", "authentication", "login", "rest api", "react", "bootstrap", "html"],
+    "channels": ["corey schafer", "dennis ivy", "dennis ivy teaches", "traversy media", "the net ninja", "net ninja", "codemy.com", "codingentrepreneurs", "programming with mosh", "tech with tim", "very academy", "bugbytes", "just django", "justdjango", "freecodecamp.org", "sentdex", "telusko", "dave gray", "pretty printed", "thenewboston", "geeky shows"],
+    "negative": ["django unchained", "django reinhardt", "reinhardt", "tarantino", "gypsy jazz", "jazz manouche", "jamie foxx", "soundtrack", "franco nero", "guitar"]
+  },
+  "releases": [
+    ["1.4","2012-03-23"],
+    ["1.5","2013-02-26"],
+    ["1.6","2013-11-06"],
+    ["1.7","2014-09-02"],
+    ["1.8","2015-04-01"],
+    ["1.9","2015-12-01"],
+    ["1.10","2016-08-01"],
+    ["1.11","2017-04-04"],
+    ["2.0","2017-12-02"],
+    ["2.1","2018-08-01"],
+    ["2.2","2019-04-01"],
+    ["3.0","2019-12-02"],
+    ["3.1","2020-08-04"],
+    ["3.2","2021-04-06"],
+    ["4.0","2021-12-07"],
+    ["4.1","2022-08-03"],
+    ["4.2","2023-04-03"],
+    ["5.0","2023-12-04"],
+    ["5.1","2024-08-07"],
+    ["5.2","2025-04-02"],
+    ["6.0","2025-12-03"],
+    ["6.1","2026-08-05"]
+  ]
+}

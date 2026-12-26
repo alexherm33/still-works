@@ -1,5 +1,5 @@
 /** Reads a text that someone pasted, and finds out what it is about. The rules are those for a page in the extension, and one more for a loose piece of code. */
-import { aboutText, detectApp, familyOf, mostNamed } from '../src/core/detect.ts';
+import { aboutText, detectApp, familyOf, isPartOf, mostNamed } from '../src/core/detect.ts';
 import { excludesNew, matchTranscript } from '../src/core/match.ts';
 import { findPhrase, hasPhrase, looksEnglish } from '../src/core/text.ts';
 import type { AppPack, Segment, Transcript, TutorialInfo } from '../src/core/types.ts';
@@ -51,10 +51,21 @@ function packages(segments: Segment[]): Set<string> {
   return new Set(words.map((word) => word.replace(/(?<=.)@.*$/, '').replace(/^(@[^/]+\/[^/]+|[^@/][^/]*)\/.*$/, '$1').replace(/[.:]$/, '')));
 }
 
+/** The same for Python: "pandas" in `import pandas as pd`, and "django" in `from django.urls import path` or `pip install django==4.2`. */
+function pythonPackages(segments: Segment[]): Set<string> {
+  const words = segments.flatMap(({ text }) => [
+    ...[/^(?:>>> )?from ([\w.]+) import\b/.exec(text)?.[1] ?? []].flat(),
+    ...(/^(?:>>> )?import ([\w.]+(?: as \w+)?(?:, ?[\w.]+(?: as \w+)?)*)(?: ?#.*)?$/.exec(text)?.[1]?.split(',') ?? []),
+    ...[...text.matchAll(/\b(?:pip3?|uv|poetry|conda)\s+(?:install|add|pip install)\s+([^"'`();]+)/g)].flatMap((m) => m[1]!.split(/\s+/)),
+  ]);
+  return new Set(words.map((word) => word.trim().toLowerCase().replace(/[^\w-].*$/, '')));
+}
+
 /** For a few lines without a title: the application whose changes, packages or name are in it, when that is clearly one. */
 function fromNames(packs: AppPack[], segments: Segment[]): AppPack | null {
   const text = segments.map((s) => s.text).join(' ');
   const used = packages(segments);
+  const inPython = pythonPackages(segments);
   const scored = packs.map((pack) => {
     const { app, changes } = pack;
     const { names, ambiguous = [], notWith = [], negative } = app.detect;
@@ -64,7 +75,7 @@ function fromNames(packs: AppPack[], segments: Segment[]): AppPack | null {
     const written = app.detect.code?.some((n) => hasPhrase(text, n));
     // "React" is a name, "react" can be an ordinary word.
     const named = names.some((n) => findPhrase(text, n).some((m) => !ambiguous.includes(n) || /^[A-Z]/.test(m[0])));
-    return { pack, score: known * 2 + (written ? 2 : 0) + (app.npm?.some((n) => used.has(n)) ? 2 : 0) + (named ? 1 : 0) };
+    return { pack, score: known * 2 + (written ? 2 : 0) + (app.npm?.some((n) => used.has(n)) || app.pip?.some((n) => inPython.has(n)) ? 2 : 0) + (named ? 1 : 0) };
   }).filter((s) => s.score).sort((a, b) => b.score - a.score);
   // Nearly every web page has some HTML, CSS and JavaScript in it.
   const specific = scored.filter((s) => !s.pack.app.living);
@@ -73,7 +84,7 @@ function fromNames(packs: AppPack[], segments: Segment[]): AppPack | null {
   if (!second || first.score > second.score) return first.pack;
   if (scored.filter((s) => s.score === first.score).length > 2) return null;
   // React Router is always used together with React.
-  return [first, second].find((s, i, both) => s.pack.app.detect.partOf === both[1 - i]!.pack.app.id)?.pack ?? null;
+  return [first, second].find((s, i, both) => isPartOf(s.pack.app, both[1 - i]!.pack.app))?.pack ?? null;
 }
 
 /** `family` is filled when it is about SQL, but not which database. */

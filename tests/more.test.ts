@@ -126,7 +126,7 @@ test('every application has a date on which its list was checked, and examples a
     assert.match(a.checked, /^20\d\d-\d\d-\d\d$/, a.id);
     for (const { id, example } of changes) if (example) {
       assert.ok(example.after.trim(), id);
-      if (example.url) assert.match(example.url, /^https:\/\/(react\.dev|reactrouter\.com|nextjs\.org|tailwindcss\.com|getbootstrap\.com|v3-migration\.vuejs\.org)\//, id);
+      if (example.url) assert.match(example.url, /^https:\/\/(react\.dev|reactrouter\.com|nextjs\.org|tailwindcss\.com|getbootstrap\.com|v3-migration\.vuejs\.org|pandas\.pydata\.org|docs\.djangoproject\.com)\//, id);
     }
   }
 });

@@ -105,6 +105,8 @@ test('Python 2 code from years when Python 3 already existed', () => {
 
 test('print with brackets is not Python 2', () => {
   assert.deepEqual(found(check('python', { title: 'Python 2.7 and 3 basics' }, ['print("Hello")', "print('Hello')"], '3.15')), []);
+  const comment = check('python', {}, ["# This will print 'Hello, World!' as the output", 'print ("Hello, World!")']);
+  assert.deepEqual([comment.finding.versions, found(comment)], [[], []], 'the word in a sentence');
 });
 
 test('a tutorial newer than the user’s Excel', () => {

@@ -10,7 +10,7 @@ export interface Change {
   change: string;
   old: string;
   new: string;
-  /** Phrases a tutorial made BEFORE the change would use. */
+  /** Phrases a tutorial made BEFORE the change would use. "…" stands for anything within the same brackets: "resample(…how=". */
   keywords: string[];
   /** How automatic captions write a name: "cell padding" for cellpadding. In a text those are ordinary words, so there they are not used. */
   spoken?: string[];
@@ -44,6 +44,10 @@ export interface AppConfig {
   codeNames?: boolean;
   /** Names in package.json. */
   npm?: string[];
+  /** Names in requirements.txt. */
+  pip?: string[];
+  /** Addresses that have the version right after them, such as "docs.djangoproject.com/en/". New projects have those in their code. */
+  versionLinks?: string[];
   /** [version, ISO date], oldest first. Order in this list defines which version is newer. */
   releases: [string, string][];
   /** Switched off until the user turns it on. */
@@ -73,10 +77,14 @@ export interface AppConfig {
     mentions: string[];
     /** Names that are also ordinary words and need supporting evidence. */
     ambiguous?: string[];
-    /** The application this one is used inside. A title or tag that names both is about this one: "Routing in React with React Router". */
-    partOf?: string;
+    /** The name is written in small letters, so a capital does not tell it from the ordinary word: pandas. */
+    lowercase?: boolean;
+    /** The applications this one is used inside. A title or tag that names both is about this one: "Routing in React with React Router". */
+    partOf?: string | string[];
+    /** People follow whole courses about this one: "Python Django Course" is about Django, while "React Course with React Router" is about React. */
+    subject?: boolean;
     /** Applications with the same word here are often used together, so one tutorial can be about several of them. */
-    stack?: string;
+    stack?: string | string[];
     /** Applications that do the same job. Tags often name them all, but a tutorial is about one of them. */
     rivals?: string[];
     /** Names in code that only this application has, to recognise a loose piece of code. */

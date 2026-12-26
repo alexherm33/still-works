@@ -27,6 +27,10 @@ import sqlServerApp from '../data/sql-server/app.json' with { type: 'json' };
 import sqlServerChanges from '../data/sql-server/changes.json' with { type: 'json' };
 import pythonApp from '../data/python/app.json' with { type: 'json' };
 import pythonChanges from '../data/python/changes.json' with { type: 'json' };
+import pandasApp from '../data/pandas/app.json' with { type: 'json' };
+import pandasChanges from '../data/pandas/changes.json' with { type: 'json' };
+import djangoApp from '../data/django/app.json' with { type: 'json' };
+import djangoChanges from '../data/django/changes.json' with { type: 'json' };
 import nodeApp from '../data/node/app.json' with { type: 'json' };
 import nodeChanges from '../data/node/changes.json' with { type: 'json' };
 import vscodeApp from '../data/vscode/app.json' with { type: 'json' };
@@ -83,6 +87,8 @@ export const PACKS: AppPack[] = [
   pack(htmlApp, htmlChanges),
   pack(cssApp, cssChanges),
   pack(pythonApp, pythonChanges),
+  pack(pandasApp, pandasChanges),
+  pack(djangoApp, djangoChanges),
   pack(nodeApp, nodeChanges),
   pack(mysqlApp, mysqlChanges),
   pack(postgresApp, postgresChanges),

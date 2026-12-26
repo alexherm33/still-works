@@ -13,11 +13,15 @@ export function digitsFromWords(text: string): string {
     `${SMALL[a.toLowerCase()] ?? a}.${SMALL[b.toLowerCase()] ?? b}${c ? SMALL[c.toLowerCase()] : ''}`);
 }
 
+/** What "…" stands for in a phrase: anything within the same brackets, so that "resample(…how=" does not run on into the next call. */
+const WITHIN = String.raw`(?:[^()[\]]|\([^()]*\)|\[[^[\]]*\]){0,200}?`;
+
 /** A regex that finds the phrase as whole words, with flexible white space and an optional plural s. */
 export function phraseRegExp(phrase: string): RegExp {
-  const body = phrase.trim().split(/\s+/).map(escapeRegExp).join('[\\s,]+');
+  const body = phrase.trim().split(/\s+/).map(escapeRegExp).join('[\\s,]+').replaceAll('…', () => WITHIN);
   const before = /^\w/.test(phrase) ? '(?<![\\w])' : '';
-  const after = /\w$/.test(phrase) ? '(?:s)?(?![\\w])' : '';
+  // Setting a value is something else than comparing with it.
+  const after = /\w$/.test(phrase) ? '(?:s)?(?![\\w])' : /=$/.test(phrase) ? '(?!=)' : '';
   return new RegExp(before + body + after, 'gi');
 }
 

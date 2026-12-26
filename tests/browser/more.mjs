@@ -43,6 +43,9 @@ await Promise.all([
     const saved = await page.evaluate(() => chrome.storage.local.get('settings').then((s) => s.settings.versions));
     check('the versions are saved', saved.react === '18' && saved.nextjs === '14', JSON.stringify(saved));
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/options.png`, fullPage: true });
+    await give('requirements.txt', 'Django>=4.2,<5.0\npandas==2.1.3\nnumpy==1.26.2\n');
+    await page.locator('#project-result li', { hasText: 'Django' }).waitFor();
+    check('requirements.txt sets the versions too', (await page.locator('#version-django').inputValue()) === '4.2' && (await page.locator('#version-pandas').inputValue()) === '2.1' && (await page.locator('#version-react').inputValue()) === '18', await text(page.locator('#project-result')));
     await give('package.json', '<b>no</b>');
     await page.locator('#project-result li.bad').waitFor();
     check('another file changes nothing', (await page.locator('#version-react').inputValue()) === '18');

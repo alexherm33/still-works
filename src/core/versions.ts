@@ -162,6 +162,11 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
   const inTitle = named.length || !app.detect.bareVersions ? named : bareInTitle(app, video.title, published).filter(plausible);
   if (inTitle.length) return refine(app, finding('title', inTitle, video.title), video, segments);
 
+  // The documentation of an older version: docs.djangoproject.com/en/3.2/intro/.
+  const link = video.medium === 'page' ? app.versionLinks?.find((l) => video.id.includes(`://${l}`)) : undefined;
+  const own = link && resolveVersion(app, /^\d+(?:\.\d+)?(?=\/|$)/.exec(video.id.split(link)[1]!)?.[0] ?? '', published);
+  if (own) return finding('transcript', [{ ...own, index: 0, length: 0, group: 0 }], video.id.replace(/^https?:\/\//, ''));
+
   for (const line of video.description.split('\n')) {
     if (isLinkLine(line)) continue;
     const mentions = findMentions(app, line, published).filter((m) => (written || plausible(m)) && !COMPARISON.test(line.slice(0, m.index)) && !passing(line.slice(0, m.index)));
@@ -185,11 +190,17 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
   return old ?? estimate;
 }
 
-/** The version in the address or the installed package that the code uses: "npm/bootstrap@4.5.2/dist" or "vue": "^2.6.11". Two different ones say nothing. */
+/** The version in the address or the installed package that the code uses: "npm/bootstrap@4.5.2/dist", "vue": "^2.6.11" or "django==4.2". Two different ones say nothing. */
 function linkedVersion(app: AppConfig, segments: Segment[], published: string): { mention: Mention; snippet: string; start: number } | null {
-  if (!app.npm) return null;
-  const names = [...new Set([...app.npm, ...app.detect.mentions.filter((m) => !/\s/.test(m))])].map(escapeRegExp).join('|');
-  const re = new RegExp(`(?:/(?:twitter-)?(?:${names})[@/]v?|["'](?:${names})["']\\s*:\\s*["'][\\^~]?v?)(\\d+(?:\\.\\d+){0,2})(?![\\w])`, 'gi');
+  const any = (names: string[]) => [...new Set(names)].map(escapeRegExp).join('|');
+  const npm = app.npm && any([...app.npm, ...app.detect.mentions.filter((m) => !/\s/.test(m))]);
+  const ways = [
+    ...(npm ? [`/(?:twitter-)?(?:${npm})[@/]v?`, `["'](?:${npm})["']\\s*:\\s*["'][\\^~]?v?`] : []),
+    ...(app.pip ? [`(?<![\\w.-])(?:${any(app.pip)})(?:\\[[^\\]]*\\])?\\s*[=~]=\\s*`] : []),
+    ...(app.versionLinks ? [any(app.versionLinks)] : []),
+  ];
+  if (!ways.length) return null;
+  const re = new RegExp(`(?:${ways.join('|')})(\\d+(?:\\.\\d+){0,2})(?![\\w])`, 'gi');
   const found = segments.flatMap(({ text, start }) => [...text.matchAll(re)].flatMap((m) => {
     const known = resolveVersion(app, m[1]!, published);
     return known ? [{ mention: { ...known, index: m.index, length: m[0].length, group: 0 }, snippet: excerpt(text, m.index, m[0].length, 20), start }] : [];
