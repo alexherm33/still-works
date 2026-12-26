@@ -1,0 +1,35 @@
+{
+  "id": "outlook",
+  "name": "Outlook",
+  "latestStable": "365",
+  "checked": "2026-12-26",
+  "rolling": "365",
+  "rollingLabel": "Microsoft 365 (classic Outlook)",
+  "releasesSource": "https://learn.microsoft.com/en-us/lifecycle/products/microsoft-office-2016",
+  "aliases": {},
+  "editions": [
+    { "version": "New", "label": "New Outlook", "phrases": ["the new outlook", "new outlook for windows", "in new outlook", "new outlook app", "new outlook tutorial", "new outlook 365", "new microsoft outlook"], "unless": ["classic", "old outlook"] }
+  ],
+  "detect": {
+    "stack": "office",
+    "subject": true,
+    "names": ["outlook", "microsoft outlook", "ms outlook", "outlook for windows", "outlook 365", "classic outlook", "outlook tutorial", "outlook tips", "outlook rules", "outlook inbox", "outlook email", "outlook calendar", "outlook signature", "outlook folders", "outlook search", "outlook vba"],
+    "mentions": ["outlook", "microsoft outlook", "ms outlook", "office", "microsoft office"],
+    "ambiguous": ["outlook"],
+    "notWith": ["outlook.com", "outlook on the web", "outlook web", "outlook web app", "outlook for mac", "outlook mac", "outlook mobile", "outlook for ios", "outlook for android", "html email", "html emails", "responsive email", "responsive emails", "email template", "mjml"],
+    "topics": ["outlook", "microsoft-outlook", "outlook-2007", "outlook-2010", "outlook-2013", "outlook-2016", "outlook-vba", "outlook-addin"],
+    "terms": ["email", "emails", "e-mail", "e-mails", "mail", "inbox", "mailbox", "calendar", "signature", "microsoft", "office 365", "pst", "out of office", "attachment", "attachments", "vba", "handtekening", "agenda", "postvak", "bijlage"],
+    "channels": ["kevin stratvert", "technology for teachers and students", "teacher's tech", "simon sez it", "leila gharani", "outlook tips & tricks"],
+    "negative": ["economic outlook", "market outlook", "weather outlook", "outlook on life", "growth outlook", "price outlook", "investment outlook", "stock market", "forecast", "positive outlook", "earnings"]
+  },
+  "releases": [
+    ["2010","2010-07-15"],
+    ["2013","2013-01-09"],
+    ["2016","2015-09-22"],
+    ["2019","2018-09-24"],
+    ["2021","2021-10-05"],
+    ["2024","2024-10-01"],
+    ["365","2024-10-01"],
+    ["New","2024-08-01"]
+  ]
+}

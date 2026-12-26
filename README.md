@@ -6,7 +6,7 @@ A Chrome extension that shows whether a tutorial still works in the version of t
 |---|---|
 | Coding | React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap, TypeScript, JavaScript, HTML, CSS, Python, pandas, Django, Node.js, VS Code |
 | Databases (SQL) | MySQL, PostgreSQL, SQL Server |
-| Office | Excel, Word, PowerPoint, Google Sheets, Google Docs, Notion |
+| Office | Excel, Word, PowerPoint, Outlook, Microsoft Teams, Google Sheets, Google Docs, Notion |
 | 3D and games (off by default) | Blender, Unity, Unreal Engine, Godot |
 
 | Website | What you get |
@@ -55,7 +55,9 @@ YouTube videos, YouTube search results, Stack Overflow and Reddit can each be sw
 
 It looks for the tutorial's version in the title, then the description, then the transcript or text. If none is named, it looks for a version in the code itself, such as `bootstrap@4.5.2` in a link or `django==4.2` in a command, and in the tags of a Stack Overflow question, such as `bootstrap-4`. After that it estimates one from the date. Then it takes the changes released **after** that version, up to yours, and searches the transcript or text for them. The title of a video counts too.
 
-VS Code, Google Sheets, Google Docs and Notion update themselves, so there is no version to compare. For those, the date of the tutorial takes its place.
+VS Code, Microsoft Teams, Google Sheets, Google Docs and Notion update themselves, so there is no version to compare. For those, the date of the tutorial takes its place.
+
+Outlook for Windows exists twice: the Outlook that comes with Office and Microsoft 365, and *New Outlook*. Choose *New Outlook* in the options if you use that one.
 
 **JavaScript, HTML and CSS** have no versions to compare, and browsers keep running most old code. So everything outdated on the list counts, whatever the date of the tutorial. Things that browsers still accept are shown and counted in the badge, such as `Still works  JavaScript, 2 outdated`, but do not change the answer. Things that were removed do, by the same rules as below. A question about jQuery, Angular, Svelte or another framework with its own versions gets no badge for the bare language.
 
@@ -138,6 +140,7 @@ These settings in `app.json` are optional:
 | `family` | A shared name that says too little by itself, with its Stack Overflow tags: "SQL" for the databases. `others` are members without a list, such as Oracle. |
 | `floor` | Versions that are not listed count as the closest listed one below: React 18.2 is 18. |
 | `rolling` | A subscription edition that is always the newest, such as Excel 365. |
+| `editions` | Versions with a name instead of a number, such as New Outlook, with the phrases in a title that mean them. |
 | `legacy` | Old versions that people kept using, oldest first, recognised by their code: `raw_input` means Python 2. `unless` has names that only newer texts use, and `until` is the day from which the signs no longer count. |
 | `detect.topics` | Stack Overflow tags and subreddits about this application. |
 | `detect.partOf` | The applications it is used inside. React Router is part of React, so a title that names both is about React Router. |
@@ -171,7 +174,7 @@ Ollama refuses browser extensions by default. Set the environment variable `OLLA
 | `npm run check-sources` | Confirms every quote and code example on the official pages |
 | `npm run check-releases` | Shows which lists are behind on the newest releases |
 | `npm run test:browser` | Runs the built extension in your Chrome on real YouTube videos and search results, a Stack Overflow question and articles, and on copies of the page structure of YouTube, Stack Overflow and Reddit |
-| `npm run test:websites` | Clicks the icon on about 300 real pages of 231 websites and checks the panel and the application it names. `PART=1/3` does a third. Websites change and it visits all of them, so use it sparingly |
+| `npm run test:websites` | Clicks the icon on about 325 real pages of 249 websites and checks the panel and the application it names. `PART=1/3` does a third. Websites change and it visits all of them, so use it sparingly |
 | `node tests/browser/try.mjs VIDEO_ID` | Prints what the extension says about a video |
 
 ## Website
@@ -186,7 +189,8 @@ On wide screens the first film starts at a desk. That room and the person are on
 
 ## Known limitations
 
-- The list covers common changes, not every one. Office apps have shorter lists than coding apps, because fewer of their changes could be confirmed on an official page.
+- The list covers common changes, not every one. Google Docs, Google Sheets, Notion and Microsoft Teams have shorter lists than most, because fewer of their changes could be confirmed on an official page.
+- Outlook means the program for Windows. Outlook on the web, on a Mac and on a phone have no list.
 - JavaScript, HTML, CSS and SQL rarely remove anything, so most tutorials and answers about them get *Still works*. For the databases that says little about speed or safety.
 - The MySQL list starts at 5.5 (2010), because no official page about older removals could be opened. Older MySQL answers get *Not enough information* when nothing is found. Oracle's public copy of the manual is the source, because dev.mysql.com refuses automated checks.
 - Oracle Database, SQLite and MariaDB have no list.

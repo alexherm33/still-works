@@ -2,7 +2,7 @@ import { analyze } from '../src/core/analyze.ts';
 import { analyzeOthers, overall } from '../src/core/report.ts';
 import type { AppPack, Medium, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
 import { LABELS } from '../src/core/verdict.ts';
-import { detectVersion, versionIndex, versionLabel } from '../src/core/versions.ts';
+import { detectVersion, fullName, versionIndex, versionLabel } from '../src/core/versions.ts';
 import { PACKS, packById } from '../src/data.ts';
 import { clock, h } from '../src/ui/dom.ts';
 import { verdictMark } from '../src/ui/marks.ts';
@@ -67,7 +67,8 @@ function show(next: Tutorial, version = ''): void {
   shown = drag ? app.releases.slice(start).map(([v]) => v) : [app.latestStable];
   if (drag) timeline(made - start);
   range.max = String(shown.length - 1);
-  range.value = String(shown.includes(version) ? shown.indexOf(version) : shown.length - 1);
+  // Not always the last block: New Outlook comes after the Outlook that most tutorials are about.
+  range.value = String(shown.includes(version) ? shown.indexOf(version) : shown.includes(app.latestStable) ? shown.indexOf(app.latestStable) : shown.length - 1);
   if (!pasted) get('video-title').textContent = info.title;
   get('said').textContent = SAID[info.medium!];
   update();
@@ -108,7 +109,7 @@ function marked(text: string, phrases: string[]): (Node | string)[] {
 function update(): void {
   const { pack, info, transcript } = tutorial;
   const version = shown[Number(range.value)]!;
-  const label = `${pack.app.name} ${version}`;
+  const label = fullName(pack.app, version);
   get('version-out').textContent = label;
   range.setAttribute('aria-valuetext', label);
   const analysis = check(version);

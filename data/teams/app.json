@@ -1,0 +1,20 @@
+{
+  "id": "teams",
+  "name": "Microsoft Teams",
+  "checked": "2026-12-26",
+  "continuous": {"since":"2017-03","checked":"2026-12"},
+  "aliases": {},
+  "releasesSource": "https://learn.microsoft.com/en-us/officeupdates/teams-admin",
+  "detect": {
+    "stack": "office",
+    "subject": true,
+    "names": ["microsoft teams", "ms teams", "teams meeting", "teams meetings", "teams app", "teams channel", "teams channels", "teams call", "teams tutorial", "teams for beginners", "teams voor beginners", "teams vergadering", "teams tips", "breakout rooms in teams", "meeting in teams", "meetings in teams", "recording in teams", "channel in teams", "webinar in teams", "vergadering in teams", "vergadering plannen in teams"],
+    "mentions": ["microsoft teams", "ms teams"],
+    "ambiguous": ["teams meeting", "teams meetings", "teams app", "teams channel", "teams channels", "teams call", "teams tutorial", "teams for beginners", "teams voor beginners", "teams tips"],
+    "notWith": ["react", "angular", "vue", "node.js", "nodejs", "python", "c#", "java"],
+    "topics": ["microsoft-teams", "microsoftteams", "microsoft-teams-js"],
+    "terms": ["microsoft", "office 365", "microsoft 365", "m365", "breakout rooms", "screen sharing"],
+    "channels": ["kevin stratvert", "technology for teachers and students", "teacher's tech", "mike tholfsen", "leila gharani", "scott brant"],
+    "negative": ["sports teams", "football teams", "nba teams", "nfl teams", "premier league", "agile teams", "scrum teams"]
+  }
+}

@@ -129,6 +129,9 @@ await Promise.all([
     await page.waitForLoadState('networkidle');
     await page.getByText('Your own text', { exact: true }).click();
     check('the box starts empty, without an answer', await page.locator('#own-text').isVisible() && !(await page.locator('#result').isVisible()) && !(await page.locator('#scrub').isVisible()));
+    // The pictures further down load when they come near, also when an answer makes the page shorter. Those are not what this looks for.
+    await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
+    await page.waitForLoadState('networkidle');
     const sent = [];
     page.on('request', (r) => sent.push(r.url()));
 
@@ -170,6 +173,13 @@ await Promise.all([
     check('old pandas code is known by its own names', /Mostly outdated\s*pandas ~1\.5 → 3\.1/.test(await badge.innerText()), await badge.innerText());
     await paste("pip install django==3.2\nfrom django.conf.urls import url\nurlpatterns = [url(r'^about/$', views.about)]\nif request.is_ajax(): return JsonResponse(data)");
     check('Django, with the version from the command', /Some steps probably changed\s*Django 3\.2 → 6\.1/.test(await badge.innerText()), await badge.innerText());
+    await paste('Email tips for Outlook 2016\nOpen Outlook, click File > Options and turn on the Developer tab. Paste the macro in ThisOutlookSession.\nThen add voting buttons to your email.');
+    check('Outlook starts at the version most people have, not at New Outlook', /Outlook 2016 → 365/.test(await badge.innerText()) && (await page.locator('#version-out').innerText()) === 'Outlook 365', await badge.innerText());
+    await page.locator('#version').focus();
+    await page.keyboard.press('End');
+    check('New Outlook is the last block, and lacks macros and voting', /Outlook 2016 → New Outlook/.test(await badge.innerText()) && (await page.locator('#version-out').innerText()) === 'New Outlook' && !/Still works/.test(await badge.innerText()), await badge.innerText());
+    await paste('Getting started with Microsoft Teams\nOpen Microsoft Teams and click the Wiki tab.');
+    check('Microsoft Teams is recognized and has no versions to choose', /Microsoft Teams/.test(await badge.innerText()) && !(await page.locator('#scrub').isVisible()), await badge.innerText());
     await paste("import Vue from 'vue'\nVue.use(VueRouter)\nnew Vue({ render: h => h(App) }).$mount('#app')");
 
     check('nothing is sent or saved', !sent.length && await page.evaluate(() => localStorage.length + sessionStorage.length === 0 && !document.cookie), sent.join(' '));

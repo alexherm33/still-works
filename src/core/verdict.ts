@@ -1,11 +1,11 @@
 import type { AppPack, ChangeMatch, CommentEvidence, Confidence, Medium, TranscriptState, Verdict, VerdictKind, VersionFinding } from './types.ts';
-import { compareVersions, monthOf, versionLabel } from './versions.ts';
+import { compareVersions, editionOf, fullName, monthOf, versionLabel } from './versions.ts';
 import { WORDS } from './words.ts';
 import { changesBetween } from './match.ts';
 import { peopleReportingProblems } from './comments.ts';
 
 /** Raise this when the rules change, so cached results are thrown away. */
-export const RULES_VERSION = 10;
+export const RULES_VERSION = 11;
 
 export const LABELS: Record<VerdictKind, string> = {
   works: 'Still works',
@@ -65,8 +65,8 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
     ({ kind, confidence, from, to: userVersion, direction, reasons, confidenceNotes: notes, baseline });
 
   const estimated = finding.source === 'date' && !app.continuous ? ' (estimated)' : '';
-  const madeFor = app.continuous ? `It is from ${label(from)}` : `It was made for ${app.name} ${from}${estimated}`;
-  const gap = app.continuous ? `since ${label(from)}` : `between ${from}${estimated} and ${userVersion}`;
+  const madeFor = app.continuous ? `It is from ${label(from)}` : `It was made for ${fullName(app, from)}${estimated}`;
+  const gap = app.continuous ? `since ${label(from)}` : `between ${label(from)}${estimated} and ${label(userVersion)}`;
   // An old list can miss changes, so it can say less about what still works. What it does find stays true.
   const outdatedList = () => { if (stale) notes.push(`The change list was last checked in ${monthOf(app.checked)}, so newer changes are missing.`); };
   if (direction === 'same') {
@@ -86,7 +86,7 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
   const where = !titles ? `${words.text} mentions` : titles === matches.length ? 'title mentions' : `title and ${words.text} mention`;
 
   const reasons: string[] = [];
-  if (direction === 'newer') reasons.push(`${madeFor}, which is newer than your ${userVersion}.`);
+  if (direction === 'newer') reasons.push(editionOf(app, from) ? `${madeFor} and you use ${fullName(app, userVersion)}.` : `${madeFor}, which is newer than your ${label(userVersion)}.`);
   if (matches.length) {
     reasons.push(direction === 'newer'
       ? `The ${words.text} mentions ${plural(matches.length, 'thing')} your version may not have.`
@@ -117,9 +117,9 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
   }
 
   // Rule 5.
-  if (transcript === 'not-english' && app.codeNames) reasons.push(`${app.living ? '' : `${madeFor} and you use ${userVersion}. `}${matches.length ? 'Only small changes were found' : 'None of the changed code names were found'}, but in another language that is not enough to say that it still works.`);
+  if (transcript === 'not-english' && app.codeNames) reasons.push(`${app.living ? '' : `${madeFor} and you use ${label(userVersion)}. `}${matches.length ? 'Only small changes were found' : 'None of the changed code names were found'}, but in another language that is not enough to say that it still works.`);
   else if (app.living) reasons.push(`Without a readable ${words.text} there is nothing to check.`);
-  else reasons.push(`${madeFor}${app.continuous ? '' : ` and you use ${userVersion}`}, but without a readable ${words.text} there is nothing to check the steps against.`);
+  else reasons.push(`${madeFor}${app.continuous ? '' : ` and you use ${label(userVersion)}`}, but without a readable ${words.text} there is nothing to check the steps against.`);
   return result('unknown', reasons);
 }
 

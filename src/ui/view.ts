@@ -2,7 +2,7 @@ import type { Analysis } from '../core/analyze.ts';
 import type { AppConfig, AppPack, Change, ChangeMatch, Medium, VersionFinding } from '../core/types.ts';
 import { hasFindings, overall, type Other } from '../core/report.ts';
 import { isStale, LABELS } from '../core/verdict.ts';
-import { monthOf, versionLabel } from '../core/versions.ts';
+import { editionOf, fullName, monthOf, versionLabel } from '../core/versions.ts';
 import { WORDS } from '../core/words.ts';
 import { clock, h, svg } from './dom.ts';
 import { LIVING_LABEL, SEVERITY_LABEL, severityMark, verdictMark } from './marks.ts';
@@ -23,8 +23,9 @@ const MAX_PASSAGES = 2;
 /** "React ~16.8 → 19", or only the version when both are the same. */
 function span({ app }: AppPack, { verdict, finding, matches }: Analysis): string {
   if (app.living) return `${app.name}${matches.length ? `, ${matches.length} outdated` : ''}`;
-  const to = app.continuous ? 'now' : verdict.to;
-  if (verdict.direction === 'same') return `${app.name} ${app.continuous ? '' : to}`.trim();
+  const to = app.continuous ? 'now' : versionLabel(app, verdict.to);
+  if (verdict.direction === 'same') return app.continuous ? app.name : fullName(app, verdict.to);
+  if (editionOf(app, verdict.from)) return `${fullName(app, verdict.from)} → ${to}`;
   return `${app.name} ${verdict.from ? `${finding.approximate ? '~' : ''}${versionLabel(app, verdict.from)}` : '?'} → ${to}`;
 }
 
@@ -122,7 +123,7 @@ export class View {
       ...[...found, ...small].map((o) => this.also(o)),
       clear.length > 0 && analysis.transcript === 'ok' && h('p', { class: 'soft also' }, `Also checked: ${clear.map((o) => span(o.pack, o.analysis)).join(', ')}. Nothing on ${clear.length === 1 ? 'its list' : 'their lists'} is mentioned.`),
       h('div', { class: 'foot' },
-        h('span', {}, `${app.living ? `Checked against ${app.name} in current browsers` : app.continuous ? `Checked against ${app.name} as of ${versionLabel(app, verdict.to)}` : `Checked against your ${app.name} ${verdict.to}`}. List from ${monthOf(app.checked)}.`),
+        h('span', {}, `${app.living ? `Checked against ${app.name} in current browsers` : app.continuous ? `Checked against ${app.name} as of ${versionLabel(app, verdict.to)}` : `Checked against your ${fullName(app, verdict.to)}`}. List from ${monthOf(app.checked)}.`),
         h('button', { type: 'button', class: 'plain', 'data-key': 'options', onclick: () => this.actions.openOptions() }, app.continuous || app.living ? 'Options' : 'Change version')),
     ].filter((n): n is HTMLElement => Boolean(n)));
     for (const d of this.root.querySelectorAll('details')) if (opened.has(d.dataset.key)) d.open = true;
@@ -159,7 +160,7 @@ export class View {
   }
 
   private versionLine(pack: AppPack, finding: VersionFinding): string {
-    const list = finding.versions.join(', ');
+    const list = finding.versions.map((v) => versionLabel(pack.app, v)).join(', ');
     const { it, text, dated } = WORDS[this.medium];
     const { app } = pack;
     const nowhere = this.medium === 'video' ? 'No version is named in the title, description or transcript.' : `No version is named in the ${it}.`;
@@ -170,7 +171,7 @@ export class View {
       return `The ${finding.source === 'transcript' ? text : finding.source} names only the series, so the exact version is estimated: ${finding.beforeList ? `${list} is the oldest one on the list` : `${list} was current when this was ${dated}`}.`;
     }
     switch (finding.source) {
-      case 'title': return `Version ${list}, from the title.`;
+      case 'title': return editionOf(app, finding.versions.at(-1) ?? '') ? `${list}, from the title.` : `Version ${list}, from the title.`;
       case 'description': return `Version ${list}, from the description: “${finding.snippet}”`;
       case 'transcript': return this.medium === 'video' ? `Version ${list}, said at ${clock(finding.start ?? 0)}: “${finding.snippet}”` : `Version ${list}, named in the ${it}: “${finding.snippet}”`;
       case 'tag': return `Version ${list}, from the tag “${finding.snippet}”.`;

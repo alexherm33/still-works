@@ -2,7 +2,7 @@
   "id": "powerpoint",
   "name": "PowerPoint",
   "latestStable": "365",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "rolling": "365",
   "rollingLabel": "Microsoft 365",
   "releasesSource": "https://learn.microsoft.com/en-us/lifecycle/products/microsoft-office-2016",

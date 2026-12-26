@@ -1,6 +1,7 @@
 import { PACKS } from '../data.ts';
 import { readProject, textOf } from '../core/project.ts';
 import { isStale } from '../core/verdict.ts';
+import { versionLabel } from '../core/versions.ts';
 import { loadSettings, localEndpoint, saveSettings, type Settings, type Site } from '../settings.ts';
 import { h } from '../ui/dom.ts';
 
@@ -41,7 +42,7 @@ async function init(): Promise<void> {
     }
     const select = h('select', { 'aria-label': `Your ${app.name} version`, id: `version-${app.id}` },
       h('option', { value: '' }, app.rollingLabel ?? `Latest stable (${app.latestStable})`),
-      ...app.releases.filter(([v]) => v !== app.rolling).map(([v]) => h('option', { value: v }, v)).reverse());
+      ...app.releases.filter(([v]) => v !== app.rolling).map(([v]) => h('option', { value: v }, versionLabel(app, v))).reverse());
     select.value = settings.versions[app.id] ?? '';
     select.disabled = !on.checked;
     on.addEventListener('change', () => {

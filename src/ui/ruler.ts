@@ -31,7 +31,7 @@ export function ruler(app: AppConfig, tutorial: string, yours: string, changes: 
     track.append(h('span', { class: 'key', style: `left:${x}%` }, severityMark(severity), room && h('b', {}, versionLabel(app, version))));
   }
 
-  const [made, used] = [`Tutorial ${versionLabel(app, tutorial)}`, app.continuous ? 'Now' : `You ${yours}`];
+  const [made, used] = [`Tutorial ${versionLabel(app, tutorial)}`, app.continuous ? 'Now' : `You ${versionLabel(app, yours)}`];
   const [left, right] = t <= y ? [made, used] : [used, made];
   const spokenList = [...worst].map(([v, { count }]) => `${count} in ${versionLabel(app, v)}`).join(', ');
   return h('div', { class: 'ruler', role: 'img', 'aria-label': `Timeline from ${left} to ${right}. Changes that affect it: ${spokenList || 'none found'}.` },

@@ -17,11 +17,17 @@ export const releaseDate = (app: AppConfig, version: string): string => app.rele
 export const monthOf = (iso: string): string => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** The version with a name instead of a number, if it is one: New Outlook. */
+export const editionOf = (app: AppConfig, version: string) => app.editions?.find((e) => e.version === version);
+
 /** How a version is shown: "3.10", or "Oct 2021" for applications without version numbers. */
 export function versionLabel(app: AppConfig, version: string): string {
   const [year, month] = version.split('-');
-  return app.continuous && month ? `${MONTHS[Number(month) - 1]} ${year}` : version;
+  return app.continuous && month ? `${MONTHS[Number(month) - 1]} ${year}` : editionOf(app, version)?.label ?? version;
 }
+
+/** With the name of the application: "Outlook 2016", but "New Outlook". */
+export const fullName = (app: AppConfig, version: string): string => editionOf(app, version)?.label ?? `${app.name} ${versionLabel(app, version)}`;
 
 /** True for videos from before the first release in the data file. */
 export const isBeforeList = (app: AppConfig, iso: string): boolean => Date.parse(iso) < Date.parse(app.releases[0]![1]);
@@ -161,6 +167,9 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
   const named = findMentions(app, video.title, published);
   const inTitle = named.length || !app.detect.bareVersions ? named : bareInTitle(app, video.title, published).filter(plausible);
   if (inTitle.length) return refine(app, finding('title', inTitle, video.title), video, segments);
+  const edition = app.editions?.find((e) => e.phrases.some((p) => hasPhrase(video.title, p)) && !e.unless?.some((p) => hasPhrase(video.title, p)));
+  const asMention = edition && { version: edition.version, approximate: false, index: 0, length: 0, group: 0 };
+  if (asMention && plausible(asMention)) return finding('title', [asMention], video.title);
 
   // The documentation of an older version: docs.djangoproject.com/en/3.2/intro/.
   const link = video.medium === 'page' ? app.versionLinks?.find((l) => video.id.includes(`://${l}`)) : undefined;

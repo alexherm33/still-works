@@ -41,6 +41,10 @@ import wordApp from '../data/word/app.json' with { type: 'json' };
 import wordChanges from '../data/word/changes.json' with { type: 'json' };
 import powerpointApp from '../data/powerpoint/app.json' with { type: 'json' };
 import powerpointChanges from '../data/powerpoint/changes.json' with { type: 'json' };
+import outlookApp from '../data/outlook/app.json' with { type: 'json' };
+import outlookChanges from '../data/outlook/changes.json' with { type: 'json' };
+import teamsApp from '../data/teams/app.json' with { type: 'json' };
+import teamsChanges from '../data/teams/changes.json' with { type: 'json' };
 import sheetsApp from '../data/google-sheets/app.json' with { type: 'json' };
 import sheetsChanges from '../data/google-sheets/changes.json' with { type: 'json' };
 import docsApp from '../data/google-docs/app.json' with { type: 'json' };
@@ -97,6 +101,8 @@ export const PACKS: AppPack[] = [
   pack(excelApp, excelChanges),
   pack(wordApp, wordChanges),
   pack(powerpointApp, powerpointChanges),
+  pack(outlookApp, outlookChanges),
+  pack(teamsApp, teamsChanges),
   pack(sheetsApp, sheetsChanges),
   pack(docsApp, docsChanges),
   pack(notionApp, notionChanges),

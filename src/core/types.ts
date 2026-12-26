@@ -64,6 +64,11 @@ export interface AppConfig {
   rolling?: string;
   rollingLabel?: string;
   /**
+   * A version with a name instead of a number: New Outlook. It counts for a tutorial when its title has one of the phrases, but none of `unless`.
+   * `label` is the full name, which is shown without the name of the application before it.
+   */
+  editions?: { version: string; label: string; phrases: string[]; unless?: string[] }[];
+  /**
    * Old versions that stayed in use next to newer ones, oldest first. Each has signs: code that no longer works after that version.
    * When a tutorial names no version, a sign says more than its date. `unless` has names that only newer texts use.
    */
