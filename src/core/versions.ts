@@ -1,6 +1,6 @@
 import type { AppConfig, Segment, VersionFinding, TutorialInfo } from './types.ts';
 import { isLinkLine } from './detect.ts';
-import { digitsFromWords, escapeRegExp, excerpt, findPhrase } from './text.ts';
+import { digitsFromWords, escapeRegExp, excerpt, findPhrase, hasPhrase } from './text.ts';
 
 const DAY = 86_400_000;
 /** A version in the description or transcript may be this much newer than the video (alphas and betas). */
@@ -102,7 +102,8 @@ export function findMentions(app: AppConfig, text: string, published = ''): Ment
     const written = m[1]!;
     const at = m.index + m[0].lastIndexOf(written);
     const first = resolveVersion(app, written, published);
-    if (!first) continue;
+    // "react-bootstrap@2.0.0" is not a version of Bootstrap.
+    if (!first || app.detect.notWith?.some((n) => findPhrase(text, n).some((o) => o.index < m.index && o.index + o[0].length > m.index))) continue;
     group++;
     found.push({ ...first, index: at, length: written.length, group });
     let end = at + written.length;
@@ -173,8 +174,27 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
     ?? (written && !estimate.versions.length ? spokenVersion(app, segments, published, plausible, (before) => CONDITION.test(before)) : null);
   if (spoken) return finding('transcript', [spoken.mention], spoken.snippet, spoken.start);
 
-  const old = legacyVersion(app, published, segments);
+  const linked = linkedVersion(app, segments, published);
+  if (linked) return finding('transcript', [linked.mention], linked.snippet, linked.start);
+  for (const topic of video.topics ?? []) {
+    const exact = findMentions(app, topic, published).filter((m) => !m.approximate);
+    if (exact.length) return finding('tag', exact, topic);
+  }
+
+  const old = legacyVersion(app, estimate.versions[0] ?? '', published, segments);
   return old ?? estimate;
+}
+
+/** The version in the address or the installed package that the code uses: "npm/bootstrap@4.5.2/dist" or "vue": "^2.6.11". Two different ones say nothing. */
+function linkedVersion(app: AppConfig, segments: Segment[], published: string): { mention: Mention; snippet: string; start: number } | null {
+  if (!app.npm) return null;
+  const names = [...new Set([...app.npm, ...app.detect.mentions.filter((m) => !/\s/.test(m))])].map(escapeRegExp).join('|');
+  const re = new RegExp(`(?:/(?:twitter-)?(?:${names})[@/]v?|["'](?:${names})["']\\s*:\\s*["'][\\^~]?v?)(\\d+(?:\\.\\d+){0,2})(?![\\w])`, 'gi');
+  const found = segments.flatMap(({ text, start }) => [...text.matchAll(re)].flatMap((m) => {
+    const known = resolveVersion(app, m[1]!, published);
+    return known ? [{ mention: { ...known, index: m.index, length: m[0].length, group: 0 }, snippet: excerpt(text, m.index, m[0].length, 20), start }] : [];
+  }));
+  return found[0] && found.every((f) => f.mention.version === found[0]!.mention.version) ? found[0] : null;
 }
 
 function fromDate(app: AppConfig, published: string): VersionFinding {
@@ -183,12 +203,17 @@ function fromDate(app: AppConfig, published: string): VersionFinding {
   return { source: 'date', versions: [estimate], approximate: !app.continuous, snippet: published.slice(0, 10), ...(isBeforeList(app, published) ? { beforeList: true } : {}) };
 }
 
-/** Python 2 was still taught years after Python 3 came out, so for older tutorials the code itself is the better witness. */
-function legacyVersion({ legacy }: AppConfig, published: string, segments: Segment[]): VersionFinding | null {
-  if (!legacy || Date.parse(published) >= Date.parse(legacy.until)) return null;
-  for (const { text, start } of segments) {
-    const sign = legacy.signs.map((s) => findPhrase(text, s)[0]).find(Boolean);
-    if (sign) return { source: 'date', versions: [legacy.version], approximate: true, sign: sign[0], snippet: excerpt(text, sign.index, sign[0].length), start };
+/** Python 2 was still taught years after Python 3 came out, so for such tutorials the code itself is the better witness. `estimate` is the version by date, or ''. */
+function legacyVersion(app: AppConfig, estimate: string, published: string, segments: Segment[]): VersionFinding | null {
+  for (const { version, until, signs, unless } of app.legacy ?? []) {
+    // Code that still worked in version 4 can just as well be from version 3, when the date says so.
+    if (Date.parse(published) >= Date.parse(until ?? '') || (estimate && compareVersions(app, estimate, version) < 0)) continue;
+    // "data-toggle is now data-bs-toggle": a text that knows the new name is not old.
+    if (unless && segments.some(({ text }) => unless.some((u) => hasPhrase(text, u)))) continue;
+    for (const { text, start } of segments) {
+      const sign = signs.map((s) => findPhrase(text, s)[0]).find(Boolean);
+      if (sign) return { source: 'date', versions: [version], approximate: true, sign: sign[0], snippet: excerpt(text, sign.index, sign[0].length), start };
+    }
   }
   return null;
 }

@@ -196,7 +196,7 @@ for (const th of document.querySelectorAll<HTMLElement>('[data-mark]')) th.prepe
 /* ---------- change list ---------- */
 
 const FIRST = 4;
-const CODING = ['react', 'react-router', 'nextjs', 'tailwind', 'typescript', 'javascript', 'html', 'css', 'python', 'node', 'vscode', 'mysql', 'postgresql', 'sql-server'];
+const CODING = ['react', 'react-router', 'nextjs', 'vue', 'tailwind', 'bootstrap', 'typescript', 'javascript', 'html', 'css', 'python', 'node', 'vscode', 'mysql', 'postgresql', 'sql-server'];
 const picker = get<HTMLSelectElement>('ledger-app');
 const more = get<HTMLButtonElement>('more');
 const GROUPS: [string, (p: AppPack) => boolean][] = [

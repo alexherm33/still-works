@@ -43,9 +43,10 @@ test('the application goes before the language it is written in', () => {
 
 test('frameworks with versions of their own are not judged as the bare language', () => {
   assert.equal(which({ title: 'Hide an element', topics: ['javascript', 'jquery'] }), null);
-  assert.equal(which({ title: 'Column width', topics: ['css', 'twitter-bootstrap'] }), null);
+  assert.equal(which({ title: 'Column width', topics: ['css', 'twitter-bootstrap'] }), 'bootstrap');
   assert.equal(which({ title: 'Inject a service', topics: ['angular', 'typescript'] }), null);
-  assert.equal(video_('Vue JavaScript Tutorial for Beginners', { tags: ['javascript'] }), null);
+  assert.equal(video_('Vue JavaScript Tutorial for Beginners', { tags: ['javascript'] }), 'vue');
+  assert.equal(video_('Svelte JavaScript Tutorial for Beginners', { tags: ['javascript'] }), null);
   assert.equal(video_('Java Tutorial for Beginners', { tags: ['java', 'coding'] }), null, 'Java is not JavaScript');
 });
 

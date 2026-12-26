@@ -1,0 +1,40 @@
+{
+  "id": "vue",
+  "name": "Vue",
+  "latestStable": "3.5",
+  "checked": "2026-12-26",
+  "codeNames": true,
+  "npm": ["vue"],
+  "floor": true,
+  "releasesSource": "https://registry.npmjs.org/vue",
+  "aliases": {},
+  "legacy": [
+    {
+      "version": "2",
+      "source": "https://v3-migration.vuejs.org/breaking-changes/",
+      "signs": ["new vue(", "new vue instance", "new view instance", "vue.component(", "vue.use(", "vue.prototype", "vue.filter(", "vue.directive(", "vue.mixin(", "vue.extend(", "vue.set(", "this.$set(", "vue.config.", "new vuerouter", "new vuex.store", "beforedestroy", "$listeners", "$scopedslots", "$children", "slot-scope", ".native=", ".sync=", "inline-template", "template functional"],
+      "unless": ["createapp", "<script setup", "defineprops", "vue 3", "beforeunmount"]
+    }
+  ],
+  "detect": {
+    "stack": "web",
+    "names": ["vue", "vue.js", "vuejs", "vue js"],
+    "mentions": ["vue", "vue.js", "vuejs", "vue js", "view js"],
+    "ambiguous": ["vue"],
+    "topics": ["vue", "vue.js", "vuejs", "vuejs2", "vuejs3", "vue-component", "vue-cli", "vue-cli-3", "vue-router", "vuex", "pinia", "vue-composition-api", "vue-script-setup", "vue-props", "vue-directives"],
+    "rivals": ["react", "react-router", "nextjs"],
+    "notWith": ["nuxt", "nuxtjs", "nuxt2", "nuxt3", "nuxt4", "vuetify", "quasar", "ionic", "nativescript", "vue native", "vuepress", "vitepress"],
+    "code": ["v-if", "v-else", "v-for", "v-model", "v-bind", "v-on", "v-show", "v-slot", "createapp(", "defineprops", "defineemits", "<script setup", "<router-view", "<router-link", "new vue("],
+    "terms": ["javascript", "typescript", "component", "components", "composition api", "options api", "script setup", "vite", "vuex", "pinia", "vue router", "vue cli", "vue-cli", "frontend", "front-end", "web development", "single file component", "npm", "framework", "v-if", "v-for", "v-model", "reactivity", "laravel"],
+    "channels": ["net ninja", "the net ninja", "traversy media", "academind", "vue mastery", "vue school", "vueschool", "program with erik", "learnvue", "john komarnicki", "freecodecamp.org", "programming with mosh", "fireship", "codevolution", "dave gray", "laracasts"],
+    "negative": ["point de vue", "vue d'ensemble", "garde à vue", "belle vue", "vue cinema", "vue cinemas", "ng-repeat", "$scope"]
+  },
+  "releases": [
+    ["1","2015-10-27"],
+    ["2","2016-09-30"],
+    ["3","2020-09-18"],
+    ["3.2","2021-08-09"],
+    ["3.4","2023-12-29"],
+    ["3.5","2024-09-03"]
+  ]
+}

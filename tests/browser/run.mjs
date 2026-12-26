@@ -118,7 +118,7 @@ async function settings() {
     const options = await context.newPage();
     await options.goto(`chrome-extension://${extensionId}/options.html`);
     await options.locator('#apps tr').nth(23).waitFor();
-    check('options list all 24 applications', (await options.locator('#apps tr').count()) === 24);
+    check('options list all 26 applications', (await options.locator('#apps tr').count()) === 26);
     const page = await open(context, VIDEO.blender28);
     await settled(page);
     await options.locator('#version-blender').selectOption('2.80');

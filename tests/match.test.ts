@@ -44,6 +44,15 @@ test('newer tutorials are matched on the new names', () => {
   assert.deepEqual(m.map((x) => x.change.id).sort(), ['instance-40', 'kinematic-40']);
 });
 
+test('the new names in a newer tutorial are found, although they mean "up to date" in an older one', () => {
+  const found = (id: string, from: string, to: string, reverse: boolean, ...text: string[]) => matchTranscript(changesBetween(PACKS.find((p) => p.app.id === id)!, from, to), lines(...text), reverse, true).map((m) => m.change.id);
+  assert.deepEqual(found('react-router', '5', '6', true, 'const navigate = useNavigate();'), ['use-history-6']);
+  assert.deepEqual(found('react-router', '5', '6', false, 'useHistory is now called useNavigate'), []);
+  assert.deepEqual(found('nextjs', '12', '13', true, "import { useRouter } from 'next/navigation'"), ['router-13']);
+  // Words that keep another meaning out still do that.
+  assert.deepEqual(matchTranscript(changesBetween(unreal, '4.27', '5.3'), lines('niagara and its shadow'), true), []);
+});
+
 test('comments need a problem and something specific', () => {
   const options = { app: blender.app, changes: changesBetween(blender, '3.0', '5.3'), from: '3.0', to: '5.3' };
   const kinds = (...t: string[]) => readComments(t.map((x) => comment(x)), options).map((e) => e.kind);
@@ -62,7 +71,7 @@ test('comments about versions after the user version do not count', () => {
 });
 
 test('data files are complete and point to official sites', () => {
-  const official = /^https:\/\/(developer\.blender\.org|docs\.unity3d\.com|docs\.unity\.com|dev\.epicgames\.com|docs\.godotengine\.org|godotengine\.org|react\.dev|reactrouter\.com|legacy\.reactjs\.org|nextjs\.org|(?:v[23]\.)?tailwindcss\.com|docs\.python\.org|nodejs\.org|code\.visualstudio\.com|support\.microsoft\.com|learn\.microsoft\.com|microsoft\.design|workspaceupdates\.googleblog\.com|developers\.google\.com|www\.notion\.com|developers\.notion\.com|www\.typescriptlang\.org|devblogs\.microsoft\.com\/typescript|developer\.mozilla\.org|developer\.chrome\.com|v8\.dev|html\.spec\.whatwg\.org|www\.w3\.org|docs\.oracle\.com|www\.postgresql\.org)\//;
+  const official = /^https:\/\/(developer\.blender\.org|docs\.unity3d\.com|docs\.unity\.com|dev\.epicgames\.com|docs\.godotengine\.org|godotengine\.org|react\.dev|reactrouter\.com|legacy\.reactjs\.org|nextjs\.org|(?:v[23]\.)?tailwindcss\.com|docs\.python\.org|nodejs\.org|code\.visualstudio\.com|support\.microsoft\.com|learn\.microsoft\.com|microsoft\.design|workspaceupdates\.googleblog\.com|developers\.google\.com|www\.notion\.com|developers\.notion\.com|www\.typescriptlang\.org|devblogs\.microsoft\.com\/typescript|developer\.mozilla\.org|developer\.chrome\.com|v8\.dev|html\.spec\.whatwg\.org|www\.w3\.org|docs\.oracle\.com|www\.postgresql\.org|getbootstrap\.com|(?:(?:v3-migration|v2|blog|router|vuex|cli)\.)?vuejs\.org)\//;
   for (const { app, changes } of PACKS) {
     const releases = app.releases.map(([v]) => v);
     assert.ok(releases.includes(app.latestStable), app.id);

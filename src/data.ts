@@ -3,10 +3,14 @@ import reactApp from '../data/react/app.json' with { type: 'json' };
 import reactChanges from '../data/react/changes.json' with { type: 'json' };
 import routerApp from '../data/react-router/app.json' with { type: 'json' };
 import routerChanges from '../data/react-router/changes.json' with { type: 'json' };
+import vueApp from '../data/vue/app.json' with { type: 'json' };
+import vueChanges from '../data/vue/changes.json' with { type: 'json' };
 import nextApp from '../data/nextjs/app.json' with { type: 'json' };
 import nextChanges from '../data/nextjs/changes.json' with { type: 'json' };
 import tailwindApp from '../data/tailwind/app.json' with { type: 'json' };
 import tailwindChanges from '../data/tailwind/changes.json' with { type: 'json' };
+import bootstrapApp from '../data/bootstrap/app.json' with { type: 'json' };
+import bootstrapChanges from '../data/bootstrap/changes.json' with { type: 'json' };
 import typescriptApp from '../data/typescript/app.json' with { type: 'json' };
 import typescriptChanges from '../data/typescript/changes.json' with { type: 'json' };
 import javascriptApp from '../data/javascript/app.json' with { type: 'json' };
@@ -71,7 +75,9 @@ export const PACKS: AppPack[] = [
   pack(reactApp, reactChanges),
   pack(routerApp, routerChanges),
   pack(nextApp, nextChanges),
+  pack(vueApp, vueChanges),
   pack(tailwindApp, tailwindChanges),
+  pack(bootstrapApp, bootstrapChanges),
   pack(typescriptApp, typescriptChanges),
   pack(javascriptApp, javascriptChanges),
   pack(htmlApp, htmlChanges),

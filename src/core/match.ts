@@ -24,11 +24,15 @@ export function relevantChanges(pack: AppPack, from: string, userVersion: string
 /** Every change the user's version already has, for tutorials without any date or version. */
 export const changesUpTo = ({ app, changes }: AppPack, to: string): Change[] => changes.filter((c) => versionIndex(app, c.version) <= versionIndex(app, to));
 
+/** Whether `excludes` are the new names themselves: "useNavigate" next to useHistory means that the text is up to date. */
+export const excludesNew = ({ excludes, newKeywords }: Change): boolean => Boolean(excludes?.some((e) => newKeywords?.some((n) => n.includes(e) || e.includes(n))));
+
 /** True when the phrase at this position passes the change's requires/excludes rules. */
-function contextAllows(change: Change, text: string, index: number, length: number, wholeText: boolean): boolean {
+function contextAllows(change: Change, text: string, index: number, length: number, reverse: boolean, wholeText: boolean): boolean {
   const around = text.slice(Math.max(0, index - NEAR), index + length + NEAR);
   // A written explanation that shows the old and the new way is already up to date, however far apart the two are.
-  if (change.excludes?.some((w) => hasPhrase(wholeText ? text : around, w))) return false;
+  // A tutorial for a newer version is full of new names, so there they are no reason to skip the change.
+  if (!(reverse && excludesNew(change)) && change.excludes?.some((w) => hasPhrase(wholeText ? text : around, w))) return false;
   return !change.requires || change.requires.some((w) => hasPhrase(around, w));
 }
 
@@ -38,7 +42,7 @@ export function findChangeIn(change: Change, text: string, reverse = false, whol
   hits.sort((a, b) => a.index - b.index || b.length - a.length);
   // "auto smooth" and "auto smoothing" at the same spot are one mention.
   const distinct = hits.filter((h, i) => i === 0 || h.index >= hits[i - 1]!.index + hits[i - 1]!.length);
-  return distinct.filter((h) => contextAllows(change, text, h.index, h.length, wholeText));
+  return distinct.filter((h) => contextAllows(change, text, h.index, h.length, reverse, wholeText));
 }
 
 /** Matches changes against the transcript. Phrases may run across caption lines. */

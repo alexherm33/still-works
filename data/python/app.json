@@ -9,12 +9,12 @@
     "2.5": "2.7",
     "2.6": "2.7"
   },
-  "legacy": {
+  "legacy": [{
     "version": "2.7",
     "until": "2020-01-01",
     "source": "https://www.python.org/doc/sunset-python-2/",
     "signs": ["print \"", "print '", "raw_input", "raw underscore input", "xrange", "iteritems", "urllib2", "has_key"]
-  },
+  }],
   "detect": {
     "names": ["python", "python3", "python 3"],
     "mentions": ["python", "python3"],

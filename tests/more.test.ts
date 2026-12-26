@@ -66,7 +66,9 @@ test('package.json gives the versions of a project', () => {
   assert.deepEqual(read({ dependencies: { react: '^17 || ^18' } }), [['react', '18']]);
   assert.deepEqual(read({ dependencies: { react: 'workspace:*', next: 'github:vercel/next.js' } }), [['react', 'unreadable'], ['nextjs', 'unreadable']]);
   assert.deepEqual(read({ dependencies: { react: '^99.0.0' } }), [['react', 'unknown']], 'a version that is not on the list is never guessed');
-  assert.deepEqual(read({ dependencies: { vue: '^3' } }), []);
+  assert.deepEqual(read({ dependencies: { vue: '^2.6.14', bootstrap: '~5.1.3' } }), [['vue', '2'], ['bootstrap', '5']]);
+  assert.deepEqual(read({ dependencies: { vue: '^3.5.0', bootstrap: '^5.3.8' } }), [['vue', '3.5'], ['bootstrap', '5.3']]);
+  assert.deepEqual(read({ dependencies: { svelte: '^5' } }), []);
   for (const text of ['', 'react 18', '[]', 'null', '{"name":"x"}', '"text"']) assert.equal(readProject(text, PACKS), null);
   assert.equal(readProject('\uFEFF{"dependencies":{"react":"18"}}', PACKS)![0]!.version, '18');
 });
@@ -124,7 +126,7 @@ test('every application has a date on which its list was checked, and examples a
     assert.match(a.checked, /^20\d\d-\d\d-\d\d$/, a.id);
     for (const { id, example } of changes) if (example) {
       assert.ok(example.after.trim(), id);
-      if (example.url) assert.match(example.url, /^https:\/\/(react\.dev|reactrouter\.com|nextjs\.org|tailwindcss\.com)\//, id);
+      if (example.url) assert.match(example.url, /^https:\/\/(react\.dev|reactrouter\.com|nextjs\.org|tailwindcss\.com|getbootstrap\.com|v3-migration\.vuejs\.org)\//, id);
     }
   }
 });

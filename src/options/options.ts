@@ -69,7 +69,7 @@ async function init(): Promise<void> {
     // Choosing the same file again must work after it was edited.
     input.value = '';
     if (!found?.length) {
-      get('project-result').replaceChildren(h('li', { class: 'bad' }, found ? 'This project does not use React, React Router, Next.js, Tailwind CSS or TypeScript. Nothing was changed.' : 'This is not a package.json with dependencies. Nothing was changed.'));
+      get('project-result').replaceChildren(h('li', { class: 'bad' }, found ? 'This project does not use React, React Router, Next.js, Vue, Tailwind CSS, Bootstrap or TypeScript. Nothing was changed.' : 'This is not a package.json with dependencies. Nothing was changed.'));
       return;
     }
     get('project-result').replaceChildren(...found.map(({ pack: { app }, written, version, problem }) => {

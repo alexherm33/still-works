@@ -1,6 +1,6 @@
 /** Reads a text that someone pasted, and finds out what it is about. The rules are those for a page in the extension, and one more for a loose piece of code. */
 import { aboutText, detectApp, familyOf, mostNamed } from '../src/core/detect.ts';
-import { matchTranscript } from '../src/core/match.ts';
+import { excludesNew, matchTranscript } from '../src/core/match.ts';
 import { findPhrase, hasPhrase, looksEnglish } from '../src/core/text.ts';
 import type { AppPack, Segment, Transcript, TutorialInfo } from '../src/core/types.ts';
 
@@ -8,7 +8,7 @@ export interface Pasted { info: TutorialInfo; segments: Segment[] }
 
 /** "2:31" in front of a line, or on a line of its own: a transcript that was copied from YouTube. */
 const TIME = /^[[(]?\d{1,2}(?::\d{2}){1,2}[\])]?(?:\s+|$)/;
-const CODE = /[{};]\s*$|=>|[\w\]]\(.*\)|<\/?[a-z][^>]*>|^(?:import|from|const|let|var|def|class|npm|npx|pip|select|create|alter)\s/i;
+const CODE = /[{};]\s*$|=>|[\w\]]\(.*\)|<[/!]?[a-z][^>]*>|^(?:import|from|const|let|var|def|class|npm|npx|pip|select|create|alter)\s/i;
 /** Longer lines than this are cut into sentences, so that a finding points to one of them. */
 const LONG = 400;
 
@@ -42,8 +42,13 @@ export function transcriptOf({ app }: AppPack, segments: Segment[]): Transcript 
 
 /** The packages that are installed or imported: "react-router-dom" in `import { Link } from 'react-router-dom'`. */
 function packages(segments: Segment[]): Set<string> {
-  const using = segments.filter((s) => /\b(?:from|import|require|install|add|npx|i)\b/.test(s.text));
-  return new Set(using.flatMap((s) => s.text.split(/[\s"'`(),;]+/)).map((word) => word.replace(/(?<=.)@.*$/, '')));
+  // Only what is in quotes or after a command: "we bootstrap it from home" installs nothing.
+  const words = segments.flatMap(({ text }) => [
+    ...[...text.matchAll(/\b(?:from|import|require)\b\s*\(?\s*(["'`])([^"'`]+)\1/g)].map((m) => m[2]!),
+    ...[...text.matchAll(/\b(?:(?:npm|pnpm|yarn|bun)\s+(?:install|add|i)|npx)\s+([^"'`(),;]+)/g)].flatMap((m) => m[1]!.split(/\s+/)),
+  ]);
+  // "bootstrap/dist/css/bootstrap.min.css" and "vue@3" are from bootstrap and vue.
+  return new Set(words.map((word) => word.replace(/(?<=.)@.*$/, '').replace(/^(@[^/]+\/[^/]+|[^@/][^/]*)\/.*$/, '$1').replace(/[.:]$/, '')));
 }
 
 /** For a few lines without a title: the application whose changes, packages or name are in it, when that is clearly one. */
@@ -54,10 +59,12 @@ function fromNames(packs: AppPack[], segments: Segment[]): AppPack | null {
     const { app, changes } = pack;
     const { names, ambiguous = [], notWith = [], negative } = app.detect;
     if ([...negative, ...(app.living ? notWith : [])].some((n) => hasPhrase(text, n))) return { pack, score: 0 };
-    const known = new Set([...matchTranscript(changes, segments, false, true), ...matchTranscript(changes, segments, true, true)].map((m) => m.change.id)).size;
+    const own = changes.filter((c) => !c.common);
+    const known = new Set([...matchTranscript(own, segments, false, true), ...matchTranscript(own.filter((c) => !excludesNew(c)), segments, true, true)].map((m) => m.change.id)).size;
+    const written = app.detect.code?.some((n) => hasPhrase(text, n));
     // "React" is a name, "react" can be an ordinary word.
     const named = names.some((n) => findPhrase(text, n).some((m) => !ambiguous.includes(n) || /^[A-Z]/.test(m[0])));
-    return { pack, score: known * 2 + (app.npm?.some((n) => used.has(n)) ? 2 : 0) + (named ? 1 : 0) };
+    return { pack, score: known * 2 + (written ? 2 : 0) + (app.npm?.some((n) => used.has(n)) ? 2 : 0) + (named ? 1 : 0) };
   }).filter((s) => s.score).sort((a, b) => b.score - a.score);
   // Nearly every web page has some HTML, CSS and JavaScript in it.
   const specific = scored.filter((s) => !s.pack.app.living);

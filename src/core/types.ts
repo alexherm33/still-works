@@ -20,6 +20,8 @@ export interface Change {
   requires?: string[];
   /** None of these words may be near the keyword. */
   excludes?: string[];
+  /** Other applications use these names too, such as Tailwind CSS with "ml-4". So they do not tell what a loose piece of code is about. */
+  common?: boolean;
   /** Affects every tutorial from before this version, whatever it is about. */
   baseline?: boolean;
   severity: Severity;
@@ -57,8 +59,11 @@ export interface AppConfig {
   /** Subscription edition that always has the newest features. In an older tutorial it means "the newest at that time". */
   rolling?: string;
   rollingLabel?: string;
-  /** An old version that stayed in use next to newer ones. Undated code that shows one of the signs is taken to be from it. */
-  legacy?: { version: string; until: string; source: string; signs: string[] };
+  /**
+   * Old versions that stayed in use next to newer ones, oldest first. Each has signs: code that no longer works after that version.
+   * When a tutorial names no version, a sign says more than its date. `unless` has names that only newer texts use.
+   */
+  legacy?: { version: string; /** From this day the signs no longer count. */ until?: string; source: string; signs: string[]; unless?: string[] }[];
   aliases: Record<string, string>;
   /** Extra "whole series" notations, such as Blender's 2.7 for 2.70-2.79. */
   seriesPrefixes?: string[];
@@ -72,6 +77,10 @@ export interface AppConfig {
     partOf?: string;
     /** Applications with the same word here are often used together, so one tutorial can be about several of them. */
     stack?: string;
+    /** Applications that do the same job. Tags often name them all, but a tutorial is about one of them. */
+    rivals?: string[];
+    /** Names in code that only this application has, to recognise a loose piece of code. */
+    code?: string[];
     /** Frameworks with versions of their own and no list here. A title or tag that names one is not about the bare language. */
     notWith?: string[];
     /** Stack Overflow tags and subreddits that are only about this application. */
@@ -118,7 +127,7 @@ export interface TutorialInfo {
 
 export interface ReaderComment { id: string; author: string; text: string; url: string }
 
-export type VersionSource = 'title' | 'description' | 'transcript' | 'date' | 'none';
+export type VersionSource = 'title' | 'description' | 'transcript' | 'tag' | 'date' | 'none';
 
 export interface VersionFinding {
   source: VersionSource;

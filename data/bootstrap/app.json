@@ -1,0 +1,51 @@
+{
+  "id": "bootstrap",
+  "name": "Bootstrap",
+  "latestStable": "5.3",
+  "checked": "2026-12-26",
+  "codeNames": true,
+  "npm": ["bootstrap"],
+  "floor": true,
+  "releasesSource": "https://registry.npmjs.org/bootstrap",
+  "aliases": {},
+  "legacy": [
+    {
+      "version": "2",
+      "source": "https://getbootstrap.com/docs/3.4/migration/",
+      "signs": ["row-fluid", "hero-unit", "btn-mini", "control-group", "input-block-level", "navbar-inner", "icon-white"],
+      "unless": ["col-md-", "bootstrap 3"]
+    },
+    {
+      "version": "3",
+      "source": "https://getbootstrap.com/docs/4.6/migration/",
+      "signs": ["col-xs-", "panel-default", "panel-heading", "panel-body", "glyphicon", "img-responsive", "btn-default", "navbar-default", "navbar-inverse", "navbar-toggle", "hidden-xs", "visible-xs", "btn-xs", "help-block", "input-group-addon", "center-block"],
+      "unless": ["navbar-expand", "card-body", "img-fluid", "bootstrap 4", "bootstrap 5"]
+    },
+    {
+      "version": "4",
+      "source": "https://getbootstrap.com/docs/5.3/migration/",
+      "signs": ["data-toggle", "data-dismiss", "data toggle", "btn-block", "input-group-append", "input-group-prepend", "custom-control", "card-deck", "font-weight-bold", "badge-pill", "no-gutters", "embed-responsive", "media-body"],
+      "unless": ["data-bs-", "bootstrap 5", "btn-close"]
+    }
+  ],
+  "detect": {
+    "stack": "web",
+    "names": ["bootstrap", "twitter bootstrap", "getbootstrap"],
+    "mentions": ["bootstrap", "twitter bootstrap"],
+    "ambiguous": ["bootstrap"],
+    "topics": ["twitter-bootstrap", "twitter-bootstrap-2", "twitter-bootstrap-3", "bootstrap", "bootstrap-4", "bootstrap-5", "bootstrap-modal", "bootstrap-grid", "bootstrap-cards", "bootstrap-accordion"],
+    "rivals": ["tailwind"],
+    "notWith": ["react-bootstrap", "react bootstrap", "reactstrap", "ng-bootstrap", "ngx-bootstrap", "angular-ui-bootstrap", "bootstrap-vue", "bootstrapvue", "bootstrap vue", "bootstrap studio"],
+    "code": ["col-sm-", "col-md-", "col-lg-", "col-xl-", "navbar-nav", "navbar-expand", "container-fluid", "list-group-item", "bootstrap.min.css", "bootstrap.bundle", "data-bs-"],
+    "terms": ["css", "html", "javascript", "jquery", "navbar", "responsive", "grid system", "carousel", "modal", "dropdown", "landing page", "web design", "web development", "website", "frontend", "front-end", "sass", "utility classes", "buttons", "cards"],
+    "channels": ["traversy media", "net ninja", "the net ninja", "freecodecamp.org", "programming with mosh", "dave gray", "bro code", "web dev simplified", "fireship", "academind", "skillthrive", "codewithharry"],
+    "negative": ["bootstrapping", "statistics", "statistical", "confidence interval", "resampling", "bootstrap sampling", "bagging", "random forest", "entrepreneur", "founder", "investors", "venture capital", "kubernetes", "terraform", "compiler", "transistor", "vuetify", "v-btn"]
+  },
+  "releases": [
+    ["2","2012-01-31"],
+    ["3","2013-08-19"],
+    ["4","2018-01-18"],
+    ["5","2021-05-05"],
+    ["5.3","2023-05-30"]
+  ]
+}

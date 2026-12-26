@@ -44,7 +44,7 @@ export function appScore({ app }: AppPack, video: TutorialInfo): number {
 
   // "Unity" and "react" are ordinary words: the name alone proves nothing, but "React tutorial" and "React 17" are clear.
   const clear = inTitle.some((n) => LESSON.some((l) => hasPhrase(title, `${n} ${l}`))
-    || findPhrase(title, n).some((m) => /^\s+(?:v\d+|\d+(?:\.\d+)+|\d+(?=\s*(?:$|[-–:|,()&+]|and\b|with\b|tutorial|course|app|project)))/i.test(title.slice(m.index + m[0].length))));
+    || findPhrase(title, n).some((m) => /^\s+(?:v\d+|\d+(?:\.\d+)+|\d+(?=\s*(?:$|[-–:|,()&+]|and\b|with\b|tutorial|course|(?:crash|full) course|for beginners|app|project)))/i.test(title.slice(m.index + m[0].length))));
   const allNames = [...inTitle, ...inTags];
   if (allNames.length && allNames.every((n) => ambiguous.includes(n)) && !support && !known && !onTopic && !clear) score -= 3;
   score -= 3 * count(everything, negative);
@@ -85,7 +85,7 @@ export function mostNamed(packs: AppPack[], segments: Segment[]): AppPack | null
 }
 
 /** Things people write tutorials about that have no list here. A page about one of these is not about CSS because it mentions CSS. */
-const WITHOUT_LIST = ['php', 'ruby', 'rails', 'java', 'kotlin', 'swift', 'golang', 'go', 'rust', 'c++', 'c#', '.net', 'docker', 'kubernetes', 'git', 'linux', 'jquery', 'angular', 'vue', 'svelte', 'bootstrap', 'sass', 'wordpress', 'laravel', 'django', 'flask', 'mongodb', 'oracle', 'sqlite', 'mariadb'];
+const WITHOUT_LIST = ['php', 'ruby', 'rails', 'java', 'kotlin', 'swift', 'golang', 'go', 'rust', 'c++', 'c#', '.net', 'docker', 'kubernetes', 'git', 'linux', 'jquery', 'angular', 'svelte', 'sass', 'wordpress', 'laravel', 'django', 'flask', 'mongodb', 'oracle', 'sqlite', 'mariadb'];
 
 /**
  * For a page that the user asked to check, when its title and address name nothing: the application that the text itself is about.
@@ -98,7 +98,7 @@ export function aboutText(packs: AppPack[], segments: Segment[], title = ''): Ap
   // "How jQuery works" is not about HTML, but "Virtualenv (Windows & Linux)" can still be about Python.
   const rivals = WITHOUT_LIST.filter((t) => hasPhrase(title, t));
   // "BACKUP LOG WITH NO_LOG": a title with a name from one of the lists says it all, if the text agrees.
-  const byCode = title ? packs.filter((p) => p.changes.some((c) => c.keywords.some((k) => /[^a-z ]/i.test(k) && hasPhrase(title, k))) && times(p.app.detect.names)) : [];
+  const byCode = title ? packs.filter((p) => p.changes.some((c) => !c.common && c.keywords.some((k) => /[^a-z ]/i.test(k) && hasPhrase(title, k))) && times(p.app.detect.names)) : [];
   if (byCode.length === 1) return byCode[0]!;
   const counted = packs.map((pack) => {
     const { names, ambiguous = [], terms, negative } = pack.app.detect;
@@ -158,6 +158,7 @@ export function detectOthers(packs: AppPack[], main: AppPack, video: TutorialInf
   const longer = packs.filter((p) => !p.app.living).flatMap((p) => p.app.detect.names);
   const alone = (where: string, name: string) => findPhrase(where, name).length - longer.filter((l) => hasPhrase(l, name)).reduce((n, l) => n + findPhrase(where, l).length, 0);
   const uses = (where: string, app: AppConfig) => app.detect.names.reduce((n, name) => n + (app.living ? Math.max(0, alone(where, name)) : findPhrase(where, name).length), 0);
-  return packs.filter(({ app }) => app.id !== main.app.id && app.detect.stack === stack && !app.detect.negative.some((n) => hasPhrase(about, n))
+  const rivals = ({ app: a }: AppPack, { app: b }: AppPack) => a.detect.rivals?.includes(b.id) || b.detect.rivals?.includes(a.id);
+  return packs.filter((p) => !rivals(p, main)).filter(({ app }) => app.id !== main.app.id && app.detect.stack === stack && !app.detect.negative.some((n) => hasPhrase(about, n))
     && (topics.some((t) => app.detect.topics?.includes(t)) || uses(about, app) >= 1 || uses(text, app) >= 2));
 }

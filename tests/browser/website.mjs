@@ -160,11 +160,18 @@ await Promise.all([
     await page.locator('#own-app').selectOption('javascript');
     check('another application can be chosen', /JavaScript/.test(await badge.innerText()) && !(await page.locator('#scrub').isVisible()), await badge.innerText());
 
+    await page.locator('#own-app').selectOption('');
+    await page.locator('#own-year').selectOption('');
+    await paste('<!doctype html>\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">\n<ul class="navbar-nav ml-auto">\n<button class="btn btn-block" data-toggle="modal">Order</button>\n<div class="jumbotron">Welcome</div>');
+    check('a whole page with Bootstrap, and the version in its link', /Mostly outdated\s*Bootstrap 4 → 5\.3/.test(await badge.innerText()), await badge.innerText());
+    await paste("import Vue from 'vue'\nVue.use(VueRouter)\nnew Vue({ render: h => h(App) }).$mount('#app')");
+    check('Vue 2 is known by its code', /Mostly outdated\s*Vue ~2 → 3\.5/.test(await badge.innerText()) && /is Vue 2 code/.test(await panel.innerText()), await panel.innerText());
+
     check('nothing is sent or saved', !sent.length && await page.evaluate(() => localStorage.length + sessionStorage.length === 0 && !document.cookie), sent.join(' '));
     await page.getByText('Python answer', { exact: true }).click();
     check('the examples still work after it', /Python 3\.7 → 3\.15/.test(await badge.innerText()) && !(await page.locator('#own').isVisible()), await badge.innerText());
     await page.getByText('Your own text', { exact: true }).click();
-    check('and the text is still there', /^ReactDOM/.test(await page.locator('#own-text').inputValue()) && /JavaScript/.test(await badge.innerText()));
+    check('and the text is still there', /^import Vue/.test(await page.locator('#own-text').inputValue()) && /Vue ~2/.test(await badge.innerText()));
   }),
   ...[['very wide', 3840, 1930], ['laptop', 1366, 768], ['phone', 360, 740]].map(([name, width, height]) => visit(`your own text, ${name}`, { viewport: { width, height }, reducedMotion: 'reduce' }, async (page) => {
     await page.getByText('Your own text', { exact: true }).click();

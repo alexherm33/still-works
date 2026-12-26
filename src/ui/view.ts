@@ -173,6 +173,7 @@ export class View {
       case 'title': return `Version ${list}, from the title.`;
       case 'description': return `Version ${list}, from the description: “${finding.snippet}”`;
       case 'transcript': return this.medium === 'video' ? `Version ${list}, said at ${clock(finding.start ?? 0)}: “${finding.snippet}”` : `Version ${list}, named in the ${it}: “${finding.snippet}”`;
+      case 'tag': return `Version ${list}, from the tag “${finding.snippet}”.`;
       case 'date': return finding.beforeList ? `Version estimated: this was ${dated} before ${app.name} ${list}, the oldest version on the list. ${nowhere}` : `Version estimated: ${app.name} ${list} was current when this was ${dated}. ${nowhere}`;
       default: return '';
     }
