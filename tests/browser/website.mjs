@@ -166,6 +166,8 @@ await Promise.all([
 
     await paste('Build a menu with React Router v5\nPut your pages in a <Switch>.\nCall useHistory to go back.\nSend visitors on with <Redirect to="/home" />.\n<img src=x onerror="document.title=1">');
     check('a pasted article gets an answer', /Mostly outdated\s*React Router 5 → 8/.test(await badge.innerText()), await badge.innerText());
+    const search = page.locator('.next');
+    check('a link to newer tutorials, without words from the pasted text', /React Router 8 tutorial 20\d\d”$/.test(await search.innerText()) && !/menu/i.test(await search.locator('a').getAttribute('href')), await search.innerText());
     check('the application is recognized', await page.locator('#own-app').evaluate((s) => s.selectedOptions[0].textContent) === 'Recognized: React Router');
     check('what changed is underlined in the text', (await page.locator('#lines mark').allInnerTexts()).join() === '<Switch,useHistory,<Redirect', (await page.locator('#lines mark').allInnerTexts()).join());
     check('pasted HTML stays text', await page.locator('#lines img').count() === 0 && await page.title() !== '1');

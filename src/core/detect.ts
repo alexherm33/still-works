@@ -18,27 +18,35 @@ export const isPartOf = (app: AppConfig, other: AppConfig): boolean => [app.dete
 const stacksOf = (app: AppConfig): string[] => [app.detect.stack ?? []].flat();
 const count = (text: string, phrases: string[]) => phrases.filter((p) => hasPhrase(text, p)).length;
 
+/**
+ * Whether the title has a name from code that only this application has: "useHistory and Redirect hooks in React" is about React Router.
+ * The name of another application says more, unless this one is used inside it: "Next.js useRouter vs useNavigate" is about Next.js.
+ */
+const hasCode = (app: AppConfig, title: string, packs: AppPack[]): boolean => Boolean(app.detect.code?.some((c) => hasPhrase(title, c)))
+  && !packs.some(({ app: other }) => other.id !== app.id && !other.living && !isPartOf(app, other) && other.detect.names.some((n) => hasPhrase(title, n)));
+
 const isOnTopic = (app: AppConfig, video: TutorialInfo): boolean => (video.topics ?? []).some((t) => app.detect.topics?.includes(t.toLowerCase()));
 const isWithFramework = (app: AppConfig, video: TutorialInfo): boolean => Boolean(app.detect.notWith?.some((n) => hasPhrase(`${titleOf(video)} | ${(video.topics ?? []).join(' | ')}`, n)));
 
 /** How strongly the video is about the application. 3 or more counts as "about it". */
-export function appScore({ app }: AppPack, video: TutorialInfo): number {
+export function appScore({ app }: AppPack, video: TutorialInfo, packs: AppPack[] = []): number {
   const { names, terms, channels, negative, ambiguous = [] } = app.detect;
   const tags = video.tags.join(' | ');
   const title = titleOf(video);
   const everything = `${title}\n${tags}\n${video.description}`;
   const nameIn = (text: string) => names.filter((n) => hasPhrase(text, n));
   const inTitle = nameIn(title);
+  const named = inTitle.length > 0 || hasCode(app, title, packs);
   const inTags = nameIn(tags);
   const support = count(everything, terms);
   const known = channels.includes(video.channel.trim().toLowerCase());
 
   const onTopic = isOnTopic(app, video);
   // A jQuery or Angular tutorial depends on the version of those, and nearly every web tutorial mentions CSS somewhere.
-  if (isWithFramework(app, video) || (app.living && !onTopic && !inTitle.length)) return 0;
+  if (isWithFramework(app, video) || (app.living && !onTopic && !named)) return 0;
 
   let score = onTopic ? 5 : 0;
-  if (inTitle.length) score += 3;
+  if (named) score += 3;
   if (inTags.length) score += 1;
   if (nameIn(video.description).length) score += 1;
   if (known) score += 1;
@@ -52,7 +60,7 @@ export function appScore({ app }: AppPack, video: TutorialInfo): number {
   score -= 3 * count(everything, negative);
   // Descriptions are full of links to other courses, so a name that is only there says nothing about this video.
   // Nor does a tag with a package: nearly every video about Python is tagged with pandas and Django.
-  if (mediumOf(video) === 'video' && !onTopic && (app.detect.subject ? !inTitle.length : !allNames.length && !count(video.title, terms))) return Math.min(score, 2);
+  if (mediumOf(video) === 'video' && !onTopic && !named && (app.detect.subject || (!allNames.length && !count(video.title, terms)))) return Math.min(score, 2);
   return score;
 }
 
@@ -105,8 +113,11 @@ export function aboutText(packs: AppPack[], segments: Segment[], title = ''): Ap
   if (byCode.length === 1) return byCode[0]!;
   const counted = packs.map((pack) => {
     const { names, ambiguous = [], lowercase, terms, negative } = pack.app.detect;
+    // "React Router" is not a mention of React itself.
+    const longer = packs.filter((p) => isPartOf(p.app, pack.app)).flatMap((p) => p.app.detect.names).filter((l) => names.some((name) => l !== name && hasPhrase(l, name)));
+    const taken = longer.flatMap((l) => findPhrase(text, l).map((m) => [m.index, m.index + m[0].length] as const));
     // "React" is a name, "react" can be an ordinary word.
-    const n = names.reduce((sum, name) => sum + findPhrase(text, name).filter((m) => lowercase || !ambiguous.includes(name) || /^[A-Z]/.test(m[0])).length, 0);
+    const n = names.reduce((sum, name) => sum + findPhrase(text, name).filter((m) => (lowercase || !ambiguous.includes(name) || /^[A-Z]/.test(m[0])) && !taken.some(([a, b]) => m.index >= a && m.index < b)).length, 0);
     const known = count(text, terms);
     // Snakes and Monty Python are full of the word too.
     const other = count(text, negative) >= 3 || times(negative) * 5 > n;
@@ -114,7 +125,10 @@ export function aboutText(packs: AppPack[], segments: Segment[], title = ''): Ap
   }).filter((c) => c.n).sort((a, b) => b.n - a.n);
   // Every web page is full of CSS and JavaScript, so those only count when nothing more specific does.
   const specific = counted.filter((c) => !c.pack.app.living);
-  const [first, second] = specific.length ? specific : counted;
+  let [first, second] = specific.length ? specific : counted;
+  // A text about React Router names React all the time too.
+  const part = first && specific.find((c) => isPartOf(c.pack.app, first!.pack.app) && c.n * 2 >= first!.n);
+  if (part) [first, second] = [part, first];
   if (first && rivals.length && (first.pack.app.living || first.n < 2 * times(rivals))) return null;
   const related = second && (isPartOf(second.pack.app, first!.pack.app) || isPartOf(first!.pack.app, second.pack.app));
   return first && (!second || related || first.n >= 1.5 * second.n) ? first.pack : null;
@@ -129,11 +143,11 @@ export function detectApp(packs: AppPack[], video: TutorialInfo): AppPack | null
     ? other.detect.names.some((n) => ['course', 'full course', 'crash course', 'complete course', 'programming course', 'bootcamp'].some((c) => hasPhrase(title, `${n} ${c}`)))
     : hasPhrase(title, 'course'));
   const insists = ({ app }: AppPack, other: AppPack) => isPartOf(app, other.app)
-    && ((video.topics ?? []).some((t) => app.detect.topics?.includes(t.toLowerCase())) || (app.detect.names.some((n) => hasPhrase(title, n)) && !isCourse(app, other.app)));
+    && ((video.topics ?? []).some((t) => app.detect.topics?.includes(t.toLowerCase())) || ((app.detect.names.some((n) => hasPhrase(title, n)) || hasCode(app, title, packs)) && !isCourse(app, other.app)));
   // "Build a chat with JavaScript and React" is about React. Only a name in the title or a tag is strong enough for that.
   const leads = ({ app }: AppPack) => !app.living && (isOnTopic(app, video) || app.detect.names.some((n) => hasPhrase(title, n)));
   const family = familyOf(packs, video);
-  const ranked = (family.length ? family : packs).map((pack) => ({ pack, score: appScore(pack, video) }))
+  const ranked = (family.length ? family : packs).map((pack) => ({ pack, score: appScore(pack, video, packs) }))
     .filter((r) => r.score >= 3 && teaches(video, r.pack))
     .sort((a, b) => {
       if (insists(a.pack, b.pack)) return -1;

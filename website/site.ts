@@ -1,4 +1,5 @@
 import { analyze } from '../src/core/analyze.ts';
+import { newerTutorial } from '../src/core/newer.ts';
 import { analyzeOthers, overall } from '../src/core/report.ts';
 import type { AppPack, Medium, Severity, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
 import { LABELS } from '../src/core/verdict.ts';
@@ -136,7 +137,7 @@ function update(): void {
   range.setAttribute('aria-valuetext', label);
   const analysis = check(version);
   const others = info.medium === 'text' ? analyzeOthers(PACKS, pack, { video: info, transcript, versionOf: (p) => p.app.latestStable }) : [];
-  view.render(pack, analysis, others);
+  view.render(pack, analysis, others, newerTutorial(pack, analysis, others, info, PACKS));
   const hits = [analysis, ...others.map((o) => o.analysis)].flatMap((a) => a.matches.flatMap((m) => m.hits));
   get('lines').replaceChildren(...transcript.segments.map((line) => {
     const timed = info.medium === 'video';

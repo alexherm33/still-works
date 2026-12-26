@@ -1,5 +1,7 @@
 /** Put into a page by a click on the extension's icon. Checks the tutorial on it, whatever the website is. */
 import { aboutText, detectApp, familyOf, mostNamed } from './core/detect.ts';
+import { newerTutorial } from './core/newer.ts';
+import { PACKS } from './data.ts';
 import { loadSettings } from './settings.ts';
 import { readArticle } from './sites/article.ts';
 import { enabledPacks, judge, newView } from './sites/check.ts';
@@ -37,7 +39,7 @@ async function main(): Promise<void> {
     const pack = packs.find((p) => p.app.id === id);
     if (!pack) return;
     const { analysis, others } = judge(piece, pack, settings);
-    view.render(pack, analysis, others);
+    view.render(pack, analysis, others, newerTutorial(pack, analysis, others, piece.info, PACKS));
     view.toggle(true);
   };
   openFloating(view, packs.map((p) => p.app), found?.app.id ?? '', show);

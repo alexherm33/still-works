@@ -18,6 +18,8 @@ A Chrome extension that shows whether a tutorial still works in the version of t
 
 The badge gives one of four answers: *Still works*, *Some steps probably changed*, *Mostly outdated* or *Not enough information*. Click it to see why, with the exact spots, comments, links to the official source and, for many coding changes, the old and new code.
 
+Is a tutorial outdated? Then the panel has a link such as *Find React Router 8 tutorials*. It opens a YouTube search for your version and the subject of the tutorial, for example "React Router 8 build a menu 2026". The words are shown beside the link, and nothing goes to YouTube until you click it.
+
 No badge? Click the extension's icon. It says why, for example because a Stack Overflow question is only about PHP, and lets you choose an application to check the page anyway.
 
 There is no account, server or tracking. Everything runs in your browser.
@@ -72,6 +74,8 @@ Every change has a severity: `breaking` (removed or replaced), `moved` (somewher
 3. **Some steps probably changed**: at least 1 `breaking` or `moved` match, or 3 `minor` ones, or two commenters who report problems, or the tutorial is from before a full redesign (`baseline` in the data, such as Blender 2.80).
 4. **Still works**: the versions are the same, or everything was read and nothing above applied. Tutorials from before the first release in the data file are the exception: if nothing is found there, the answer is rule 5.
 5. **Not enough information**: anything else, such as a version difference without a transcript.
+
+The search for a newer tutorial is made in `src/core/newer.ts`. It takes the title without the application, its version and words such as "full course", and replaces an old name by the new one: `useHistory` becomes `useNavigate`. The year is added when you use the newest version, because that brings recent videos to the top. For a Reddit post or a text pasted on the website, only the application and version are used.
 
 A version gap alone can never give *Mostly outdated*.
 
@@ -143,12 +147,12 @@ These settings in `app.json` are optional:
 | `editions` | Versions with a name instead of a number, such as New Outlook, with the phrases in a title that mean them. |
 | `legacy` | Old versions that people kept using, oldest first, recognised by their code: `raw_input` means Python 2. `unless` has names that only newer texts use, and `until` is the day from which the signs no longer count. |
 | `detect.topics` | Stack Overflow tags and subreddits about this application. |
-| `detect.partOf` | The applications it is used inside. React Router is part of React, so a title that names both is about React Router. |
+| `detect.partOf` | The applications it is used inside. React Router is part of React, so a title that names both is about React Router, and so is a text that names React Router at least half as often as React. |
 | `detect.subject` | People follow whole courses about it. "Python Django Course" is about Django, while "React Course with React Router" is about React. |
 | `detect.lowercase` | The name is written in small letters, such as pandas, so a capital says nothing. |
 | `detect.stack` | One word or several. Applications with the same word here are checked together when a tutorial uses several of them. |
 | `detect.rivals` | Applications that do the same job, such as Vue and React. They are not checked next to each other. |
-| `detect.code` | Names in code that only this application has, to recognise a loose piece of code on the website. |
+| `detect.code` | Names in code that only this application has. They recognise a loose piece of code on the website, and a title such as "useHistory and Redirect hooks in React", which is about React Router. |
 | `detect.notWith` | Frameworks with their own versions. When the title or tags name one, this application is left out. |
 | `detect.bareVersions` | Accept a version in a title without the name in front of it. |
 

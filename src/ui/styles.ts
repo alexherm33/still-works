@@ -29,6 +29,9 @@ button,a{font:inherit;color:inherit}
 h3{margin:16px 0 4px;font-size:14px;line-height:20px;font-weight:500}
 p{margin:0 0 4px}
 .soft{color:var(--soft)}
+.next{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:8px 0}
+.next a{font-weight:500}
+.next span{font-size:13px;overflow-wrap:anywhere}
 .ruler{margin:2px 0 14px}
 .track{position:relative;height:36px;margin:0 6px}
 .track::before{content:"";position:absolute;left:0;right:0;top:11px;height:1px;background:var(--soft)}
@@ -71,6 +74,6 @@ blockquote{margin:0;padding:7px 0;border-top:1px solid var(--line);overflow-wrap
 blockquote:first-of-type{border-top:0}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
 .plain{padding:2px 5px;margin:-2px -5px;border:0;border-radius:3px;background:none;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-@media (pointer:coarse){.badge,.time,.plain,.example summary{min-height:44px}}
+@media (pointer:coarse){.badge,.time,.plain,.example summary{min-height:44px}.next a{padding:12px 0}}
 @media (forced-colors:active){.badge{border:1px solid}.panel{border:1px solid}}
 `;

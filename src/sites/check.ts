@@ -1,6 +1,7 @@
 import { analyze, type Analysis } from '../core/analyze.ts';
 import { detectApp } from '../core/detect.ts';
 import { looksEnglish } from '../core/text.ts';
+import { newerTutorial } from '../core/newer.ts';
 import { analyzeOthers, overall, type Other } from '../core/report.ts';
 import type { AppPack } from '../core/types.ts';
 import type { Message } from '../background.ts';
@@ -44,7 +45,7 @@ export function showPieces(pieces: Piece[], settings: Settings, chosen?: AppPack
     const { analysis, others } = judge(piece, pack, settings);
     if (piece.quiet && !chosen && !['some', 'outdated'].includes(overall(analysis.verdict.kind, others))) return [];
     const view = newView(piece);
-    view.render(pack, analysis, others);
+    view.render(pack, analysis, others, newerTutorial(pack, analysis, others, piece.info, PACKS));
     piece.place(view.host);
     view.setDark(isDark(view.host));
     return [view];

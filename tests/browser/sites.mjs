@@ -63,6 +63,9 @@ await Promise.all([['copy', 1, {}], ['copy with another layout', 2, { layout: 'o
   await badges(page).first().click();
   const panel = await text(page.locator('[data-still-works] section.panel').first());
   check(`Stack Overflow ${name}: the panel names the change`, /createRoot/.test(panel), panel.slice(0, 300));
+  const search = page.locator('[data-still-works] .next').first();
+  const words = /“(.+)”/.exec(await text(search))?.[1] ?? '';
+  check(`Stack Overflow ${name}: a link to newer tutorials opens a search with the words beside it`, /^React 19 /.test(words) && await search.locator('a').getAttribute('href') === `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`, await text(search));
   if (options.layout !== 'other') check(`Stack Overflow ${name}: the comment is used`, /reader1/.test(panel), panel.slice(0, 300));
   await shot(page, `so-${n}`);
 })));

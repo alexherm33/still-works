@@ -2,6 +2,7 @@ import { analyze, finish, type Analysis } from './core/analyze.ts';
 import { fingerprints, readCache, writeCache, type OtherBase, type Store } from './core/cache.ts';
 import { readAge } from './core/age.ts';
 import { searchHint } from './core/hint.ts';
+import { newerTutorial } from './core/newer.ts';
 import { analyzeOthers, type Other } from './core/report.ts';
 import { detectApp, familyOf, mostNamed } from './core/detect.ts';
 import { relevantChanges } from './core/match.ts';
@@ -106,7 +107,7 @@ async function show(id: string, video: TutorialInfo & { hasCaptions: boolean }, 
     const state = JSON.stringify(analysis);
     if (state === shown) return;
     shown = state;
-    view.render(pack, analysis, others);
+    view.render(pack, analysis, others, newerTutorial(pack, analysis, others, video, PACKS));
   };
   update();
   youtube.watchComments(id, (loaded) => { comments = loaded; update(); }, signal);

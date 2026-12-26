@@ -1,5 +1,6 @@
 import type { Analysis } from '../core/analyze.ts';
 import type { AppConfig, AppPack, Change, ChangeMatch, Medium, VersionFinding } from '../core/types.ts';
+import type { Newer } from '../core/newer.ts';
 import { hasFindings, overall, type Other } from '../core/report.ts';
 import { isStale, LABELS } from '../core/verdict.ts';
 import { editionOf, fullName, monthOf, versionLabel } from '../core/versions.ts';
@@ -87,7 +88,7 @@ export class View {
     this.panel.replaceChildren(h('p', { class: 'soft' }, 'Reading the transcript. This usually takes a few seconds.'));
   }
 
-  render(pack: AppPack, analysis: Analysis, others: Other[] = []): void {
+  render(pack: AppPack, analysis: Analysis, others: Other[] = [], newer: Newer | null = null): void {
     const { verdict, matches, comments, finding } = analysis;
     const kind = overall(verdict.kind, others);
     const found = others.filter(hasFindings);
@@ -111,6 +112,8 @@ export class View {
       verdict.from !== '' && verdict.direction !== 'same' && !app.living && ruler(pack.app, verdict.from, verdict.to, relevant),
       ...verdict.reasons.map((r) => h('p', {}, r)),
       ...found.map((o) => h('p', {}, `It also uses ${o.pack.app.name}, where ${o.analysis.matches.length === 1 ? '1 thing' : `${o.analysis.matches.length} things`} ${o.pack.app.living ? (o.analysis.matches.length === 1 ? 'is outdated' : 'are outdated') : 'changed'}. See below.`)),
+      // The words are shown, so that nobody sends something to YouTube without knowing what.
+      newer && h('p', { class: 'next' }, h('a', { href: newer.url, target: '_blank', rel: 'noopener', 'data-key': 'newer' }, newer.label), h('span', { class: 'soft' }, `Searches YouTube for “${newer.query}”`)),
       h('p', { class: 'soft' }, `Confidence: ${verdict.confidence}. ${verdict.confidenceNotes.join(' ')}`.trim()),
       h('p', { class: 'soft' }, this.versionLine(pack, finding)),
       isStale(app.checked) && h('p', { class: 'soft' }, `The change list was last checked in ${monthOf(app.checked)}. Install a newer version of the extension to update it.`),

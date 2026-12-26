@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/core/analyze.ts';
-import { detectApp, familyOf, mostNamed } from '../src/core/detect.ts';
+import { aboutText, detectApp, familyOf, mostNamed } from '../src/core/detect.ts';
 import { hasSpeech } from '../src/core/text.ts';
 import { PACKS, packById } from '../src/data.ts';
 import { lines, video } from './helpers.ts';
@@ -63,4 +63,21 @@ test('a video with only music is not called a foreign language', () => {
   assert.equal(verdict.kind, 'unknown');
   assert.match(verdict.confidenceNotes.join(' '), /Nobody speaks/);
   assert.doesNotMatch(verdict.confidenceNotes.join(' '), /English/);
+});
+
+test('a code name that only one application has says more than the name of what it is used in', () => {
+  assert.equal(which({ title: 'useHistory and Redirect hooks in React', medium: 'page' }), 'react-router');
+  assert.equal(which({ title: 'React JS Tutorial #30 useNavigate', tags: ['reactjs'] }), 'react-router');
+  assert.equal(which({ title: 'How to use pd.read_csv in Python', tags: ['python'] }), 'pandas');
+  // A course about React stays about React, and the name of another application says more than code.
+  assert.equal(which({ title: 'React Full Course: hooks, BrowserRouter and Redux', tags: ['react'] }), 'react');
+  assert.notEqual(which({ title: 'Next.js useRouter vs useNavigate', tags: ['nextjs'] }), 'react-router');
+  assert.equal(which({ title: 'TanStack Router tutorial: useNavigate', tags: ['react'] }), null);
+});
+
+test('"React Router" in a text is not a mention of React itself', () => {
+  const routes = lines(...Array.from({ length: 6 }, () => 'With React Router every page gets its own routes and routing in your browser'), 'You know React already.', 'React shows the component.');
+  assert.equal(aboutText(PACKS, routes)?.app.id, 'react-router');
+  const course = lines(...Array.from({ length: 12 }, () => 'React shows a component with props and hooks'), 'React Router has routes', 'use React Router for routing');
+  assert.equal(aboutText(PACKS, course)?.app.id, 'react');
 });
