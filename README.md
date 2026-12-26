@@ -169,6 +169,8 @@ Ollama refuses browser extensions by default. Set the environment variable `OLLA
 
 `npm run build` also writes the website to `dist/website`. It is a static folder that you can put on any web host, or open directly with `index.html`. Every push to `main` publishes it with GitHub Pages; see `.github/workflows/website.yml`.
 
+Under *Your own text*, visitors can paste an article, a transcript or some code and get the same answer as in the extension, without installing it. `website/paste.ts` reads the text and recognizes the application; the rest is the code from `src/core`. The text stays in the browser: it is not sent or saved.
+
 The films and pictures show the real extension on example pages from `scripts/media/pages.mjs`, which were written for the website. After a change in how the extension looks, make them again with `npm run build && npm run media`, and commit `website/media`.
 
 On wide screens the first film starts at a desk. That room and the person are one still picture made with AI, `scripts/media/desk.png`, and the page says so. `scripts/media/desk.mjs` makes it move and puts `lesson-wide.mp4` on the laptop. `ONLY=desk npm run media` makes only that film again.

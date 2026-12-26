@@ -26,6 +26,7 @@ a{color:var(--link);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:.125rem}
 :focus-visible{outline:.1875rem solid var(--link);outline-offset:.1875rem;border-radius:1px}
 code{font:.9em/1.4 ui-monospace,Consolas,monospace;background:var(--sheet);padding:.1em .35em;border-radius:var(--radius);overflow-wrap:anywhere}
+[hidden]{display:none!important}
 .hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:absolute;left:-999px}.skip:focus{left:var(--edge);top:.5rem;background:var(--sheet);padding:.5rem .75rem;z-index:5}
 
@@ -47,6 +48,14 @@ nav{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
 .apps label:hover{color:var(--ink)}
 .apps label:has(:checked){color:var(--ink);font-weight:620;border-color:var(--key)}
 .apps label:has(:focus-visible){outline:.1875rem solid var(--link);outline-offset:.125rem}
+/* a text of your own: the box is as wide as the answer below it */
+.own{display:grid;grid-template-columns:var(--thirds);gap:var(--s3) var(--gap);margin-bottom:var(--s4)}
+.own-box{grid-column:span 2;display:flex;flex-direction:column;gap:var(--s2)}
+.own-facts{display:grid;align-content:start;gap:var(--s2)}
+.own-facts label:not(:first-child){margin-top:var(--s2)}
+.own-facts select{width:100%}
+textarea{display:block;flex:1;width:100%;min-height:14rem;padding:.75rem .875rem;font:inherit;color:inherit;background:var(--ground);border:1px solid var(--soft);border-radius:var(--radius);resize:vertical}
+textarea::placeholder{color:var(--soft);opacity:1}
 .scrub label{display:block}
 .scrub output{font-weight:680;font-stretch:82%;font-size:1.375rem;margin-left:.2em;font-variant-numeric:tabular-nums}
 .timeline{--thumb:1.625rem;--floor:8.5rem;position:relative;height:12.25rem;margin:var(--s2) 0 var(--s3);perspective:93.75rem;perspective-origin:30% -11.875rem;margin-inline:max(0px,min(2.375rem,37%/var(--count)) - 1.25rem)}
@@ -67,6 +76,8 @@ nav{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
 /* the blocks are seen from the left, so the middle of their front is a little to the right */
 .timeline .num{position:absolute;top:10.5rem;transform:translateX(calc(-50% + .5625rem));font-size:.8125rem;font-stretch:80%;color:var(--soft);font-variant-numeric:tabular-nums}
 .timeline .made{position:absolute;top:1.375rem;margin-left:calc(var(--w)/-2 + .4375rem);font-size:.8125rem;line-height:1.2;white-space:nowrap}
+/* on the right half there is no room behind it, so it ends where its block ends */
+.timeline .made.before{transform:translateX(calc(-100% + var(--w)))}
 .timeline input{position:absolute;z-index:1;inset:0;width:100%;height:100%;margin:0;background:none;cursor:ew-resize;-webkit-appearance:none;appearance:none}
 .timeline input::-webkit-slider-runnable-track{height:12.25rem}
 .timeline input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:2.75rem;background:linear-gradient(var(--link),var(--link)) center/.125rem 100% no-repeat,linear-gradient(var(--link),var(--link)) top/100% 1.375rem no-repeat;border-radius:.125rem;margin-top:0}
@@ -82,6 +93,9 @@ nav{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
 .captions time{color:var(--soft);font-variant-numeric:tabular-nums}
 .captions mark{background:none;color:inherit;border-bottom:.1875rem solid var(--key);font-weight:620}
 .captions li.now{background:var(--ground)}
+/* a pasted text can be very long */
+.captions ol.long{max-height:42rem;overflow-y:auto;margin-left:-.5rem;padding-left:.5rem}
+.pair.pasted .watch{min-height:0}
 .note{margin-top:var(--s3);color:var(--soft);font-size:.9375rem;max-width:46em}
 
 /* solid things */
@@ -228,8 +242,8 @@ footer{padding:var(--s3) var(--edge) var(--s4);border-top:1px solid var(--line);
   #lesson{background-image:url(media/lesson-phone.webp)}
 }
 @media (max-width:820px){
-  .intro,.pair,.twocol,.known,.rules,.changes,.privacy,.install,.limits{grid-template-columns:minmax(0,1fr)}
-  .intro h1,.watch,.twocol>:last-child,.limits .columns,.privacy dd,.release ul,.rules>*,.rules>.lead,.changes>*,.changes>.lead,.changes>.filter,.changes>#more,.privacy>*,.privacy>p,.install>p,.install>ol{grid-column:1}
+  .intro,.pair,.own,.twocol,.known,.rules,.changes,.privacy,.install,.limits{grid-template-columns:minmax(0,1fr)}
+  .intro h1,.watch,.own-box,.twocol>:last-child,.limits .columns,.privacy dd,.release ul,.rules>*,.rules>.lead,.changes>*,.changes>.lead,.changes>.filter,.changes>#more,.privacy>*,.privacy>p,.install>p,.install>ol{grid-column:1}
   .rules>.lead,.changes>.lead,.install>p{margin-top:var(--s2)}.limits .columns{margin-top:var(--s3)}
   .asides,.limits .columns{columns:1}.asides p:nth-child(n+3){break-before:auto}
   .watch{min-height:0}

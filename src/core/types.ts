@@ -93,8 +93,8 @@ export type TranscriptState = 'ok' | 'none' | /** Captions, but nobody speaks. *
 
 export interface Transcript { state: TranscriptState; segments: Segment[] }
 
-/** Where the tutorial was found. Decides the wording: a video has a transcript, a page has text. */
-export type Medium = 'video' | 'page' | 'answer' | 'post';
+/** Where the tutorial was found. Decides the wording: a video has a transcript, a page has text. `text` is pasted on the website. */
+export type Medium = 'video' | 'page' | 'answer' | 'post' | 'text';
 
 export interface TutorialInfo {
   /** Words from the address of a page, the most specific part first. Only used to recognise the application. */

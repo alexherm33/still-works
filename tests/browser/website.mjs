@@ -121,6 +121,61 @@ await Promise.all([
     await page.waitForTimeout(1200);
     check('two films side by side take turns', first === 'answers -' && await both() === '- article', `${first} then ${await both()}`);
   }),
+  visit('your own text', { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' }, async (page) => {
+    const badge = page.locator('#view button.badge');
+    const panel = page.locator('#view section.panel');
+    const paste = async (text) => { await page.locator('#own-text').fill(text); await page.waitForTimeout(450); };
+    const standing = () => page.locator('.release-block').evaluateAll((all) => all.map((b) => b.dataset.version + (b.classList.contains('up') ? '' : ' down') + (b.classList.contains('made-in') ? ' made' : '') + (b.classList.contains('frame') ? '*' : '')).join(', '));
+    await page.waitForLoadState('networkidle');
+    await page.getByText('Your own text', { exact: true }).click();
+    check('the box starts empty, without an answer', await page.locator('#own-text').isVisible() && !(await page.locator('#result').isVisible()) && !(await page.locator('#scrub').isVisible()));
+    const sent = [];
+    page.on('request', (r) => sent.push(r.url()));
+
+    await paste('Hello, how are you today?');
+    check('a text about nothing known says so', /not clear which application/.test(await panel.innerText()) && await page.locator('#video-title').innerText() === '');
+    await paste('https://example.com/react-tutorial');
+    check('a link gets an explanation', /only a link/.test(await panel.innerText()));
+
+    await paste('Build a menu with React Router v5\nPut your pages in a <Switch>.\nCall useHistory to go back.\nSend visitors on with <Redirect to="/home" />.\n<img src=x onerror="document.title=1">');
+    check('a pasted article gets an answer', /Mostly outdated\s*React Router 5 → 8/.test(await badge.innerText()), await badge.innerText());
+    check('the application is recognized', await page.locator('#own-app').evaluate((s) => s.selectedOptions[0].textContent) === 'Recognized: React Router');
+    check('what changed is underlined in the text', (await page.locator('#lines mark').allInnerTexts()).join() === '<Switch,useHistory,<Redirect', (await page.locator('#lines mark').allInnerTexts()).join());
+    check('pasted HTML stays text', await page.locator('#lines img').count() === 0 && await page.title() !== '1');
+    check('the blocks start before the version of the text', await standing() === '3, 4, 5 made, 6*, 7, 8', await standing());
+    await panel.locator('li', { hasText: 'useHistory was replaced' }).locator('button.spot').click();
+    check('a finding leads to its line', /useHistory/.test(await page.locator('#lines .now').innerText()));
+    await page.locator('#version').focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+    check('someone can use an older version than the text', /newer than your 4/.test(await panel.innerText()), await panel.innerText());
+    await page.locator('#own-text').press('End');
+    await page.locator('#own-text').pressSequentially(' ok');
+    await page.waitForTimeout(450);
+    check('and keeps it while typing', await page.locator('#version-out').innerText() === 'React Router 4');
+
+    await paste("ReactDOM.render(<App />, document.getElementById('root'));");
+    check('code without a version is honest about that', /React \? → 19/.test(await badge.innerText()) && !(await page.locator('#scrub').isVisible()), await badge.innerText());
+    await page.locator('#own-year').selectOption('2019');
+    check('the year helps', /React ~16\.8 → 19/.test(await badge.innerText()) && await page.locator('#scrub').isVisible(), await badge.innerText());
+    await page.locator('#own-app').selectOption('javascript');
+    check('another application can be chosen', /JavaScript/.test(await badge.innerText()) && !(await page.locator('#scrub').isVisible()), await badge.innerText());
+
+    check('nothing is sent or saved', !sent.length && await page.evaluate(() => localStorage.length + sessionStorage.length === 0 && !document.cookie), sent.join(' '));
+    await page.getByText('Python answer', { exact: true }).click();
+    check('the examples still work after it', /Python 3\.7 → 3\.15/.test(await badge.innerText()) && !(await page.locator('#own').isVisible()), await badge.innerText());
+    await page.getByText('Your own text', { exact: true }).click();
+    check('and the text is still there', /^ReactDOM/.test(await page.locator('#own-text').inputValue()) && /JavaScript/.test(await badge.innerText()));
+  }),
+  ...[['very wide', 3840, 1930], ['laptop', 1366, 768], ['phone', 360, 740]].map(([name, width, height]) => visit(`your own text, ${name}`, { viewport: { width, height }, reducedMotion: 'reduce' }, async (page) => {
+    await page.getByText('Your own text', { exact: true }).click();
+    await page.locator('#own-text').fill('TypeScript 3.0 for beginners\n' + 'We open the file and put "target": "es3" in it.\n'.repeat(80));
+    await page.waitForTimeout(600);
+    const at = await page.evaluate(() => Object.fromEntries(['#own-text', '.watch', '.own-facts', '.captions', '#lines'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [q, { left: Math.round(r.left), right: Math.round(r.right), height: r.height }]; })));
+    const same = (a, b) => Math.abs(at[a].left - at[b].left) <= 1 && Math.abs(at[a].right - at[b].right) <= 1;
+    check(`the box is as wide as the answer (${name})`, same('#own-text', '.watch') && same('.own-facts', '.captions'), JSON.stringify(at));
+    check(`a long text does not make the page endless (${name})`, at['#lines'].height < 1400, JSON.stringify(at));
+    check(`nothing sticks out at the side (${name})`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  })),
   visit('phone', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }, async (page) => {
     await page.locator('#lesson').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);

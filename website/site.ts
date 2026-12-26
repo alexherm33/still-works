@@ -1,19 +1,24 @@
 import { analyze } from '../src/core/analyze.ts';
-import { changesBetween, findChangeIn } from '../src/core/match.ts';
-import type { AppPack, Medium, VerdictKind } from '../src/core/types.ts';
-import { versionIndex, versionLabel } from '../src/core/versions.ts';
+import { analyzeOthers, overall } from '../src/core/report.ts';
+import type { AppPack, Medium, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
+import { LABELS } from '../src/core/verdict.ts';
+import { detectVersion, versionIndex, versionLabel } from '../src/core/versions.ts';
 import { PACKS, packById } from '../src/data.ts';
 import { clock, h } from '../src/ui/dom.ts';
 import { verdictMark } from '../src/ui/marks.ts';
 import { View } from '../src/ui/view.ts';
 import { EXAMPLES, type Example } from './examples.ts';
 import { sides } from './depth.ts';
+import { isLink, readPasted, recognize, transcriptOf } from './paste.ts';
 import './films.ts';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const range = get<HTMLInputElement>('version');
 
-/* ---------- the example ---------- */
+/* ---------- try it ---------- */
+
+/** What is checked: one of the examples, or a text that someone pasted. */
+interface Tutorial { pack: AppPack; info: TutorialInfo; transcript: Transcript; /** '' when unknown. */ from: string }
 
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const actions = {
@@ -21,7 +26,7 @@ const actions = {
     for (const li of get('lines').children) li.classList.toggle('now', (li as HTMLElement).dataset.start === String(seconds));
     get('lines').querySelector('.now')?.scrollIntoView({ block: 'nearest' });
   },
-  openOptions: () => range.focus(),
+  openOptions: () => (!get('scrub').hidden ? range : tutorial.from ? ownApp : ownYear).focus(),
   linkTo: (seconds: number) => `#line-${seconds}`,
 };
 let view: View;
@@ -41,75 +46,148 @@ const enlarge = () => get('view').style.setProperty('zoom', String(parseFloat(ge
 addEventListener('resize', enlarge);
 enlarge();
 
-const SAID: Record<Medium, string> = { video: 'What is said in the video', page: 'What the article says', answer: 'What the answer says', post: 'What the post says' };
+const SAID: Record<Medium, string> = { video: 'What is said in the video', page: 'What the article says', answer: 'What the answer says', post: 'What the post says', text: 'Your text' };
+/** Someone can use an older version than the one a pasted text was made for, so there are always a few to choose from. */
+const LEAST = 6;
 
-let example: Example = EXAMPLES[0]!;
-let pack: AppPack = packById(example.app)!;
+let tutorial: Tutorial;
 let shown: string[] = [];
 
-function load(next: Example): void {
-  example = next;
-  pack = packById(next.app)!;
-  const { app } = pack;
-  const start = versionIndex(app, example.from);
-  shown = app.releases.slice(start).map(([v]) => v);
-  const place = (i: number) => (i / (shown.length - 1)) * 100;
+const check = (userVersion: string) => analyze({ pack: tutorial.pack, userVersion, comments: [], transcript: tutorial.transcript, video: tutorial.info });
 
+function show(next: Tutorial, version = ''): void {
+  tutorial = next;
+  const { pack: { app }, info, from } = next;
+  const pasted = info.medium === 'text';
+  // Without a version, or for an application that updates itself, there is nothing to drag to.
+  const drag = from !== '' && !app.living && !app.continuous;
+  get('scrub').hidden = !drag;
+  const made = versionIndex(app, from);
+  const start = pasted ? Math.max(0, Math.min(made, app.releases.length - LEAST)) : made;
+  shown = drag ? app.releases.slice(start).map(([v]) => v) : [app.latestStable];
+  if (drag) timeline(made - start);
+  range.max = String(shown.length - 1);
+  range.value = String(shown.includes(version) ? shown.indexOf(version) : shown.length - 1);
+  if (!pasted) get('video-title').textContent = info.title;
+  get('said').textContent = SAID[info.medium!];
+  update();
+}
+
+/** Every release is a block. The ones with something from this tutorial are keyframes. */
+function timeline(made: number): void {
+  const place = (i: number) => (i / (shown.length - 1)) * 100;
   const rail = h('div', { class: 'rail', 'aria-hidden': 'true' });
   rail.append(h('i', { class: 'floor' }));
-  rail.append(h('span', { class: 'made', style: 'left:0' }, 'tutorial made'));
-  const hits = changesBetween(pack, example.from, shown.at(-1)!).filter((c) => example.lines.some((l) => findChangeIn(c, l.text).length));
-  const versions = [...new Set(hits.map((c) => c.version))];
-  // Every release is a block. The ones with something from this tutorial are keyframes.
+  rail.append(h('span', { class: `made${place(made) > 50 ? ' before' : ''}`, style: `left:${place(made)}%` }, 'tutorial made'));
+  const versions = new Set([shown.at(-1)!, ...(made ? [shown[0]!] : [])].flatMap((v) => check(v).matches.map((m) => m.change.version)));
   get('timeline').style.setProperty('--count', String(shown.length));
-  shown.forEach((v, i) => rail.append(h('div', { class: `release-block${i === 0 ? ' made-in' : ''}${versions.includes(v) ? ' frame' : ''}`, style: `left:${place(i)}%`, 'data-version': v }, h('b', {}, h('span', {}, v)), ...sides())));
+  shown.forEach((v, i) => rail.append(h('div', { class: `release-block${i === made ? ' made-in' : ''}${versions.has(v) && i !== made ? ' frame' : ''}`, style: `left:${place(i)}%`, 'data-version': v }, h('b', {}, h('span', {}, v)), ...sides())));
   let last = -100;
   shown.forEach((v, i) => {
-    const wanted = i === 0 || i === shown.length - 1 || versions.includes(v);
+    const wanted = i === 0 || i === made || i === shown.length - 1 || versions.has(v);
     if (!wanted || place(i) - last < 7 || (i !== shown.length - 1 && 100 - place(i) < 7)) return;
     last = place(i);
     rail.append(h('span', { class: 'num', style: `left:${place(i)}%` }, v));
   });
   get('timeline').querySelector('.rail')?.remove();
   get('timeline').prepend(rail);
+}
 
-  range.max = String(shown.length - 1);
-  range.value = range.max;
-  get('video-title').textContent = example.title;
-  get('said').textContent = SAID[example.medium];
-  newView(example.medium);
-  update();
+/** The line with everything that was found in it underlined. */
+function marked(text: string, phrases: string[]): (Node | string)[] {
+  const parts: (Node | string)[] = [];
+  let end = 0;
+  for (const { at, phrase } of phrases.map((phrase) => ({ at: text.indexOf(phrase), phrase })).sort((a, b) => a.at - b.at || b.phrase.length - a.phrase.length)) {
+    if (at < end) continue;
+    parts.push(text.slice(end, at), h('mark', {}, phrase));
+    end = at + phrase.length;
+  }
+  return [...parts, text.slice(end)];
 }
 
 function update(): void {
+  const { pack, info, transcript } = tutorial;
   const version = shown[Number(range.value)]!;
   const label = `${pack.app.name} ${version}`;
   get('version-out').textContent = label;
   range.setAttribute('aria-valuetext', label);
-  const analysis = analyze({
-    pack, userVersion: version, comments: [], transcript: { state: 'ok', segments: example.lines },
-    video: { id: 'example', medium: example.medium, title: example.title, description: '', tags: [], channel: '', category: '', published: '', lengthSeconds: 600 },
-  });
-  view.render(pack, analysis);
+  const analysis = check(version);
+  const others = info.medium === 'text' ? analyzeOthers(PACKS, pack, { video: info, transcript, versionOf: (p) => p.app.latestStable }) : [];
+  view.render(pack, analysis, others);
   for (const block of get('timeline').querySelectorAll<HTMLElement>('.release-block')) {
     block.classList.toggle('up', versionIndex(pack.app, block.dataset.version!) <= versionIndex(pack.app, version));
   }
-  const active = analysis.matches.map((m) => m.change);
-  get('lines').replaceChildren(...example.lines.map((line) => {
-    const hit = active.flatMap((c) => (analysis.matches.find((m) => m.change === c)!.hits.some((x) => x.start === line.start) ? findChangeIn({ ...c, requires: undefined }, line.text) : []))[0];
-    const words = hit ? [line.text.slice(0, hit.index), h('mark', {}, line.text.slice(hit.index, hit.index + hit.length)), line.text.slice(hit.index + hit.length)] : [line.text];
-    const timed = example.medium === 'video';
-    return h('li', { id: `line-${line.start}`, 'data-start': line.start, class: timed ? 'timed' : '' }, timed && h('time', {}, clock(line.start)), h('span', {}, ...words));
+  const hits = [analysis, ...others.map((o) => o.analysis)].flatMap((a) => a.matches.flatMap((m) => m.hits));
+  get('lines').replaceChildren(...transcript.segments.map((line) => {
+    const timed = info.medium === 'video';
+    return h('li', { id: `line-${line.start}`, 'data-start': line.start, class: timed ? 'timed' : '' }, timed && h('time', {}, clock(line.start)),
+      h('span', {}, ...marked(line.text, hits.filter((x) => x.start === line.start).map((x) => x.phrase))));
   }));
-}
-
-for (const [i, e] of EXAMPLES.entries()) {
-  const input = h('input', { type: 'radio', name: 'example', checked: i === 0 });
-  input.addEventListener('change', () => load(e));
-  get('demo-apps').append(h('label', {}, input, e.name));
+  if (info.medium === 'text') get('own-status').textContent = `${LABELS[overall(analysis.verdict.kind, others)]}, ${label}`;
 }
 range.addEventListener('input', update);
-load(example);
+
+function load({ app, medium, title, from, lines }: Example): void {
+  newView(medium);
+  show({
+    pack: packById(app)!, from, transcript: { state: 'ok', segments: lines },
+    info: { id: 'example', medium, title, description: '', tags: [], channel: '', category: '', published: '', lengthSeconds: 600 },
+  });
+}
+
+/* ---------- a text of your own ---------- */
+
+const own = get<HTMLTextAreaElement>('own-text');
+const ownApp = get<HTMLSelectElement>('own-app');
+const ownYear = get<HTMLSelectElement>('own-year');
+const recognized = ownApp.options[0]!;
+
+function checkOwn(): void {
+  const pasted = readPasted(own.value, ownYear.value);
+  const found = recognize(PACKS, pasted);
+  const pack = packById(ownApp.value) ?? found.pack;
+  const link = isLink(own.value);
+  const empty = !pasted.segments.length;
+  recognized.textContent = empty || link ? 'Recognize it' : found.pack ? `Recognized: ${found.pack.app.name}` : 'Not recognized, choose one';
+  get('result').hidden = empty;
+  get('captions').hidden = link || !pack;
+  if (pack && !link && !empty) {
+    const transcript = transcriptOf(pack, pasted.segments);
+    const { versions } = detectVersion(pack.app, pasted.info, pasted.segments);
+    show({ pack, transcript, info: pasted.info, from: versions.at(-1) ?? '' }, tutorial.pack === pack ? shown[Number(range.value)] : '');
+    return;
+  }
+  get('scrub').hidden = true;
+  const why = empty ? '' : link ? 'This is only a link, and a website cannot open other pages. Paste the text of the page here. The extension can check the page itself.'
+    : found.family.length ? `This is about ${found.family[0]!.app.family!.name}, which is different in every database. Choose the one you use: ${found.family.map((p) => p.app.name).join(', ')}.`
+      : 'It is not clear which application this is about, or there is no list for it yet. If it is one of the applications above, choose it.';
+  if (why) view.message(why);
+  get('own-status').textContent = why;
+}
+
+let typing = 0;
+own.addEventListener('input', () => { clearTimeout(typing); typing = window.setTimeout(checkOwn, 250); });
+ownApp.addEventListener('change', checkOwn);
+ownYear.addEventListener('change', checkOwn);
+for (let year = new Date().getFullYear(); year >= 2008; year--) ownYear.append(h('option', {}, String(year)));
+
+/** An example, or null for the box. */
+function choose(example: Example | null): void {
+  clearTimeout(typing);
+  get('own').hidden = Boolean(example);
+  get('about-examples').hidden = !example;
+  get('result').classList.toggle('pasted', !example);
+  get('lines').classList.toggle('long', !example);
+  get('lines').scrollTop = 0;
+  get('video-title').textContent = '';
+  if (example) { get('result').hidden = get('captions').hidden = false; load(example); } else { newView('text'); checkOwn(); }
+}
+for (const example of [...EXAMPLES, null]) {
+  const input = h('input', { type: 'radio', name: 'example', checked: example === EXAMPLES[0], autocomplete: 'off' });
+  input.addEventListener('change', () => choose(example));
+  get('demo-apps').append(h('label', {}, input, example?.name ?? 'Your own text'));
+}
+choose(EXAMPLES[0]!);
 
 /* ---------- rules ---------- */
 
@@ -126,7 +204,9 @@ const GROUPS: [string, (p: AppPack) => boolean][] = [
   ['Office', ({ app }) => !CODING.includes(app.id) && !app.offByDefault],
   ['3D and games (off until you switch them on)', ({ app }) => Boolean(app.offByDefault)],
 ];
-picker.append(...GROUPS.map(([label, belongs]) => h('optgroup', { label }, ...PACKS.filter(belongs).map(({ app, changes }) => h('option', { value: app.id }, `${app.name} (${changes.length})`)))));
+const groups = (name: (p: AppPack) => string) => GROUPS.map(([label, belongs]) => h('optgroup', { label }, ...PACKS.filter(belongs).map((p) => h('option', { value: p.app.id }, name(p)))));
+picker.append(...groups(({ app, changes }) => `${app.name} (${changes.length})`));
+ownApp.append(...groups(({ app }) => app.name));
 
 function ledger(all: boolean): void {
   const { app, changes } = packById(picker.value)!;

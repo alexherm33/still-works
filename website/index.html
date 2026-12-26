@@ -52,22 +52,37 @@
 
   <section class="demo" aria-labelledby="demo-title">
     <h2 id="demo-title">Try it with your version</h2>
-    <fieldset class="apps" id="demo-apps"><legend class="hidden">Example tutorial</legend></fieldset>
-    <div class="scrub">
+    <p class="lead">Choose an example, or paste a text of your own.</p>
+    <fieldset class="apps" id="demo-apps"><legend class="hidden">Tutorial to check</legend></fieldset>
+    <div class="own" id="own" hidden>
+      <div class="own-box">
+        <label for="own-text">Paste the text of a tutorial, or a piece of code</label>
+        <textarea id="own-text" rows="9" spellcheck="false" autocomplete="off" placeholder="An article, an answer, a transcript or some code. The answer appears below it."></textarea>
+      </div>
+      <div class="own-facts">
+        <label for="own-app">What it is about</label>
+        <select id="own-app" autocomplete="off"><option value="">Recognize it</option></select>
+        <label for="own-year">Written in, if no version is named</label>
+        <select id="own-year" autocomplete="off"><option value="">I don’t know</option></select>
+        <p class="note">Your text stays on this page. It is not sent or saved.</p>
+      </div>
+      <p class="hidden" id="own-status" role="status"></p>
+    </div>
+    <div class="scrub" id="scrub">
       <label for="version">Drag to the version you use: <output id="version-out" for="version"></output></label>
       <div class="timeline" id="timeline"><input type="range" id="version" step="1"></div>
     </div>
-    <div class="pair">
+    <div class="pair" id="result">
       <div class="watch">
         <p class="video-title" id="video-title"></p>
         <div id="view"></div>
       </div>
-      <div class="captions">
+      <div class="captions" id="captions">
         <h3 id="said">What is said in the video</h3>
         <ol id="lines"></ol>
       </div>
     </div>
-    <p class="note">These five tutorials were written for this page and do not exist elsewhere. The answer is worked out here by the same code and the same change list as in the extension.</p>
+    <p class="note"><span id="about-examples">These five tutorials were written for this page and do not exist elsewhere. </span>The answer is worked out here by the same code and the same change list as in the extension.</p>
     <noscript><p class="note">The example and the change list need JavaScript.</p></noscript>
   </section>
 
