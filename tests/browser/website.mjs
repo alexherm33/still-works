@@ -297,6 +297,38 @@ await Promise.all([
     const top = await page.locator('#lesson').evaluate((v) => v.getBoundingClientRect().top);
     check('a chapter below the film brings the film into view', top >= -1 && !(await film(page)).paused, `${top}`);
   }),
+  ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`policies, ${name}`, { viewport: { width, height } }, async (page) => {
+    const footer = () => page.evaluate(() => ({ owner: /Made and owned by @Tenvane/.test(document.querySelector('footer').innerText), links: [...document.querySelectorAll('footer li a')].map((a) => a.getAttribute('href')) }));
+    const home = await footer();
+    await page.locator('footer').getByRole('link', { name: 'Cookies' }).click();
+    await page.waitForURL(/policies\.html#cookies$/);
+    await page.waitForTimeout(700);
+    check(`the footer leads to the right policy (${name})`, await page.locator('#cookies h2').evaluate((h) => { const r = h.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    const here = await footer();
+    check(`both pages name the owner and link to every policy (${name})`, home.owner && here.owner && home.links.length === 4 && home.links.every((l, i) => l === `policies.html${here.links[i]}`), JSON.stringify([home, here]));
+    check(`every link on the page has a target (${name})`, await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every((a) => document.querySelector(a.getAttribute('href')))));
+    const text = await page.locator('main').innerText();
+    const limit = /const LIMIT = (\d+)/.exec(fs.readFileSync('src/core/cache.ts', 'utf8'))[1];
+    check(`the policy says how many results are kept (${name})`, text.includes(`the last ${limit} videos`));
+    check(`nothing sticks out on the page with policies (${name})`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole('link', { name: 'Still Works?' }).first().click();
+    await page.waitForURL(/index\.html$/);
+  })),
+  // What the privacy policy promises.
+  visit('privacy', { viewport: { width: 1366, height: 768 } }, async (page) => {
+    const asked = [];
+    page.on('request', (r) => asked.push([r.method(), r.url(), r.postData() ?? '']));
+    await page.reload();
+    await page.getByText('Your own text', { exact: true }).click();
+    await page.locator('#own-text').fill('My secret text about React 16 and ReactDOM.render');
+    await page.waitForTimeout(800);
+    await page.goto(new URL('policies.html', site).href);
+    const outside = asked.filter(([, url]) => !url.startsWith(new URL(site).origin) && !url.startsWith('data:'));
+    check('the website asks nothing from other websites', asked.length > 5 && !outside.length, JSON.stringify(outside));
+    check('a pasted text is not sent', asked.every(([method, url, body]) => method === 'GET' && !body && !/secret/.test(url)));
+    const kept = await page.evaluate(async () => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie, databases: (await indexedDB.databases()).length, caches: (await caches?.keys?.())?.length ?? 0 }));
+    check('there are no cookies, and nothing is kept', !(await page.context().cookies()).length && !kept.local && !kept.session && !kept.cookie && !kept.databases && !kept.caches, JSON.stringify([kept, await page.context().cookies()]));
+  }),
   visit('less motion', { viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' }, async (page) => {
     await page.waitForTimeout(1200);
     const quiet = await film(page);

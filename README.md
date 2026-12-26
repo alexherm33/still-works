@@ -187,6 +187,8 @@ A colour on the page always means an answer: red for mostly outdated, yellow for
 
 The films and pictures show the real extension on example pages from `scripts/media/pages.mjs`, which were written for the website. The pages are dark, like the website, and the extension follows by itself. After a change in how the extension looks, make them again with `npm run build && npm run media`, and commit `website/media`.
 
+`website/policies.html` is the page with the privacy policy, the terms and the copyright, and the footer of both pages names the owner. It describes what the code does: change it, and its date, when the extension starts to read, keep or send something else.
+
 On wide screens the first film starts at a desk. That room and the person are one still picture made with AI, `scripts/media/desk.png`, and the page says so. `scripts/media/desk.mjs` makes it move and puts `lesson-wide.mp4` on the laptop. `ONLY=desk npm run media` makes only that film again.
 
 ## Known limitations

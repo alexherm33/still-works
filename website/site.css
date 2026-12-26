@@ -272,7 +272,19 @@ figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3
 .install ol{padding-left:1.4em;margin-top:var(--s3)}
 .install li{padding:.3125rem 0 .3125rem .25rem}
 .install li::marker{font-weight:720}
-footer{padding:var(--s3) var(--edge) var(--s4);border-top:1px solid var(--line);font-size:.9375rem;color:var(--soft)}
+footer{display:grid;grid-template-columns:var(--thirds);gap:var(--s3) var(--gap);padding:var(--s4) var(--edge) var(--s5);border-top:1px solid var(--line);font-size:.9375rem;color:var(--soft)}
+footer a{color:var(--ink)}
+footer ul{list-style:none;display:flex;flex-wrap:wrap;align-content:start;gap:0 var(--s4)}
+footer li a{display:inline-block;padding:.25rem 0;margin-top:-.25rem}
+
+/* the page with the policies: the same columns, without pictures */
+.opening{display:grid;grid-template-columns:var(--thirds);gap:var(--s3) var(--gap);align-items:end;padding:var(--s4) var(--edge) var(--s3)}
+.opening h1{grid-column:1/-1;font-size:clamp(2.25rem,6.2vw,5.5rem)}
+.opening>p{grid-column:span 2;font-size:1.25rem;line-height:1.45;max-width:34em}
+.opening>.note{grid-column:3;font-size:.9375rem;color:var(--soft)}
+.policies .privacy{padding-block:var(--s5) var(--s3)}.policies .privacy:last-child{padding-bottom:var(--s6)}
+.policies .privacy:has(dl)>h2{grid-column:1/-1}.policies .privacy dl{margin:var(--s3) 0 0}
+.policies .privacy>p{padding-top:.25rem;max-width:40em}
 
 @media (max-width:1000px){
   .show{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
@@ -280,8 +292,8 @@ footer{padding:var(--s3) var(--edge) var(--s4);border-top:1px solid var(--line);
   .reel ol{max-height:none}
 }
 @media (max-width:820px){
-  .own,.pair,.scrub,.twocol,.known,.families,.rules,.changes,.privacy,.install,.limits{grid-template-columns:minmax(0,1fr)}
-  :is(.known,.rules,.changes,.privacy,.install,.limits,.twocol,.families,.own,.pair,.scrub)>*,.release ul,.privacy dd{grid-column:1!important}
+  .own,.pair,.scrub,.twocol,.known,.families,.rules,.changes,.privacy,.install,.limits,.opening,footer{grid-template-columns:minmax(0,1fr)}
+  :is(.known,.rules,.changes,.privacy,.install,.limits,.twocol,.families,.own,.pair,.scrub,.opening)>*,.release ul,.privacy dd{grid-column:1!important}
   .known>.lead,.rules>.lead,.changes>.lead,.install>p{padding-top:var(--s2)}.limits .columns{columns:1;margin-top:var(--s3)}
   .families{gap:0}.families h3:not(:first-child){padding-top:var(--s4)}
   .names{gap:0 1rem}.names a{font-size:2rem}
