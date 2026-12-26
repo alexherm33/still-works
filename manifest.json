@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Still Works?",
+  "name": "Still Works? Tutorial version checker",
+  "short_name": "Still Works?",
   "version": "1.4.0",
-  "description": "Shows whether a coding or office tutorial still works in your version. On YouTube, Stack Overflow, Reddit and any page you choose.",
+  "description": "Shows whether a coding or office tutorial still works in your version. On YouTube™, Stack Overflow, Reddit and any page you choose.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",

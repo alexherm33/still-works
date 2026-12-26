@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Works? in the Chrome Web Store</title>
+<link rel="icon" href="../icons/icon.svg">
+<style>
+@font-face{font-family:Archivo;src:url(../website/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:dark;--ink:#f2f3f1;--soft:#a9aca7;--line:#2c2e2b;--sheet:#0d0e0d;--yellow:#ffc233}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:76rem;padding:2rem clamp(18px,4vw,48px) 5rem;background:#000;color:var(--ink);font:400 1.0625rem/1.55 Archivo,Arial,sans-serif}
+h1,h2,h3,p,pre,ol,figure{margin:0;padding:0}
+h1{font-size:clamp(1.75rem,4vw,2.75rem);line-height:1.06;font-weight:560;font-stretch:125%;letter-spacing:-.035em}
+header p{max-width:44em;margin-top:1rem}
+h2{margin-top:3.5rem;padding-top:1rem;border-top:2px solid var(--ink);font-size:1.625rem;line-height:1.15;font-weight:560;font-stretch:125%;letter-spacing:-.03em}
+h2+p{max-width:44em;margin-top:.5rem;color:var(--soft)}
+.field{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:.5rem 2rem;padding:1.125rem 0;border-bottom:1px solid var(--line)}
+h3{font-size:1.0625rem;font-weight:640;line-height:1.4}
+.field p{max-width:44em}.field p+p,.field pre+p,.field p+pre{margin-top:.5rem}
+.why{color:var(--soft);font-size:.9375rem}
+pre{position:relative;padding:.875rem 6.5rem .875rem 1rem;background:var(--sheet);border:1px solid var(--line);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+button{position:absolute;top:.5rem;right:.5rem;min-height:2.25rem;min-width:5.25rem;padding:0 .875rem;border:0;border-radius:0 .5rem;corner-shape:bevel;background:var(--ink);color:#000;font:inherit;font-weight:620;cursor:pointer}
+button:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+a{color:inherit;text-underline-offset:.18em}
+code{font:.9em/1.4 ui-monospace,Consolas,monospace}
+.pictures{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;padding:0;list-style:none}
+.pictures img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.pictures figcaption{margin-top:.25rem;font-size:.9375rem;color:var(--soft)}
+@media (max-width:760px){.field{grid-template-columns:minmax(0,1fr)}pre{padding:3.25rem 1rem .875rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Still Works? in the Chrome Web Store</h1>
+  <p>Open the <a href="https://chrome.google.com/webstore/devconsole">Developer Dashboard</a> beside this page and go from top to bottom. The parts have the same names and order as the dashboard, and every text has a button to copy it.</p>
+</header>
+
+<h2>Account</h2>
+<p>Open Account in the menu of the dashboard. These choices count for all your extensions, and only you can make them.</p>
+<div class="field"><h3>Publisher name</h3><div><pre>Tenvane</pre><p class="why">The store shows it after “Offered by”. If you already have an extension there, a change shows with that one too.</p></div></div>
+<div class="field"><h3>Contact email address</h3><div><pre>info@doesitstillwork.eu</pre><p class="why">Everyone can see this address in the store, with all your extensions. Google sends a link to confirm it. That mail is forwarded to your own mailbox.</p></div></div>
+<div class="field"><h3>Trader or non-trader</h3><div><p>European law asks this. You are a trader if you publish the extension for your trade, business, craft or profession. If you make it outside of that, you are a non-trader. Google shows the name and contact details of traders in the store.</p></div></div>
+
+<h2>Package</h2>
+<div class="field"><h3>Add new item</h3><div><p>Choose the file <code>still-works-1.4.0.zip</code> from this folder.</p><p class="why">The title and the short description come from this file, so you do not fill them in: “Still Works? Tutorial version checker” and “Shows whether a coding or office tutorial still works in your version. On YouTube™, Stack Overflow, Reddit and any page you choose.”</p></div></div>
+
+<h2>Store listing</h2>
+<div class="field"><h3>Description</h3><div><pre id="description">Still Works? tells you whether a tutorial still works in the version you use, before you spend an evening on it.
+
+Under a video on YouTube™ you see one of four answers: Still works, Some steps probably changed, Mostly outdated, or Not enough information. Open the answer to see why.
+
+What you see
+• The version the lesson was made for, next to your own version
+• What changed since then, with the moment in the video where it comes up
+• A link to the official source of every change
+• The old and the new code for almost 100 coding changes, ready to copy
+• A search for a newer lesson when this one is outdated
+
+Where it works
+• YouTube: under videos and next to search results
+• Stack Overflow and Reddit: above answers and posts
+• Any other page, such as a blog: click the icon
+
+What it knows
+More than 700 changes in 30 apps. You can use it for coding, for example with React, Next.js, Python or SQL databases, and for office work, for example in Excel, Word or Google Docs™. You choose the apps and your versions in the options.
+
+Your privacy
+Everything runs in your browser. There is no account and no tracking, and nothing is sent to the maker.
+
+Good to know
+• The lesson has to be in English. Code is recognized in every language.
+• The answers come from fixed rules and a list of known changes, so they can be wrong. “Still works” means that nothing on that list was found, not that someone tried every step.
+
+Try it first, without installing anything: https://doesitstillwork.eu
+
+Still Works? is an independent project. It is not made or approved by the makers of the websites and apps it covers. YouTube and Google Docs are trademarks of Google LLC. Use of these trademarks is subject to Google Permissions.</pre></div></div>
+<div class="field"><h3>Category</h3><div><p>Education</p><p class="why">Developer Tools fits less well, because 12 of the 30 apps are for office work, design and games.</p></div></div>
+<div class="field"><h3>Language</h3><div><p>English</p></div></div>
+<div class="field"><h3>Store icon</h3><div><p><code>icon-128.png</code></p></div></div>
+<div class="field"><h3>Screenshots</h3><div><p>Add all five, in this order.</p>
+  <ol class="pictures" style="margin-top:.75rem">
+    <li><figure><img src="screenshot-1-answer.png" alt="An outdated React Router lesson with its answer" width="1280" height="800"><figcaption>screenshot-1-answer.png</figcaption></figure></li>
+    <li><figure><img src="screenshot-2-step.png" alt="The old and the new code of one change" width="1280" height="800"><figcaption>screenshot-2-step.png</figcaption></figure></li>
+    <li><figure><img src="screenshot-3-search.png" alt="Search results with the version of every video" width="1280" height="800"><figcaption>screenshot-3-search.png</figcaption></figure></li>
+    <li><figure><img src="screenshot-4-answers.png" alt="Two answers to one question, each with its own badge" width="1280" height="800"><figcaption>screenshot-4-answers.png</figcaption></figure></li>
+    <li><figure><img src="screenshot-5-office.png" alt="An Excel 2013 lesson with its answer" width="1280" height="800"><figcaption>screenshot-5-office.png</figcaption></figure></li>
+  </ol></div></div>
+<div class="field"><h3>Promotional pictures</h3><div><p>The first is the small promo tile, the second the marquee promo tile.</p>
+  <ol class="pictures" style="margin-top:.75rem">
+    <li><figure><img src="promo-small.png" alt="The logo on a wall of small yellow lights" width="440" height="280"><figcaption>promo-small.png</figcaption></figure></li>
+    <li><figure><img src="promo-marquee.png" alt="The same wall of lights, wider" width="1400" height="560"><figcaption>promo-marquee.png</figcaption></figure></li>
+  </ol></div></div>
+<div class="field"><h3>Homepage URL</h3><div><pre>https://doesitstillwork.eu/</pre></div></div>
+<div class="field"><h3>Other fields</h3><div><p>Leave the promo video, Official URL and Support URL empty, and Mature content off.</p><p class="why">Official URL is for later: if you prove in Google Search Console that doesitstillwork.eu is yours, the store shows the address under the title.</p></div></div>
+
+<h2>Privacy</h2>
+<p>Google compares these answers with the extension and with your privacy page. They match both.</p>
+<div class="field"><h3>Single purpose</h3><div><pre>Still Works? shows whether the tutorial on the current page still works in the version of the software that the user has. It reads the tutorial, finds out for which version it was made, compares that with the user's version, and shows which steps have changed since then, with the official source.</pre></div></div>
+<div class="field"><h3>activeTab justification</h3><div><pre>When the user clicks the extension's icon, it checks the tutorial on the page that is open. activeTab gives access to that one page, and only after that click. This is why the extension does not ask for access to all websites.</pre></div></div>
+<div class="field"><h3>scripting justification</h3><div><pre>Used together with activeTab. After the click on the icon, chrome.scripting.executeScript runs page.js in the open page. That file is part of the package. It reads the tutorial and shows the answer on the page.</pre></div></div>
+<div class="field"><h3>storage justification</h3><div><pre>Keeps the user's settings (which apps to check and which versions the user has) and the results of the last 200 checked videos, so a video does not have to be checked again. Everything is in chrome.storage.local, on the user's own computer.</pre></div></div>
+<div class="field"><h3>Host permission justification</h3><div><pre>www.youtube.com: reads the title, description, tags, transcript and loaded comments of the open video, and the titles and dates in search results, and shows the answer under the title. It covers the whole site because YouTube moves between pages without reloading.
+stackoverflow.com/questions: reads the open question and its answers, and shows an answer above each of them.
+www.reddit.com: reads the open post and its loaded replies. It covers the whole site for the same reason as YouTube.
+localhost and 127.0.0.1 are optional. They are only requested when the user switches on a language model that runs on their own computer.</pre></div></div>
+<div class="field"><h3>Remote code</h3><div><p>Choose “No, I am not using remote code”.</p></div></div>
+<div class="field"><h3>Data usage</h3><div><p>Tick these two, and leave the others empty:</p><p>Web history<br>Website content</p><p class="why">Google also wants to know about data that stays on the computer of the user. The extension reads the tutorial on the page (website content) and remembers the last 200 videos it checked (web history). Nothing is sent to you, and your privacy page says so.</p></div></div>
+<div class="field"><h3>The three statements below it</h3><div><p>Tick all three. They are true: the extension does not sell or pass on data, does not use it for anything other than checking the tutorial, and does not use it to judge whether someone can get a loan.</p></div></div>
+<div class="field"><h3>Privacy policy URL</h3><div><pre>https://doesitstillwork.eu/policies.html</pre></div></div>
+
+<h2>Distribution</h2>
+<div class="field"><h3>Settings</h3><div><p>Free of charge, visibility Public, and all regions.</p></div></div>
+
+<h2>Test instructions</h2>
+<p>For the people at Google who review the extension. This is optional, but it saves them searching. The user name and password stay empty.</p>
+<div class="field"><h3>Additional instructions</h3><div><pre>No account needed. Keep the default options.
+1. Open youtube.com/watch?v=Ul3y1LXxzdU and click the badge under the title.
+2. Open stackoverflow.com/questions/42701129: a badge above the answers.
+3. Open v5.reactrouter.com/web/guides/quick-start and click the extension's icon.
+The script tag for cdn.tailwindcss.com in the code is an example of old code, shown as text. It never runs.</pre></div></div>
+
+<h2>Submit for review</h2>
+<div class="field"><h3>Publishing</h3><div><p>Keep the box for automatic publishing ticked if the extension may go online right after the review. Without it you have 30 days to publish it yourself.</p><p class="why">Google says that most reviews take a few days, and sometimes a few weeks.</p></div></div>
+
+<script>
+for (const text of document.querySelectorAll('pre')) {
+  const words = text.textContent, button = document.createElement('button');
+  button.textContent = 'Copy';
+  button.setAttribute('aria-label', `Copy: ${text.closest('.field').querySelector('h3').textContent}`);
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(words); } catch {
+      const area = document.createElement('textarea');
+      area.value = words; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); button.focus();
+    }
+    button.textContent = 'Copied';
+    setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+  };
+  text.append(button);
+}
+</script>
+</body>
+</html>

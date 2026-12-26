@@ -7,6 +7,8 @@
   "scripts": {
     "build": "node build.mjs",
     "media": "node scripts/media/record.mjs",
+    "store": "npm run build && node scripts/store/package.mjs",
+    "store:pictures": "npm run build && node scripts/store/pictures.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
     "check-sources": "node scripts/check-sources.mjs",

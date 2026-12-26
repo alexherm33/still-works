@@ -1,35 +1,16 @@
 // Makes the films and pictures for the website with the real extension: npm run build && npm run media
 // ONLY=lesson,answers,article,desk,pictures makes only those; desk belongs to lesson and is made again with it. The results go to website/media and belong in Git.
 import fs from 'node:fs';
-import { launch } from '../../tests/browser/lib.mjs';
 import { Film, SHARPNESS, SIZES } from './camera.mjs';
 import { atDesk } from './desk.mjs';
 import { articlePage, lessonPage, questionPage, searchPage } from './pages.mjs';
+import { studio } from './studio.mjs';
 
 const OUT = 'website/media';
 const only = process.env.ONLY?.split(',');
 const icon = fs.readFileSync('icons/128.png');
 fs.mkdirSync(OUT, { recursive: true });
 const kb = (b) => `${Math.round(b.length / 1024)} kB`;
-
-/** A Chrome with the extension, and with our own pages at the addresses where the extension works. */
-async function studio(viewport, run) {
-  const chrome = await launch('dist/extension', { viewport, deviceScaleFactor: SHARPNESS, reducedMotion: 'reduce' });
-  const { context } = chrome;
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  // The options open by themselves after installing. Wait for that, or they take the place of the first page.
-  for (let i = 0; i < 50 && !context.pages().some((p) => /options\.html/.test(p.url())); i++) await new Promise((r) => setTimeout(r, 100));
-  for (const p of context.pages()) if (/options\.html/.test(p.url())) await p.close();
-  const open = async (url, body) => {
-    await context.route(url, (route) => route.fulfill({ contentType: 'text/html', body }));
-    const page = await context.newPage();
-    await page.goto(url);
-    // Only the tab in front can be photographed.
-    await page.bringToFront();
-    return page;
-  };
-  try { return await run({ ...chrome, open }); } finally { await chrome.close(); }
-}
 
 const scenes = {
   /** A video: the badge, the panel, a jump to the step, and the new code. */
@@ -156,7 +137,7 @@ const scenes = {
 };
 
 async function pictures() {
-  await studio(SIZES.wide.page, async ({ open, context, extensionId, clickIcon }) => {
+  await studio(SIZES.wide.page, SHARPNESS, async ({ open, context, extensionId, clickIcon }) => {
     const shot = async (page, name, clip) => {
       const { data } = await (await context.newCDPSession(page)).send('Page.captureScreenshot', { format: 'webp', quality: 88, clip: { ...clip, scale: 2 } });
       const b = Buffer.from(data, 'base64');
@@ -195,7 +176,7 @@ async function pictures() {
 const wanted = (name) => !only || only.includes(name);
 const info = fs.existsSync(`${OUT}/films.json`) ? JSON.parse(fs.readFileSync(`${OUT}/films.json`, 'utf8')) : {};
 await Promise.all([
-  ...Object.entries(scenes).filter(([name]) => wanted(name)).flatMap(([name, scene]) => Object.entries(SIZES).map(([size, { page }]) => studio(page, async (tools) => {
+  ...Object.entries(scenes).filter(([name]) => wanted(name)).flatMap(([name, scene]) => Object.entries(SIZES).map(([size, { page }]) => studio(page, SHARPNESS, async (tools) => {
     const film = await scene(tools, size);
     await film.close();
     if (process.env.PATHS) fs.writeFileSync(`${process.env.PATHS}/${name}-${size}.json`, JSON.stringify(film.frames.map((f) => [f.pointer.x, f.pointer.y, f.camera.x, f.camera.y, f.camera.zoom, f.picture])));

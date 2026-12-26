@@ -195,6 +195,12 @@ The films and pictures show the real extension on example pages from `scripts/me
 
 On wide screens the first film starts at a desk. That room and the person are one still picture made with AI, `scripts/media/desk.png`, and the page says so. `scripts/media/desk.mjs` makes it move and puts `lesson-wide.mp4` on the laptop. `ONLY=desk npm run media` makes only that film again.
 
+## Chrome Web Store
+
+`npm run store` builds the extension and puts it in `store/still-works-VERSION.zip`, the file for the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Open `store/index.html` for the text of every field there, with a button to copy it. Every new upload needs a higher `version` in `manifest.json` and `package.json`, and that page names the file, so change it there too.
+
+`npm run store:pictures` makes the screenshots and promotional pictures again. Like the films, they show the real extension on our own example pages.
+
 ## Known limitations
 
 - The list covers common changes, not every one. Google Docs, Google Sheets, Notion and Microsoft Teams have shorter lists than most, because fewer of their changes could be confirmed on an official page.
