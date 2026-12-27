@@ -18,7 +18,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"Still Works?","alternateName":["Does it still work?","doesitstillwork.eu"],"url":"https://doesitstillwork.eu/"},
-{"@type":"SoftwareApplication","name":"Still Works?","url":"https://doesitstillwork.eu/","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Shows whether a coding or office tutorial still works in the version you use, and which steps changed.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Tenvane"}}]}
+{"@type":"SoftwareApplication","name":"Still Works?","url":"https://doesitstillwork.eu/","installUrl":"https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Shows whether a coding or office tutorial still works in the version you use, and which steps changed.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Tenvane"}}]}
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
@@ -40,7 +40,10 @@
   <section class="hero">
     <h1>Does this tutorial still work in your version?</h1>
     <div class="show">
-    <p class="pitch">Still Works? is a Chrome extension for people who learn to code or work with office apps from videos, articles and answers. It puts a short answer next to the tutorial and shows which steps changed, with the exact spot and the official source.</p>
+    <div class="pitch">
+      <p>Still Works? is a free Chrome extension for people who learn coding or office apps from videos, articles and answers. It shows which steps changed, where, and the official source.</p>
+      <a class="button" href="https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod">Add to Chrome</a>
+    </div>
     <div class="stage"><video class="clip" id="lesson" data-name="a video lesson" muted loop playsinline controls preload="none" width="1920" height="1200" aria-label="Film without sound. Under the title of a React Router lesson from 2020 appears: Mostly outdated. The panel lists five steps that changed, jumps to one of them in the video, and copies the new code.">
       <source src="media/lesson-phone.mp4" type="video/mp4" media="(max-width: 600px)">
       <source src="media/lesson-desk.mp4" type="video/mp4">
@@ -216,17 +219,21 @@
 
   <section id="install" class="install">
     <h2>Install it</h2>
-    <p>Still Works? is not in the Chrome Web Store yet. You load it from the project folder, which needs <a href="https://nodejs.org/">Node.js</a> once to build it.</p>
-    <ol>
-      <li>Open a terminal in the project folder and run <code>npm install</code>, then <code>npm run build</code>.</li>
-      <li>Go to <code>chrome://extensions</code> and switch on <b>Developer mode</b>.</li>
-      <li>Choose <b>Load unpacked</b> and select the folder <code>dist/extension</code>.</li>
-      <li>The options page opens. Set the versions you use, then open a tutorial.</li>
-    </ol>
+    <div>
+      <a class="button" href="https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod">Add to Chrome</a>
+      <p>It is free, and works in Chrome on a computer, not on a phone.</p>
+      <ol>
+        <li>The Chrome Web Store opens. Choose <b>Add to Chrome</b> there, and confirm with <b>Add extension</b>.</li>
+        <li>The options page opens. Choose the apps and the versions you use.</li>
+        <li>Open a tutorial. On YouTube the answer is under the title of the video.</li>
+        <li>On an article or another page, click the Still Works? icon. If you do not see it, it is behind the puzzle piece at the top right of Chrome.</li>
+      </ol>
+    </div>
   </section>
 </main>
 
-<footer>
+<!-- The support link in the Chrome Web Store goes to #contact. -->
+<footer id="contact">
   <p>Made and owned by <a href="https://chromewebstore.google.com/search/tenvane">@Tenvane</a><br><a href="mailto:info@doesitstillwork.eu">info@doesitstillwork.eu</a><br>© 2026 Tenvane</p>
   <ul><li><a href="policies.html#privacy">Privacy</a></li><li><a href="policies.html#cookies">Cookies</a></li><li><a href="policies.html#terms">Terms</a></li><li><a href="policies.html#copyright">Copyright</a></li></ul>
   <p>Still Works? is an independent project. It is not made or approved by YouTube, Stack Overflow, Reddit, or the makers of the apps it covers. Their names belong to their owners.</p>

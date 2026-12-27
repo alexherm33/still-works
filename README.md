@@ -24,9 +24,13 @@ No badge? Click the extension's icon. It says why, for example because a Stack O
 
 There is no account, server or tracking. Everything runs in your browser.
 
-## Load it in Chrome
+## Install
 
-You need [Node.js](https://nodejs.org/) 22.18 or newer to build it.
+Still Works? is in the [Chrome Web Store](https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod).
+
+## Load it from this folder
+
+For trying out a change before it is in the store. You need [Node.js](https://nodejs.org/) 22.18 or newer to build it.
 
 1. In this folder, run `npm install` and then `npm run build`.
 2. Open `chrome://extensions` and switch on **Developer mode**.

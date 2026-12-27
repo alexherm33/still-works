@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PACKS } from '../src/data.ts';
-import { appPages, ROBOTS, SITE, sitemap } from '../website/app-pages.ts';
+import { appPages, ROBOTS, SITE, sitemap, STORE } from '../website/app-pages.ts';
 import { kindOf } from '../website/kinds.ts';
 
 const pages = appPages(PACKS, '<footer>the footer</footer>');
@@ -32,6 +32,17 @@ test('titles and descriptions are different, and short enough to be shown whole'
     assert.ok(`${p.title} | Still Works?`.length <= 65, p.title);
     assert.ok(p.description.length <= 160, p.description);
     assert.ok(p.html.includes(`<link rel="canonical" href="${SITE}${p.file}">`), p.file);
+  }
+});
+
+test('every page leads to the extension in the Chrome Web Store', () => {
+  const home = fs.readFileSync('website/index.html', 'utf8');
+  assert.equal(home.split(`<a class="button" href="${STORE}">Add to Chrome</a>`).length, 3);
+  for (const text of [home, ...pages.map((p) => p.html)]) {
+    assert.ok(text.includes(`href="${STORE}">Add to Chrome</a>`));
+    // The only other page there is the one of the maker.
+    for (const [url] of text.matchAll(/https:\/\/chromewebstore[^"]*/g)) assert.ok([STORE, 'https://chromewebstore.google.com/search/tenvane'].includes(url), url);
+    assert.doesNotMatch(text, /not in the Chrome Web Store|Load unpacked/);
   }
 });
 

@@ -5,6 +5,7 @@ import { DIAMOND } from '../src/ui/marks.ts';
 import { kindLabels, kindOf, KINDS, PLUS, type Kind } from './kinds.ts';
 
 export const SITE = 'https://doesitstillwork.eu/';
+export const STORE = 'https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod';
 export interface AppPage { id: string; file: string; title: string; description: string; checked: string; html: string }
 
 const OFFICE = ['excel', 'word', 'powerpoint', 'outlook', 'teams', 'google-sheets', 'google-docs', 'notion'];
@@ -88,7 +89,7 @@ export function appPages(packs: AppPack[], footer: string): AppPage[] {
   <nav aria-label="Website">
     <a href="index.html#demo">Try it</a>
     <a href="index.html#apps">All apps</a>
-    <a href="index.html#install">Install</a>
+    <a href="${STORE}">Add to Chrome</a>
   </nav>
 </header>
 
@@ -107,7 +108,10 @@ ${versions.map((v) => `    <section class="release"><h2>${app.living ? 'Outdated
 
   <section class="known">
     <h2>Which of these are in your tutorial?</h2>
-    <p class="lead">Still Works? is a free Chrome extension that looks for these changes in the video, article or answer you have open. <a href="index.html#demo">Paste a piece of a tutorial to try it</a>, or <a href="index.html#install">install it</a>.</p>
+    <div class="lead">
+      <p>Still Works? is a free Chrome extension that looks for these changes in the video, article or answer you have open. <a href="index.html#demo">Paste a piece of a tutorial to try it</a> without installing anything.</p>
+      <a class="button" href="${STORE}">Add to Chrome</a>
+    </div>
     <div class="families">
       <h3>Coding, databases and 3D</h3><div><ul class="names">${others(false)}</ul></div>
       <h3>Office</h3><div><ul class="names">${others(true)}</ul></div>

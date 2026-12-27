@@ -325,10 +325,27 @@ await Promise.all([
     await page.getByRole('link', { name: 'Still Works?' }).first().click();
     await page.waitForURL(/index\.html$/);
   })),
+  ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`install, ${name}`, { viewport: { width, height } }, async (page) => {
+    const button = page.getByRole('link', { name: 'Add to Chrome' });
+    const box = await button.first().boundingBox();
+    check(`the button to install is in view at once (${name})`, box.y + box.height <= height && box.x >= 0 && box.height >= 44, JSON.stringify(box));
+    const place = await page.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { line: Math.round(r('.pitch .button').left - r('.pitch p').left), under: Math.round(r('.reel').bottom - r('.show .stage').bottom) }; });
+    check(`the button starts on the line of the text (${name})`, place.line === 0, JSON.stringify(place));
+    if (width > 1000) check(`the words beside the film end about where it ends (${name})`, Math.abs(place.under) < 48, JSON.stringify(place));
+    // The page scrolls there smoothly: look when the browser says that it is there.
+    const there = page.evaluate(() => new Promise((r) => { document.addEventListener('scrollend', () => r(), { once: true }); setTimeout(r, 7000); }));
+    await page.locator('header').getByRole('link', { name: 'Install' }).click();
+    await there;
+    const last = await button.last().boundingBox();
+    check(`the menu leads to the button and the steps (${name})`, last.y >= 0 && last.y + last.height <= height && await page.locator('#install li').count() === 4, JSON.stringify(last));
+    await page.goto(new URL('#contact', site).href);
+    await page.waitForTimeout(300);
+    check(`the support link in the store leads to the address (${name})`, await page.locator('#contact a[href="mailto:info@doesitstillwork.eu"]').evaluate((a) => { a.scrollIntoViewIfNeeded(); return a.closest('footer').id === 'contact'; }));
+  })),
   // The page of one application, where people arrive from a search engine.
   ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`app pages, ${name}`, { viewport: { width, height } }, async (page) => {
     const files = await page.evaluate(() => [...document.querySelectorAll('[data-app]')].map((a) => a.getAttribute('href')));
-    const wrong = { sideways: [], small: [], links: [], mail: [], left: [], counted: [] };
+    const wrong = { sideways: [], small: [], links: [], mail: [], left: [], counted: [], store: [] };
     for (const file of files) {
       await page.goto(new URL(file, site).href);
       const seen = await page.evaluate(() => {
@@ -339,6 +356,7 @@ await Promise.all([
           links: [...document.querySelectorAll('header a, .known a, footer a')].map((a) => a.getAttribute('href')).filter((l) => !/^(https|mailto):/.test(l)),
           mail: [...new Set(document.documentElement.outerHTML.replace(/<main[\s\S]*<\/main>/, '').match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi))].join(),
           counted: document.querySelectorAll('body > script[data-cf-beacon*="token"]').length === 1,
+          button: (() => { const [b, p] = ['.lead .button', '.lead p'].map((q) => document.querySelector(q).getBoundingClientRect()); return Math.round(b.left) === Math.round(p.left) && b.width < p.width && b.top > p.bottom; })(),
           left: new Set(['.top .name', 'h1', '.key', '.release h2', '.known h2'].map(left)).size,
         };
       });
@@ -347,11 +365,12 @@ await Promise.all([
       if (seen.mail !== 'info@doesitstillwork.eu') wrong.mail.push(file);
       if (seen.left !== 1) wrong.left.push(file);
       if (!seen.counted) wrong.counted.push(file);
+      if (await page.locator('main a.button').getAttribute('href') !== 'https://chromewebstore.google.com/detail/jpdeifekajlklmojembghoneedaoacod' || !seen.button) wrong.store.push(file);
       wrong.links.push(...seen.links.map((l) => l.split('#')[0]).filter((l) => !['index.html', 'policies.html', ...files].includes(l)));
     }
     check(`nothing sticks out on the ${files.length} app pages (${name})`, files.length >= 30 && !wrong.sideways.length, wrong.sideways.join());
     check(`the app pages start on one line and are readable (${name})`, !wrong.left.length && !wrong.small.length, JSON.stringify(wrong));
-    check(`the app pages lead to pages that exist, and show one address (${name})`, !wrong.counted.length && !wrong.links.length && !wrong.mail.length, JSON.stringify(wrong));
+    check(`the app pages lead to pages that exist, and show one address (${name})`, !wrong.store.length && !wrong.counted.length && !wrong.links.length && !wrong.mail.length, JSON.stringify(wrong));
     await page.goto(new URL('react-router.html', site).href);
     const item = page.locator('#' + await page.locator('.release li:has(details)').first().getAttribute('id'));
     await item.locator('summary').click();
