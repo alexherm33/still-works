@@ -5,7 +5,7 @@ import { svg } from './dom.ts';
  * All four applications draw keyframes as small diamonds on a timeline. The extension borrows that sign:
  * how much of the diamond is filled tells the verdict, so colour is never needed to read it.
  */
-const DIAMOND = 'M7 1.2 12.8 7 7 12.8 1.2 7Z';
+export const DIAMOND = 'M7 1.2 12.8 7 7 12.8 1.2 7Z';
 
 export function verdictMark(kind: VerdictKind | 'busy'): SVGElement {
   const parts: Record<string, SVGElement[]> = {

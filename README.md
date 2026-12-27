@@ -128,7 +128,7 @@ Each application has a folder in `data/`. An entry in `changes.json` looks like 
 
 **New release:** run `npm run check-releases` to see which lists are behind. Add the release to `releases` in `app.json`, update `latestStable`, add its changes, and set `checked` to the day on which you compared the list with the official pages.
 
-**New application:** create `data/<id>/app.json` and `changes.json`, and add it to `src/data.ts`. The options page and the website's change list pick it up automatically. The lists of names in this README and in `website/` are written by hand.
+**New application:** create `data/<id>/app.json` and `changes.json`, and add it to `src/data.ts`. The options page and the website's change list pick it up automatically, and the website gets a page for it. The lists of names in this README and in `website/` are written by hand.
 
 These settings in `app.json` are optional:
 
@@ -191,7 +191,11 @@ A colour on the page always means an answer: red for mostly outdated, yellow for
 
 The films and pictures show the real extension on example pages from `scripts/media/pages.mjs`, which were written for the website. The pages are dark, like the website, and the extension follows by itself. After a change in how the extension looks, make them again with `npm run build && npm run media`, and commit `website/media`.
 
-`website/policies.html` is the page with the privacy policy, the terms and the copyright, and the footer of both pages names the owner. It describes what the code does: change it, and its date, when the extension starts to read, keep or send something else.
+Every application has its own page, such as `react-router.html`, with its whole change list. People who search for something that changed can arrive there. `website/app-pages.ts` makes these pages while building, together with `sitemap.xml` and `robots.txt`, so they follow the lists by themselves.
+
+The number of visits is at [dash.cloudflare.com](https://dash.cloudflare.com) under *Web analytics*. `build.mjs` puts the counter on every page. The website checks do not count as visits: they block it, and look at what it would send.
+
+`website/policies.html` is the page with the privacy policy, the terms and the copyright, and the footer of every page names the owner; the pages per application use the footer of this one. It describes what the code does: change it, and its date, when the extension starts to read, keep or send something else.
 
 On wide screens the first film starts at a desk. That room and the person are one still picture made with AI, `scripts/media/desk.png`, and the page says so. `scripts/media/desk.mjs` makes it move and puts `lesson-wide.mp4` on the laptop. `ONLY=desk npm run media` makes only that film again.
 

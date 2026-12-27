@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Proves to Google that this website is Tenvane's. The Chrome Web Store needs it to show the address, so leave it here. -->
 <meta name="google-site-verification" content="YmQGYkt7AemB0QDEvaftuUgwHdF-ZfEGB-aS0IR4AWI" />
-<title>Still Works? Check coding and office tutorials against your version</title>
-<meta name="description" content="A Chrome extension that shows whether a tutorial for React, TypeScript, Python, MySQL, Excel and other coding and office apps still works in the version you use, and which steps changed.">
+<title>Still Works? Check if a tutorial is outdated in your version</title>
+<meta name="description" content="Is this tutorial outdated? A free Chrome extension that checks YouTube videos, articles and answers about coding and office apps against the version you use.">
 <meta property="og:title" content="Still Works? Does this tutorial still work in your version?">
 <meta property="og:description" content="A Chrome extension that shows which steps of a coding or office tutorial changed in the version you use.">
 <meta property="og:image" content="https://doesitstillwork.eu/media/lesson-wide.webp">
@@ -15,6 +15,11 @@
 <meta property="og:type" content="website">
 <meta name="author" content="Tenvane">
 <meta name="theme-color" content="#000000">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Still Works?","alternateName":["Does it still work?","doesitstillwork.eu"],"url":"https://doesitstillwork.eu/"},
+{"@type":"SoftwareApplication","name":"Still Works?","url":"https://doesitstillwork.eu/","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Shows whether a coding or office tutorial still works in the version you use, and which steps changed.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Tenvane"}}]}
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -92,7 +97,7 @@
       </div>
     </div>
     <p class="note"><span id="about-examples">These five tutorials were written for this page and do not exist elsewhere. </span>The answer is worked out here by the same code and the same change list as in the extension.</p>
-    <noscript><p class="note">The example and the change list need JavaScript.</p></noscript>
+    <noscript><p class="note">The example and the change list below need JavaScript. The pages of the apps under “What it knows” do not.</p></noscript>
     </div>
   </section>
 
@@ -134,18 +139,18 @@
 
   <section id="apps" class="known">
     <h2>What it knows</h2>
-    <p class="lead">Choose an app to see its change list. The number says how many changes are on it.</p>
+    <p class="lead">Every app has a page with everything that changed. The number says how many changes are on it.</p>
     <div class="families">
       <h3>Coding</h3>
-      <div><ul class="names"><li><a href="#changes" data-app="react">React</a></li><li><a href="#changes" data-app="react-router">React Router</a></li><li><a href="#changes" data-app="nextjs">Next.js</a></li><li><a href="#changes" data-app="vue">Vue</a></li><li><a href="#changes" data-app="tailwind">Tailwind CSS</a></li><li><a href="#changes" data-app="bootstrap">Bootstrap</a></li><li><a href="#changes" data-app="typescript">TypeScript</a></li><li><a href="#changes" data-app="javascript">JavaScript</a></li><li><a href="#changes" data-app="html">HTML</a></li><li><a href="#changes" data-app="css">CSS</a></li><li><a href="#changes" data-app="python">Python</a></li><li><a href="#changes" data-app="pandas">pandas</a></li><li><a href="#changes" data-app="django">Django</a></li><li><a href="#changes" data-app="node">Node.js</a></li><li><a href="#changes" data-app="vscode">VS Code</a></li></ul>
+      <div><ul class="names"><li><a href="react.html" data-app="react">React</a></li><li><a href="react-router.html" data-app="react-router">React Router</a></li><li><a href="nextjs.html" data-app="nextjs">Next.js</a></li><li><a href="vue.html" data-app="vue">Vue</a></li><li><a href="tailwind-css.html" data-app="tailwind">Tailwind CSS</a></li><li><a href="bootstrap.html" data-app="bootstrap">Bootstrap</a></li><li><a href="typescript.html" data-app="typescript">TypeScript</a></li><li><a href="javascript.html" data-app="javascript">JavaScript</a></li><li><a href="html.html" data-app="html">HTML</a></li><li><a href="css.html" data-app="css">CSS</a></li><li><a href="python.html" data-app="python">Python</a></li><li><a href="pandas.html" data-app="pandas">pandas</a></li><li><a href="django.html" data-app="django">Django</a></li><li><a href="nodejs.html" data-app="node">Node.js</a></li><li><a href="vs-code.html" data-app="vscode">VS Code</a></li></ul>
         <p>A tutorial that uses several of these, such as React with Tailwind CSS, is checked on all of them. JavaScript, HTML and CSS have no versions, and browsers keep running most old code. There it points out what is outdated, whatever the date.</p></div>
       <h3>Databases</h3>
-      <div><ul class="names"><li><a href="#changes" data-app="mysql">MySQL</a></li><li><a href="#changes" data-app="postgresql">PostgreSQL</a></li><li><a href="#changes" data-app="sql-server">SQL Server</a></li></ul></div>
+      <div><ul class="names"><li><a href="mysql.html" data-app="mysql">MySQL</a></li><li><a href="postgresql.html" data-app="postgresql">PostgreSQL</a></li><li><a href="sql-server.html" data-app="sql-server">SQL Server</a></li></ul></div>
       <h3>Office</h3>
-      <div><ul class="names"><li><a href="#changes" data-app="excel">Excel</a></li><li><a href="#changes" data-app="word">Word</a></li><li><a href="#changes" data-app="powerpoint">PowerPoint</a></li><li><a href="#changes" data-app="outlook">Outlook</a></li><li><a href="#changes" data-app="teams">Microsoft Teams</a></li><li><a href="#changes" data-app="google-sheets">Google Sheets</a></li><li><a href="#changes" data-app="google-docs">Google Docs</a></li><li><a href="#changes" data-app="notion">Notion</a></li></ul>
+      <div><ul class="names"><li><a href="excel.html" data-app="excel">Excel</a></li><li><a href="word.html" data-app="word">Word</a></li><li><a href="powerpoint.html" data-app="powerpoint">PowerPoint</a></li><li><a href="outlook.html" data-app="outlook">Outlook</a></li><li><a href="microsoft-teams.html" data-app="teams">Microsoft Teams</a></li><li><a href="google-sheets.html" data-app="google-sheets">Google Sheets</a></li><li><a href="google-docs.html" data-app="google-docs">Google Docs</a></li><li><a href="notion.html" data-app="notion">Notion</a></li></ul>
         <p>VS Code, Teams, Notion and the Google apps update themselves. For those it compares the date of the tutorial with today.</p></div>
       <h3>3D and games</h3>
-      <div><ul class="names"><li><a href="#changes" data-app="blender">Blender</a></li><li><a href="#changes" data-app="unity">Unity</a></li><li><a href="#changes" data-app="unreal">Unreal Engine</a></li><li><a href="#changes" data-app="godot">Godot</a></li></ul>
+      <div><ul class="names"><li><a href="blender.html" data-app="blender">Blender</a></li><li><a href="unity.html" data-app="unity">Unity</a></li><li><a href="unreal-engine.html" data-app="unreal">Unreal Engine</a></li><li><a href="godot.html" data-app="godot">Godot</a></li></ul>
         <p>Switched off until you want them.</p></div>
     </div>
   </section>
@@ -206,7 +211,7 @@
       <div><dt>Storage</dt><dd>To remember your versions and the results of videos you already opened. This stays in your browser.</dd></div>
       <div><dt>Your own computer</dt><dd>Only if you switch on a local model. Chrome asks for this separately.</dd></div>
     </dl>
-    <p>There is no account, no server and no tracking. <a href="policies.html">Read the privacy policy and terms</a>.</p>
+    <p>The extension has no account, no server and no tracking. <a href="policies.html">Read the privacy policy and terms</a>.</p>
   </section>
 
   <section id="install" class="install">

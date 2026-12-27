@@ -21,7 +21,9 @@ const server = http.createServer((request, response) => {
 });
 await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
 const site = process.env.SITE ?? `http://127.0.0.1:${server.address().port}/still-works/`;
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  // These visits must not be counted: the address that the counter sends to does not exist here.
+  args: ['--host-resolver-rules=MAP cloudflareinsights.com ~NOTFOUND'] });
 
 // A few visits at a time: with all of them at once the films stutter, and that is what some checks look at.
 let busy = 0;
@@ -40,6 +42,8 @@ const look = async (name, options, run) => {
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
   page.setDefaultTimeout(8000);
+  // Only the visit about privacy loads the real counter, to see what it wants to send.
+  if (name !== 'privacy') await page.route('https://static.cloudflareinsights.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
   try {
     await page.goto(site);
     await run(page);
@@ -116,10 +120,13 @@ await Promise.all([
 
     const names = await page.evaluate(() => { const a = [...document.querySelectorAll('[data-app]')].map((n) => `${n.dataset.app} ${n.querySelector('small').textContent}`).sort(); const b = [...document.querySelectorAll('#ledger-app option')].map((o) => `${o.value} ${/\((\d+)\)/.exec(o.textContent)[1]}`).sort(); return { same: a.join() === b.join(), count: a.length, missing: b.filter((x) => !a.includes(x)).join() }; });
     check('every app is on the page, with the length of its list', names.same && names.count >= 30, JSON.stringify(names));
+    await page.locator('#ledger-app').selectOption('django');
+    const list = await page.evaluate(() => ({ first: document.querySelector('#ledger section').getAttribute('aria-label'), kinds: [...document.querySelectorAll('#ledger-key li')].reduce((n, li) => n + Number(/\((\d+)\)/.exec(li.textContent)[1]), 0) }));
+    const many = Number(await page.locator('[data-app=django] small').innerText());
+    check('the list shows the changes of the chosen app', /^Django /.test(list.first) && list.kinds === many, JSON.stringify(list));
     await page.locator('[data-app=django]').click();
-    await page.waitForTimeout(900);
-    const list = await page.evaluate(() => ({ app: document.querySelector('#ledger-app').value, first: document.querySelector('#ledger section').getAttribute('aria-label'), top: Math.round(document.querySelector('#changes').getBoundingClientRect().top), kinds: [...document.querySelectorAll('#ledger-key li')].reduce((n, li) => n + Number(/\((\d+)\)/.exec(li.textContent)[1]), 0) }));
-    check('a name leads to its change list', list.app === 'django' && /^Django /.test(list.first) && Math.abs(list.top) < 60 && list.kinds === Number(await page.locator('[data-app=django] small').innerText()), JSON.stringify(list));
+    await page.waitForURL(/django\.html$/);
+    check('a name leads to the page with its whole list', await page.locator('.release li').count() === many && /^Django /.test(await page.locator('h1').innerText()));
   }),
   visit('very wide', { viewport: { width: 3840, height: 2000 } }, async (page) => {
     const wide = await page.evaluate(() => {
@@ -318,18 +325,57 @@ await Promise.all([
     await page.getByRole('link', { name: 'Still Works?' }).first().click();
     await page.waitForURL(/index\.html$/);
   })),
+  // The page of one application, where people arrive from a search engine.
+  ...[['laptop', 1366, 768], ['phone', 360, 740], ['very wide', 3840, 1930]].map(([name, width, height]) => visit(`app pages, ${name}`, { viewport: { width, height } }, async (page) => {
+    const files = await page.evaluate(() => [...document.querySelectorAll('[data-app]')].map((a) => a.getAttribute('href')));
+    const wrong = { sideways: [], small: [], links: [], mail: [], left: [], counted: [] };
+    for (const file of files) {
+      await page.goto(new URL(file, site).href);
+      const seen = await page.evaluate(() => {
+        const left = (q) => Math.round(document.querySelector(q).getBoundingClientRect().left);
+        return {
+          sideways: document.documentElement.scrollWidth > innerWidth,
+          small: [...document.querySelectorAll('main li, main p')].some((e) => e.textContent && parseFloat(getComputedStyle(e).fontSize) < 13),
+          links: [...document.querySelectorAll('header a, .known a, footer a')].map((a) => a.getAttribute('href')).filter((l) => !/^(https|mailto):/.test(l)),
+          mail: [...new Set(document.documentElement.outerHTML.replace(/<main[\s\S]*<\/main>/, '').match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi))].join(),
+          counted: document.querySelectorAll('body > script[data-cf-beacon*="token"]').length === 1,
+          left: new Set(['.top .name', 'h1', '.key', '.release h2', '.known h2'].map(left)).size,
+        };
+      });
+      if (seen.sideways) wrong.sideways.push(file);
+      if (seen.small) wrong.small.push(file);
+      if (seen.mail !== 'info@doesitstillwork.eu') wrong.mail.push(file);
+      if (seen.left !== 1) wrong.left.push(file);
+      if (!seen.counted) wrong.counted.push(file);
+      wrong.links.push(...seen.links.map((l) => l.split('#')[0]).filter((l) => !['index.html', 'policies.html', ...files].includes(l)));
+    }
+    check(`nothing sticks out on the ${files.length} app pages (${name})`, files.length >= 30 && !wrong.sideways.length, wrong.sideways.join());
+    check(`the app pages start on one line and are readable (${name})`, !wrong.left.length && !wrong.small.length, JSON.stringify(wrong));
+    check(`the app pages lead to pages that exist, and show one address (${name})`, !wrong.counted.length && !wrong.links.length && !wrong.mail.length, JSON.stringify(wrong));
+    await page.goto(new URL('react-router.html', site).href);
+    const item = page.locator('#' + await page.locator('.release li:has(details)').first().getAttribute('id'));
+    await item.locator('summary').click();
+    check(`the old and new code open on the page (${name})`, await item.locator('pre').last().isVisible() && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('main').getByRole('link', { name: 'Paste a piece of a tutorial to try it' }).click();
+    await page.waitForURL(/index\.html#demo$/);
+  })),
   // What the privacy policy promises.
   visit('privacy', { viewport: { width: 1366, height: 768 } }, async (page) => {
     const asked = [];
-    page.on('request', (r) => asked.push([r.method(), r.url(), r.postData() ?? '']));
+    page.on('request', (r) => asked.push([r.method(), r.url(), r.postDataBuffer()?.toString() ?? '']));
     await page.reload();
     await page.getByText('Your own text', { exact: true }).click();
     await page.locator('#own-text').fill('My secret text about React 16 and ReactDOM.render');
     await page.waitForTimeout(800);
     await page.goto(new URL('policies.html', site).href);
+    await page.waitForTimeout(1500);
     const outside = asked.filter(([, url]) => !url.startsWith(new URL(site).origin) && !url.startsWith('data:'));
-    check('the website asks nothing from other websites', asked.length > 5 && !outside.length, JSON.stringify(outside));
-    check('a pasted text is not sent', asked.every(([method, url, body]) => method === 'GET' && !body && !/secret/.test(url)));
+    const counter = ['https://static.cloudflareinsights.com/beacon.min.js', 'https://cloudflareinsights.com/cdn-cgi/rum'];
+    check('the website asks nothing from other websites, except for the counter', asked.length > 5 && outside.every(([, url]) => counter.includes(url)), JSON.stringify(outside.map(([, url]) => url)));
+    const counts = asked.filter(([, url]) => url === counter[1]).map(([, , body]) => body);
+    if (process.env.SHOW) console.log(counts.join('\n'));
+    check('the counter tells which page was opened', counts.some((c) => c.includes(new URL(site).pathname)) && counts.some((c) => c.includes('policies.html')), counts.join(' ').slice(0, 300));
+    check('a pasted text is not sent', asked.every(([method, url, body]) => !/secret|ReactDOM/i.test(url + body) && (url === counter[1] || (method === 'GET' && !body))));
     const kept = await page.evaluate(async () => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie, databases: (await indexedDB.databases()).length, caches: (await caches?.keys?.())?.length ?? 0 }));
     check('there are no cookies, and nothing is kept', !(await page.context().cookies()).length && !kept.local && !kept.session && !kept.cookie && !kept.databases && !kept.caches, JSON.stringify([kept, await page.context().cookies()]));
   }),

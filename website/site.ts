@@ -1,15 +1,16 @@
 import { analyze } from '../src/core/analyze.ts';
 import { newerTutorial } from '../src/core/newer.ts';
 import { analyzeOthers, overall } from '../src/core/report.ts';
-import type { AppPack, Medium, Severity, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
+import type { AppPack, Medium, Transcript, TutorialInfo, VerdictKind } from '../src/core/types.ts';
 import { LABELS } from '../src/core/verdict.ts';
 import { detectVersion, fullName, versionIndex, versionLabel } from '../src/core/versions.ts';
 import { PACKS, packById } from '../src/data.ts';
-import { clock, h } from '../src/ui/dom.ts';
-import { LIVING_LABEL, SEVERITY_LABEL, severityMark, verdictMark } from '../src/ui/marks.ts';
+import { clock, h, svg } from '../src/ui/dom.ts';
+import { severityMark, verdictMark } from '../src/ui/marks.ts';
 import { View } from '../src/ui/view.ts';
 import { Board } from './board.ts';
 import { EXAMPLES, type Example } from './examples.ts';
+import { kindLabels, kindOf, KINDS, PLUS, type Kind } from './kinds.ts';
 import { isLink, readPasted, recognize, transcriptOf } from './paste.ts';
 import './films.ts';
 
@@ -256,26 +257,25 @@ const groups = (name: (p: AppPack) => string) => GROUPS.map(([label, belongs]) =
 picker.append(...groups(({ app, changes }) => `${app.name} (${changes.length})`));
 ownApp.append(...groups(({ app }) => app.name));
 
-const KINDS: Severity[] = ['breaking', 'moved', 'minor'];
+const kindMark = (kind: Kind) => (kind === 'new' ? svg('svg', { viewBox: '0 0 14 14', width: 11, height: 11, 'aria-hidden': 'true', class: 'mark' }, svg('path', { d: PLUS, class: 'line' })) : severityMark(kind));
 
 function ledger(all: boolean): void {
   const { app, changes } = packById(picker.value)!;
   // The same marks and words as in the panel, so someone who knows one can read the other.
-  const labels = app.living ? LIVING_LABEL : SEVERITY_LABEL;
-  get('ledger-key').replaceChildren(...KINDS.map((kind) => ({ kind, count: changes.filter((c) => c.severity === kind).length })).filter(({ count }) => count)
-    .map(({ kind, count }) => h('li', {}, severityMark(kind), h('span', {}, `${labels[kind]} (${count})`))));
+  const labels = kindLabels(app);
+  get('ledger-key').replaceChildren(...KINDS.map((kind) => ({ kind, count: changes.filter((c) => kindOf(c) === kind).length })).filter(({ count }) => count)
+    .map(({ kind, count }) => h('li', {}, kindMark(kind), h('span', {}, `${labels[kind]} (${count})`))));
   const versions = [...new Set(changes.map((c) => c.version))].sort((a, b) => versionIndex(app, b) - versionIndex(app, a));
   const heading = (v: string) => (app.living ? 'Outdated now' : versionLabel(app, v));
   get('ledger').replaceChildren(...versions.slice(0, all ? undefined : FIRST).map((v) => h('section', { class: 'release', 'aria-label': app.living ? `Outdated in ${app.name}` : `${app.name} ${versionLabel(app, v)}` },
     h('h3', {}, heading(v)),
-    h('ul', {}, ...changes.filter((c) => c.version === v).map((c) => h('li', {}, h('span', { class: 'area' }, severityMark(c.severity), h('span', { class: 'hidden' }, `${labels[c.severity]}: `), h('span', {}, c.area)), h('span', {}, c.change), h('a', { href: c.source, 'aria-label': `Source: ${c.change}` }, 'Source')))))));
+    h('ul', {}, ...changes.filter((c) => c.version === v).map((c) => h('li', {}, h('span', { class: 'area' }, kindMark(kindOf(c)), h('span', { class: 'hidden' }, `${labels[kindOf(c)]}: `), h('span', {}, c.area)), h('span', {}, c.change), h('a', { href: c.source, 'aria-label': `Source: ${c.change}` }, 'Source')))))));
   more.hidden = all || versions.length <= FIRST;
   more.textContent = `Show all ${changes.length} changes in ${app.name}`;
 }
 picker.addEventListener('change', () => ledger(false));
 for (const name of document.querySelectorAll<HTMLElement>('[data-app]')) {
   name.append(h('small', {}, String(packById(name.dataset.app!)!.changes.length)));
-  name.addEventListener('click', () => { picker.value = name.dataset.app!; ledger(false); });
 }
 more.addEventListener('click', () => { ledger(true); get('ledger').children[FIRST]?.querySelector('a')?.focus(); });
 ledger(false);
