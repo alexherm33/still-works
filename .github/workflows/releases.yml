@@ -1,0 +1,26 @@
+# Looks every Monday whether one of the applications has a new version, and makes an issue for it. GitHub sends an email about the issue.
+name: New versions
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: releases
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node scripts/check-releases.mjs --issues
+        env:
+          GH_TOKEN: ${{ github.token }}
