@@ -33,12 +33,20 @@ export function findPhrase(text: string, phrase: string): RegExpExecArray[] {
 }
 export const hasPhrase = (text: string, phrase: string): boolean => findPhrase(text, phrase).length > 0;
 
+/** Longer than any word. Code without spaces and languages such as Chinese have no place to stop. */
+const LONGEST_WORD = 40;
+
 /** Cuts a readable excerpt around a position without breaking words. */
 export function excerpt(text: string, index: number, length: number, room = 70): string {
-  let a = Math.max(0, index - room);
-  let b = Math.min(text.length, index + length + room);
-  while (a > 0 && /\S/.test(text[a - 1]!)) a--;
-  while (b < text.length && /\S/.test(text[b]!)) b++;
+  const from = Math.max(0, index - room);
+  const to = Math.min(text.length, index + length + room);
+  let a = from;
+  let b = to;
+  while (a > 0 && from - a < LONGEST_WORD && /\S/.test(text[a - 1]!)) a--;
+  while (b < text.length && b - to < LONGEST_WORD && /\S/.test(text[b]!)) b++;
+  // Not through the middle of an emoji.
+  if (/[\uDC00-\uDFFF]/.test(text[a] ?? '')) a++;
+  if (/[\uD800-\uDBFF]/.test(text[b - 1] ?? '')) b--;
   const body = text.slice(a, b).replace(/\s+/g, ' ').trim();
   return `${a > 0 ? '… ' : ''}${body}${b < text.length ? ' …' : ''}`;
 }

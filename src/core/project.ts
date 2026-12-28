@@ -23,10 +23,26 @@ export function readProject(text: string, packs: AppPack[]): ProjectVersion[] | 
   });
 }
 
-function fromRange({ app }: AppPack, written: string): Pick<ProjectVersion, 'version' | 'problem'> {
-  const range = written.trim().replace(/^npm:.*@/, '').split('||').at(-1)!.trim();
+type Read = Pick<ProjectVersion, 'version' | 'problem'>;
+
+/** npm installs the newest version that one of the parts allows: "^17 || ^18". */
+function fromRange(pack: AppPack, written: string): Read {
+  const parts = written.trim().replace(/^npm:.*@/, '').split('||').map((part) => fromPart(pack, part.trim()));
+  const good = parts.filter((p) => !p.problem);
+  if (!good.length) return parts.at(-1)!;
+  // '' is the newest one there is.
+  return good.find((p) => !p.version) ?? good.sort((a, b) => compareVersions(pack.app, a.version, b.version)).at(-1)!;
+}
+
+function fromPart(pack: AppPack, range: string): Read {
+  const { app } = pack;
   // npm installs the newest one for these.
-  if (range === '' || range === '*' || range === 'latest' || /^>=?\s*[\d.]+$/.test(range)) return { version: '' };
+  if (/^(?:\*|x|latest|>=?\s*[\d.]+)?$/i.test(range)) return { version: '' };
+  // ">=17 <19", "<=18" and "17 - 18". A last part without a minor version includes all of them.
+  const whole = (v: string) => (/^\d+$/.test(v) ? `${v}.*` : v);
+  const between = /^v?(\d[\d.]*)\s+-\s+v?(\d[\d.]*)$/.exec(range);
+  if (between) return newestThatFits(pack, `>=${between[1]},<=${whole(between[2]!)}`);
+  if (/^(?:[<>]=?\s*v?\d[\d.]*(?:\s+|$))+$/.test(range)) return newestThatFits(pack, [...range.matchAll(/([<>]=?)\s*v?(\d[\d.]*)/g)].map(([, sign, v]) => `${sign}${sign === '<=' ? whole(v!) : v}`).join());
   const found = /^[\^~=v\s]*(\d+(?:\.\d+)?)/.exec(range)?.[1];
   // "workspace:*", "catalog:", a folder or a git address.
   if (!found) return { version: '', problem: 'unreadable' };
@@ -54,8 +70,8 @@ function readRequirements(text: string, packs: AppPack[]): ProjectVersion[] | nu
   });
 }
 
-/** pip installs the newest version that every rule allows. */
-function newestThatFits({ app }: AppPack, range: string): Pick<ProjectVersion, 'version' | 'problem'> {
+/** The newest version that every rule allows, which is the one that gets installed. */
+function newestThatFits({ app }: AppPack, range: string): Read {
   if (range.startsWith('@')) return { version: '', problem: 'unreadable' };
   // Conda writes "pandas=1.5.3=py310h9b08913_0", with the build after the version.
   const rules = [...range.replace(/^(=[^=]+)=.*$/, '$1').matchAll(/(={1,3}|~=|!=|<=?|>=?)\s*v?(\d+)(?:\.(\d+|\*))?(?:\.(\d+|\*))?/g)].map(([, sign, major, minor, patch]) => ({ sign, major: Number(major), minor: minor === '*' ? null : Number(minor ?? 0), patch }));

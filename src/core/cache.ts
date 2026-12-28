@@ -35,22 +35,31 @@ export function fingerprint(pack: AppPack, userVersion: string, ai: string): str
   return [userVersion, hash.toString(36), RULES_VERSION, ai].join('|');
 }
 
+/** null when there is nothing useful. A damaged result counts as nothing: the tutorial is simply checked again. */
 export async function readCache(store: Store, id: string, pack: AppPack, print: string, packs: AppPack[] = []): Promise<(Base & { others: OtherBase[] }) | null> {
-  const entry = (await store.get(PREFIX + id))[PREFIX + id] as Entry | undefined;
-  if (!entry || entry.app !== pack.app.id || entry.fingerprint !== print) return null;
-  const others = (entry.others ?? []).flatMap((o) => {
-    const other = packs.find((p) => p.app.id === o.app);
-    return other ? [{ pack: other, finding: o.finding, transcript: entry.transcript, matches: restore(other, o.matches) }] : [];
-  });
-  return { finding: entry.finding, transcript: entry.transcript, matches: restore(pack, entry.matches), others };
+  try {
+    const entry = (await store.get(PREFIX + id))[PREFIX + id] as Entry | undefined;
+    if (!entry || entry.app !== pack.app.id || entry.fingerprint !== print || !Array.isArray(entry.finding.versions)) return null;
+    const others = (entry.others ?? []).flatMap((o) => {
+      const other = packs.find((p) => p.app.id === o.app);
+      return other ? [{ pack: other, finding: o.finding, transcript: entry.transcript, matches: restore(other, o.matches) }] : [];
+    });
+    return { finding: entry.finding, transcript: entry.transcript, matches: restore(pack, entry.matches), others };
+  } catch { return null; }
 }
 
 export async function writeCache(store: Store, id: string, pack: AppPack, print: string, base: Base, now = Date.now(), others: Other[] = []): Promise<void> {
-  // A failed read may work next time, so it is not worth remembering.
-  if (base.transcript === 'failed' || base.transcript === 'pending') return;
+  // A failed read may work next time, and a new video often gets its captions later, so those are not worth remembering.
+  if (base.transcript === 'failed' || base.transcript === 'pending' || base.transcript === 'none') return;
   const entry: Entry = { app: pack.app.id, fingerprint: print, saved: now, finding: base.finding, transcript: base.transcript, matches: keep(base.matches),
     others: others.map(({ pack: p, analysis }) => ({ app: p.app.id, finding: analysis.finding, matches: keep(analysis.matches) })) };
-  await store.set({ [PREFIX + id]: entry });
-  const all = Object.entries(await store.get(null)).filter(([k]) => k.startsWith(PREFIX)) as [string, Entry][];
-  if (all.length > LIMIT) await store.remove(all.sort((a, b) => a[1].saved - b[1].saved).slice(0, all.length - LIMIT).map(([k]) => k));
+  const kept = async () => Object.entries(await store.get(null)).filter(([k]) => k.startsWith(PREFIX)) as [string, Entry | null][];
+  try {
+    await store.set({ [PREFIX + id]: entry });
+    const all = await kept();
+    if (all.length > LIMIT) await store.remove(all.sort((a, b) => (a[1]?.saved ?? 0) - (b[1]?.saved ?? 0)).slice(0, all.length - LIMIT).map(([k]) => k));
+  } catch {
+    // No room left. Remembering only saves time, so it must never cost someone the answer.
+    try { await store.remove((await kept()).map(([k]) => k)); } catch { /* nothing more to do */ }
+  }
 }

@@ -10,6 +10,8 @@ export const STYLES = `${COLORS}
 /* !important, because a website's own rules for "*" reach the element that holds the shadow root. */
 :host{all:initial!important;display:block!important;margin:4px 0 8px!important;font:400 14px/20px Roboto,Arial,sans-serif!important;color:var(--ink)!important}
 *{box-sizing:border-box}
+/* The panel is in English, also on a page that reads from right to left. */
+.badge,.bar,.panel{direction:ltr}
 button,a{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .badge{display:inline-flex;align-items:center;gap:8px;min-height:32px;margin-left:-6px;padding:4px 6px;border:0;border-radius:3px;background:none;cursor:pointer;text-align:left}
@@ -32,7 +34,8 @@ p{margin:0 0 4px}
 .next{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:8px 0}
 .next a{font-weight:500}
 .next span{font-size:13px;overflow-wrap:anywhere}
-.ruler{margin:2px 0 14px}
+.ruler{margin:2px 0 14px;container-type:inline-size}
+@container (max-width:420px){.key .roomy{display:none}}
 .track{position:relative;height:36px;margin:0 6px}
 .track::before{content:"";position:absolute;left:0;right:0;top:11px;height:1px;background:var(--soft)}
 .tick{position:absolute;top:8px;width:1px;height:7px;background:var(--soft)}
@@ -56,7 +59,7 @@ ul{list-style:none;margin:0;padding:0}
 .bar .title{flex:1}
 .close{display:grid;place-items:center;width:32px;height:32px;flex:none;border:0;border-radius:3px;background:none;cursor:pointer}
 .close:hover{background:var(--hover)}
-:host([data-float]){box-sizing:border-box!important;position:fixed!important;z-index:2147483647!important;inset:12px 12px auto auto!important;width:min(470px,calc(100vw - 24px))!important;max-height:calc(100vh - 24px)!important;overflow:auto!important;margin:0!important;padding:10px 14px!important;background:var(--ground)!important;border:1px solid var(--soft)!important;border-radius:3px!important}
+:host([data-float]){direction:ltr!important;box-sizing:border-box!important;position:fixed!important;z-index:2147483647!important;inset:12px 12px auto auto!important;width:min(470px,calc(100vw - 24px))!important;max-height:calc(100vh - 24px)!important;overflow:auto!important;margin:0!important;padding:10px 14px!important;background:var(--ground)!important;border:1px solid var(--soft)!important;border-radius:3px!important}
 :host([data-float]) .panel{padding:10px 0 2px}
 .time+.time{margin-left:-8px}
 .time:hover,.plain:hover{background:var(--hover)}

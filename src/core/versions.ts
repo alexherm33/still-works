@@ -46,6 +46,25 @@ export function versionAtDate(app: AppConfig, iso: string): string {
   return best;
 }
 
+/** A list that was checked on some day has every version up to then, so a tutorial from long before that is not about a later one. */
+const AHEAD_DAYS = 183;
+
+/**
+ * "3.16" when that comes after everything on the list, else ''. Only what can be one of the next versions: "Python 101" is a course,
+ * and "Excel 2027" can just as well be a course from 2027 as a new version.
+ */
+export function beyondList(app: AppConfig, written: string): string {
+  if (app.continuous || app.living || app.rolling) return '';
+  const newest = app.latestStable.split('.');
+  const [newMajor = 0, newMinor] = newest.map(Number);
+  const parts = written.toLowerCase().replace(/^v/, '').split('.').map((p) => p.replace(/[a-cx]$/, ''));
+  const [major = 0, minor = 0] = parts.map(Number);
+  if (newMajor > 1000) return '';
+  const next = major > newMajor && major <= newMajor + 3;
+  const nextMinor = newMinor !== undefined && major === newMajor && minor > newMinor && minor <= newMinor + 10;
+  return next || nextMinor ? parts.filter(Boolean).slice(0, newest.length).join('.') : '';
+}
+
 interface Resolved { version: string; approximate: boolean }
 
 /** Turns a written version ("2.8", "3.4.1", "Godot 4", "6000.0") into a known release. */
@@ -97,10 +116,16 @@ const COUNTED = String.raw`(?:(?<=\.\d{1,2}(?:\.?x|[a-c])?)|(?<=[a-z]\d{1,2})|(?
 const CLOCK = String.raw`(?!:\d\d)`;
 const UNIT = CLOCK + MEASURE + COUNTED;
 
+const namesOf = (app: AppConfig): string => [...app.detect.mentions].sort((a, b) => b.length - a.length).map((n) => escapeRegExp(n).replace(/ /g, '\\s+')).join('|');
+/** The name of the application with a number right after it. */
+const leadOf = (app: AppConfig): RegExp => new RegExp(`(?<![\\w@/.])(?:${namesOf(app)})(?:\\s+3d)?(?:\\s*[(\\[]?\\s*\\b(?:version|ver\\.?|release|lts|beta|alpha))?\\s*[-–:(\\[|@]?\\s*v?(${NUMBER})(?![\\w])(?!\\.\\d)${UNIT}`, 'gi');
+/** "react-bootstrap@2.0.0" is not a version of Bootstrap. */
+const isOther = (app: AppConfig, text: string, m: RegExpExecArray): boolean => Boolean(app.detect.notWith?.some((n) => findPhrase(text, n).some((o) => o.index < m.index && o.index + o[0].length > m.index)));
+
 /** Finds versions that are clearly tied to the application's name, plus lists and ranges that follow ("Blender 2.8, 2.9 and 3.0"). */
 export function findMentions(app: AppConfig, text: string, published = ''): Mention[] {
-  const names = [...app.detect.mentions].sort((a, b) => b.length - a.length).map((n) => escapeRegExp(n).replace(/ /g, '\\s+')).join('|');
-  const lead = new RegExp(`(?<![\\w@/.])(?:${names})(?:\\s+3d)?(?:\\s*[(\\[]?\\s*\\b(?:version|ver\\.?|release|lts|beta|alpha))?\\s*[-–:(\\[|@]?\\s*v?(${NUMBER})(?![\\w])(?!\\.\\d)${UNIT}`, 'gi');
+  const names = namesOf(app);
+  const lead = leadOf(app);
   const next = new RegExp(`^\\s*(?:\\+|lts)?\\s*(,|/|&|\\+|and|or|to|through|until|up to|-|–|—)\\s*(?:(?:${names})\\s*)?v?(\\d{1,4}\\.\\d{1,2}(?:\\.\\d{1,2})?(?:\\.?x)?)(?![\\w])(?!\\.\\d)${UNIT}`, 'i');
   const found: Mention[] = [];
   let group = 0;
@@ -108,8 +133,7 @@ export function findMentions(app: AppConfig, text: string, published = ''): Ment
     const written = m[1]!;
     const at = m.index + m[0].lastIndexOf(written);
     const first = resolveVersion(app, written, published);
-    // "react-bootstrap@2.0.0" is not a version of Bootstrap.
-    if (!first || app.detect.notWith?.some((n) => findPhrase(text, n).some((o) => o.index < m.index && o.index + o[0].length > m.index))) continue;
+    if (!first || beyondList(app, written) || isOther(app, text, m as RegExpExecArray)) continue;
     group++;
     found.push({ ...first, index: at, length: written.length, group });
     let end = at + written.length;
@@ -129,10 +153,30 @@ export function findMentions(app: AppConfig, text: string, published = ''): Ment
   return found;
 }
 
+/** The last words before a place in the text. Enough for every rule below, and it keeps a very long text fast. */
+const wordsBefore = (text: string, index: number): string => text.slice(Math.max(0, index - 160), index);
+
+/** "20 best interview questions", "Python 4 everybody": a number that says how many, or that means "for". */
+const NOT_NEXT = /^\s+(?:(?:[\w-]+\s+){0,2}(?:tips|tricks|things|ways|steps|secrets|mistakes|questions|exercises|functions|programs|models|projects|apps|tutorials|lessons|videos|add-?ons|libraries|packages|tools|examples|days|hours|minutes)|(?:absolute\s+|complete\s+|total\s+)?(?:beginners?|every(?:body|one)|dummies|kids|noobs|newbies|developers?|devs|data)(?!\s+(?:tutorial|course|guide)))\b/i;
+
+/** A version after the ones on the list: "Python 3.16" while the list ends at 3.15. `dated` is false when nothing says how old the text is; then a whole number is not enough. */
+function findBeyond(app: AppConfig, text: string, dated: boolean, bare = false): { version: string; index: number; length: number }[] {
+  const leads = [...text.matchAll(leadOf(app))].filter((m) => !isOther(app, text, m as RegExpExecArray));
+  // "Blender Beginner Tutorial 6.1", but not "From Blender to Unreal Engine 6.1".
+  const loose = bare && app.detect.bareVersions ? [...text.matchAll(BARE)].filter((m) => /\b(?:tutorial|course|guide|lesson|basics|version|release|update)\W{0,3}$/i.test(wordsBefore(text, m.index))) : [];
+  return [...leads, ...loose].flatMap((m) => {
+    const version = beyondList(app, m[1]!);
+    const whole = !m[1]!.includes('.');
+    if (!version || (whole && (!dated || NOT_NEXT.test(text.slice(m.index + m[0].length))))) return [];
+    return [{ version, index: m.index + m[0].lastIndexOf(m[1]!), length: m[1]!.length }];
+  });
+}
+
+const BARE = new RegExp(`(?<![\\w.:$€#])v?(\\d{1,4}\\.\\d{1,2}(?:\\.\\d{1,2})?(?:\\.?x)?)(?![\\w:])(?!\\.\\d)${UNIT}`, 'gi');
+
 /** "Blender Beginner Tutorial 2.8": in a title a decimal that is a real release counts without the name right before it. */
 function bareInTitle(app: AppConfig, title: string, published: string): Mention[] {
-  const re = new RegExp(`(?<![\\w.:$€#])v?(\\d{1,4}\\.\\d{1,2}(?:\\.\\d{1,2})?(?:\\.?x)?)(?![\\w:])(?!\\.\\d)${UNIT}`, 'gi');
-  return [...title.matchAll(re)].flatMap((m, group) => {
+  return [...title.matchAll(BARE)].flatMap((m, group) => {
     const r = resolveVersion(app, m[1]!, published);
     return r ? [{ ...r, index: m.index, length: m[0].length, group }] : [];
   });
@@ -144,6 +188,8 @@ const COMPARISON = /\b(unlike|before|prior to|older?|previous(?:ly)?|used to|ear
 const FEATURE = /\b(?:introduced|added|available|new|new features?|(?:new )?addition|starting|became|deprecated|removed|supported|as)(?:\s+(?:it|this|that|them|only|support))?\s+(?:in|with|from|since|of)\b(?:[^.!?]|\.(?=[a-z])){0,25}$/i;
 /** "If you have Excel 365, you can also ..." */
 const CONDITION = /\b(?:if|when|unless|in case|for those)\b(?:[^.!?]|\.(?=[a-z])){0,25}\b(?:have|has|use|using|on|run|running|still|with|own)\b(?:[^.!?]|\.(?=[a-z])){0,30}$/i;
+/** "Will be removed in Python 3.16" is a warning in a tutorial for an older version. */
+const AHEAD = /\b(?:removed?|removal|deprecated?|deprecation|dropped|gone|unsupported|coming|planned|expected|scheduled|chang(?:es?|ed)|will|warning|error|next|upcoming|future)\b[^!?]{0,60}$/i;
 const IN_USE = /\b(using|use|i'm in|i am in|we're in|we are in|running|recorded in|recorded with|made in|made with|made for|working in|works? (?:in|with)|for|this is|version|welcome to|in)\b(?:[^.!?]|\.(?=[a-z])){0,25}$/i;
 
 export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Segment[]): VersionFinding {
@@ -164,22 +210,40 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
     ...(mentions.every((m) => m.approximate) && isBeforeList(app, published) ? { beforeList: true } : {}),
   });
 
+  // Without a date only an exact number such as 3.16 is enough.
+  const dated = !Number.isNaN(latest);
+  const recent = !dated || latest >= Date.parse(app.checked) - AHEAD_DAYS * DAY;
+  const beyond = (source: VersionFinding['source'], version: string, snippet: string, start?: number): VersionFinding => ({
+    source, versions: [app.latestStable], unlisted: version, approximate: false, snippet, ...(start === undefined ? {} : { start }),
+  });
+
   const named = findMentions(app, video.title, published);
   const inTitle = named.length || !app.detect.bareVersions ? named : bareInTitle(app, video.title, published).filter(plausible);
   if (inTitle.length) return refine(app, finding('title', inTitle, video.title), video, segments);
+  // The title of a question can be a warning about a later version. The title of a video or an article says what it is about.
+  const nextInTitle = recent ? findBeyond(app, video.title, dated, true).find((m) => !['answer', 'post'].includes(video.medium ?? '') || !AHEAD.test(wordsBefore(video.title, m.index))) : undefined;
+  if (nextInTitle) return beyond('title', nextInTitle.version, video.title);
   const edition = app.editions?.find((e) => e.phrases.some((p) => hasPhrase(video.title, p)) && !e.unless?.some((p) => hasPhrase(video.title, p)));
   const asMention = edition && { version: edition.version, approximate: false, index: 0, length: 0, group: 0 };
   if (asMention && plausible(asMention)) return finding('title', [asMention], video.title);
 
   // The documentation of an older version: docs.djangoproject.com/en/3.2/intro/.
   const link = video.medium === 'page' ? app.versionLinks?.find((l) => video.id.includes(`://${l}`)) : undefined;
-  const own = link && resolveVersion(app, /^\d+(?:\.\d+)?(?=\/|$)/.exec(video.id.split(link)[1]!)?.[0] ?? '', published);
+  const inLink = (link && /^\d+(?:\.\d+)?(?=\/|$)/.exec(video.id.split(link)[1]!)?.[0]) ?? '';
+  if (beyondList(app, inLink)) return beyond('transcript', beyondList(app, inLink), video.id.replace(/^https?:\/\//, ''));
+  const own = link && resolveVersion(app, inLink, published);
   if (own) return finding('transcript', [{ ...own, index: 0, length: 0, group: 0 }], video.id.replace(/^https?:\/\//, ''));
 
   for (const line of video.description.split('\n')) {
     if (isLinkLine(line)) continue;
-    const mentions = findMentions(app, line, published).filter((m) => (written || plausible(m)) && !COMPARISON.test(line.slice(0, m.index)) && !passing(line.slice(0, m.index)));
+    const mentions = findMentions(app, line, published).filter((m) => (written || plausible(m)) && !COMPARISON.test(wordsBefore(line, m.index)) && !passing(wordsBefore(line, m.index)));
     if (mentions.length) return finding('description', mentions, line.trim());
+  }
+
+  if (recent) for (const line of video.description.split('\n')) {
+    if (isLinkLine(line)) continue;
+    const next = findBeyond(app, line, dated).find((m) => ![COMPARISON, FEATURE, CONDITION, AHEAD].some((r) => r.test(wordsBefore(line, m.index))));
+    if (next) return beyond('description', next.version, line.trim());
   }
 
   const estimate = fromDate(app, published);
@@ -187,9 +251,11 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
     // Without a date, a remark such as "new in React 16.8" is still better than nothing.
     ?? (written && !estimate.versions.length ? spokenVersion(app, segments, published, plausible, (before) => CONDITION.test(before)) : null);
   if (spoken) return finding('transcript', [spoken.mention], spoken.snippet, spoken.start);
+  const saidNext = recent ? spokenBeyond(app, segments, dated) : null;
+  if (saidNext) return beyond('transcript', saidNext.version, saidNext.snippet, saidNext.start);
 
   const linked = linkedVersion(app, segments, published);
-  if (linked) return finding('transcript', [linked.mention], linked.snippet, linked.start);
+  if (linked) return linked.unlisted ? beyond('transcript', linked.unlisted, linked.snippet, linked.start) : finding('transcript', [linked.mention], linked.snippet, linked.start);
   for (const topic of video.topics ?? []) {
     const exact = findMentions(app, topic, published).filter((m) => !m.approximate);
     if (exact.length) return finding('tag', exact, topic);
@@ -200,7 +266,7 @@ export function detectVersion(app: AppConfig, video: TutorialInfo, segments: Seg
 }
 
 /** The version in the address or the installed package that the code uses: "npm/bootstrap@4.5.2/dist", "vue": "^2.6.11" or "django==4.2". Two different ones say nothing. */
-function linkedVersion(app: AppConfig, segments: Segment[], published: string): { mention: Mention; snippet: string; start: number } | null {
+function linkedVersion(app: AppConfig, segments: Segment[], published: string): { mention: Mention; unlisted: string; snippet: string; start: number } | null {
   const any = (names: string[]) => [...new Set(names)].map(escapeRegExp).join('|');
   const npm = app.npm && any([...app.npm, ...app.detect.mentions.filter((m) => !/\s/.test(m))]);
   const ways = [
@@ -211,10 +277,11 @@ function linkedVersion(app: AppConfig, segments: Segment[], published: string): 
   if (!ways.length) return null;
   const re = new RegExp(`(?:${ways.join('|')})(\\d+(?:\\.\\d+){0,2})(?![\\w])`, 'gi');
   const found = segments.flatMap(({ text, start }) => [...text.matchAll(re)].flatMap((m) => {
-    const known = resolveVersion(app, m[1]!, published);
-    return known ? [{ mention: { ...known, index: m.index, length: m[0].length, group: 0 }, snippet: excerpt(text, m.index, m[0].length, 20), start }] : [];
+    const unlisted = beyondList(app, m[1]!);
+    const known = unlisted ? { version: app.latestStable, approximate: false } : resolveVersion(app, m[1]!, published);
+    return known ? [{ mention: { ...known, index: m.index, length: m[0].length, group: 0 }, unlisted, snippet: excerpt(text, m.index, m[0].length, 20), start }] : [];
   }));
-  return found[0] && found.every((f) => f.mention.version === found[0]!.mention.version) ? found[0] : null;
+  return found[0] && found.every((f) => f.mention.version === found[0]!.mention.version && f.unlisted === found[0]!.unlisted) ? found[0] : null;
 }
 
 function fromDate(app: AppConfig, published: string): VersionFinding {
@@ -247,6 +314,20 @@ function refine(app: AppConfig, finding: VersionFinding, video: TutorialInfo, se
   return usable ? exact : finding;
 }
 
+/** Only when someone says that they use it, because many tutorials warn about what a later version will change. */
+function spokenBeyond(app: AppConfig, segments: Segment[], dated: boolean): { version: string; snippet: string; start: number } | null {
+  for (const [i, { text: line, start }] of segments.entries()) {
+    const own = digitsFromWords(line);
+    const text = `${own} ${digitsFromWords(segments[i + 1]?.text ?? '')}`;
+    for (const { version, index, length } of findBeyond(app, text, dated)) {
+      if (index > own.length + 12) continue;
+      const before = `${digitsFromWords(segments[i - 1]?.text.slice(-200) ?? '')} ${wordsBefore(text, index)}`;
+      if (/\b(?:using|use|running|installed|installing|recorded (?:in|with)|written (?:in|for|with)|this is|i'm on|we're on)\b[^.!?]{0,30}$/i.test(before) && ![COMPARISON, FEATURE, CONDITION, AHEAD].some((r) => r.test(before))) return { version, snippet: excerpt(text, index, length), start };
+    }
+  }
+  return null;
+}
+
 function spokenVersion(app: AppConfig, segments: Segment[], published: string, plausible: (m: Mention) => boolean, passing: (before: string) => boolean) {
   if (!segments.length) return null;
   const tally = new Map<string, { score: number; mention: Mention; snippet: string; start: number }>();
@@ -257,7 +338,7 @@ function spokenVersion(app: AppConfig, segments: Segment[], published: string, p
     for (const mention of findMentions(app, text, published)) {
       if (mention.index > own.length + 12 || !plausible(mention)) continue;
       if (mention.index > own.length && findMentions(app, digitsFromWords(segments[i + 1]!.text), published).length) continue;
-      const before = `${digitsFromWords(segments[i - 1]?.text ?? '')} ${text.slice(0, mention.index)}`;
+      const before = `${digitsFromWords(segments[i - 1]?.text.slice(-200) ?? '')} ${wordsBefore(text, mention.index)}`;
       if (COMPARISON.test(before) || passing(before)) continue;
       const score = (IN_USE.test(before) ? 3 : 1) - (mention.approximate ? 0.5 : 0);
       const entry = tally.get(mention.version);

@@ -2,7 +2,7 @@ import { PACKS } from '../data.ts';
 import { readProject, textOf } from '../core/project.ts';
 import { isStale } from '../core/verdict.ts';
 import { versionLabel } from '../core/versions.ts';
-import { loadSettings, localEndpoint, saveSettings, type Settings, type Site } from '../settings.ts';
+import { loadSettings, localEndpoint, modelAddress, saveSettings, type Settings, type Site } from '../settings.ts';
 import { h } from '../ui/dom.ts';
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,18 +20,28 @@ function say(text: string, bad = false): void {
 }
 
 async function init(): Promise<void> {
-  const settings: Settings = await loadSettings();
+  let settings: Settings = await loadSettings();
   const save = async (text = 'Saved.') => { await saveSettings(settings); say(text); };
+  /** Puts the settings into the controls. */
+  const shows: (() => void)[] = [];
+  // The options can be open in two tabs. Without this, the second one would undo what was chosen in the first.
+  chrome.storage.onChanged.addListener(async (changes, area) => {
+    if (area !== 'local' || !changes.settings || JSON.stringify(changes.settings.newValue) === JSON.stringify(settings)) return;
+    settings = await loadSettings();
+    for (const show of shows) show();
+  });
 
   const names: [Site, string][] = [['youtube', 'YouTube videos'], ['search', 'YouTube search results: shows the version only'], ['stackoverflow', 'Stack Overflow answers'], ['reddit', 'Reddit posts and replies']];
   for (const [site, name] of names) {
-    const on = h('input', { type: 'checkbox', id: `site-${site}`, checked: settings.sites[site] });
+    const on = h('input', { type: 'checkbox', id: `site-${site}` });
+    shows.push(() => { on.checked = settings.sites[site]; });
     on.addEventListener('change', () => { settings.sites[site] = on.checked; void save(); });
     get('sites').append(h('label', { class: 'check' }, on, name));
   }
 
   for (const { app } of PACKS) {
-    const on = h('input', { type: 'checkbox', id: `on-${app.id}`, checked: !settings.disabled.includes(app.id) });
+    const on = h('input', { type: 'checkbox', id: `on-${app.id}` });
+    shows.push(() => { on.checked = !settings.disabled.includes(app.id); });
     if (app.continuous || app.living) {
       on.addEventListener('change', () => {
         settings.disabled = on.checked ? settings.disabled.filter((id) => id !== app.id) : [...settings.disabled, app.id];
@@ -43,8 +53,12 @@ async function init(): Promise<void> {
     const select = h('select', { 'aria-label': `Your ${app.name} version`, id: `version-${app.id}` },
       h('option', { value: '' }, app.rollingLabel ?? `Latest stable (${app.latestStable})`),
       ...app.releases.filter(([v]) => v !== app.rolling).map(([v]) => h('option', { value: v }, versionLabel(app, v))).reverse());
-    select.value = settings.versions[app.id] ?? '';
-    select.disabled = !on.checked;
+    shows.push(() => {
+      select.value = settings.versions[app.id] ?? '';
+      // A version that is no longer on the list counts as the latest one, so show that and not an empty box.
+      if (select.selectedIndex < 0) select.value = '';
+      select.disabled = !on.checked;
+    });
     on.addEventListener('change', () => {
       select.disabled = !on.checked;
       settings.disabled = on.checked ? settings.disabled.filter((id) => id !== app.id) : [...settings.disabled, app.id];
@@ -74,7 +88,7 @@ async function init(): Promise<void> {
       return;
     }
     get('project-result').replaceChildren(...found.map(({ pack: { app }, written, version, problem }) => {
-      if (problem) return h('li', { class: 'bad' }, problem === 'unknown' ? `${app.name}: ${written} is not on the list yet, so this was not changed.` : `${app.name}: the version “${written}” could not be read, so this was not changed.`);
+      if (problem) return h('li', { class: 'bad' }, problem === 'unknown' ? `${app.name}: ${written} is not on the list, so this was not changed.` : `${app.name}: the version “${written}” could not be read, so this was not changed.`);
       const select = get<HTMLSelectElement>(`version-${app.id}`);
       const on = get<HTMLInputElement>(`on-${app.id}`);
       if (version) settings.versions[app.id] = version; else delete settings.versions[app.id];
@@ -87,10 +101,13 @@ async function init(): Promise<void> {
     await save();
   });
 
-  enabled.checked = settings.ai.enabled;
-  url.value = settings.ai.url;
-  model.value = settings.ai.model;
-  fields.disabled = !enabled.checked;
+  shows.push(() => {
+    enabled.checked = settings.ai.enabled;
+    if (document.activeElement !== url) url.value = settings.ai.url;
+    if (document.activeElement !== model) model.value = settings.ai.model;
+    fields.disabled = !enabled.checked;
+  });
+  for (const show of shows) show();
 
   enabled.addEventListener('change', async () => {
     // Chrome only shows this question from a click, so it has to come first.
@@ -119,7 +136,7 @@ async function init(): Promise<void> {
     if (!(await saveAi())) return;
     say('Testing…');
     try {
-      const response = await fetch(`${settings.ai.url.replace(/\/+$/, '')}/models`, { credentials: 'omit', signal: AbortSignal.timeout(5000) });
+      const response = await fetch(modelAddress(localEndpoint(settings.ai.url)!, 'models'), { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000) });
       if (response.status === 403) { say('The server refuses browser extensions. For Ollama, set OLLAMA_ORIGINS=chrome-extension://* and restart it.', true); return; }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const names = ((await response.json()) as { data?: { id: string }[] }).data?.map((m) => m.id) ?? [];

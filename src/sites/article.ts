@@ -29,8 +29,11 @@ function linkedData(): { published: string; updated: string } {
   return found;
 }
 
+/** Some websites fill in "0001-01-01" or 1970 when they do not know the date. There were no tutorials on the web then. */
+const EARLIEST = Date.UTC(1995, 0);
+
 const valid = (...dates: string[]): string => {
-  const date = dates.find((d) => d && !Number.isNaN(Date.parse(d)) && Date.parse(d) <= Date.now());
+  const date = dates.find((d) => /(?:19|20)\d\d/.test(d) && Date.parse(d) >= EARLIEST && Date.parse(d) <= Date.now());
   return date ? new Date(date).toISOString() : '';
 };
 

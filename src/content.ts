@@ -91,12 +91,14 @@ async function show(id: string, video: TutorialInfo & { hasCaptions: boolean }, 
   await youtube.keepBelowTitle(view.host, signal);
 
   let transcript = read;
+  const askAi = () => settings.ai.enabled && transcript?.state === 'ok';
   if (!base) {
     transcript ??= await youtube.readTranscript(id, video.hasCaptions, video.lengthSeconds, signal);
     signal.throwIfAborted();
     base = analyze({ pack, video, userVersion: version, transcript, comments: [] });
     others = analyzeOthers(packs, pack, { video, transcript, versionOf });
-    await writeCache(store, id, pack, print, base, Date.now(), others);
+    // Not before the local model has answered, or it would never be asked again after one time that it was switched off.
+    if (!askAi()) await writeCache(store, id, pack, print, base, Date.now(), others);
     signal.throwIfAborted();
   }
 
@@ -112,8 +114,8 @@ async function show(id: string, video: TutorialInfo & { hasCaptions: boolean }, 
   update();
   youtube.watchComments(id, (loaded) => { comments = loaded; update(); }, signal);
 
-  if (settings.ai.enabled && transcript?.state === 'ok') {
-    const improved = await addAi(pack, video, version, transcript, base);
+  if (askAi()) {
+    const improved = await addAi(pack, video, version, transcript!, base);
     if (improved && !signal.aborted) {
       base = improved;
       await writeCache(store, id, pack, print, base, Date.now(), others);

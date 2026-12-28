@@ -25,9 +25,26 @@ const MAX_PASSAGES = 2;
 function span({ app }: AppPack, { verdict, finding, matches }: Analysis): string {
   if (app.living) return `${app.name}${matches.length ? `, ${matches.length} outdated` : ''}`;
   const to = app.continuous ? 'now' : versionLabel(app, verdict.to);
+  if (finding.unlisted) return `${app.name} ${finding.unlisted} → ${to}`;
   if (verdict.direction === 'same') return app.continuous ? app.name : fullName(app, verdict.to);
   if (editionOf(app, verdict.from)) return `${fullName(app, verdict.from)} → ${to}`;
   return `${app.name} ${verdict.from ? `${finding.approximate ? '~' : ''}${versionLabel(app, verdict.from)}` : '?'} → ${to}`;
+}
+
+/** Keeps keys such as space and arrows from also controlling the video or the website. */
+function keepKeys(el: HTMLElement, which: (key: string) => boolean = () => true): void {
+  for (const type of ['keydown', 'keypress', 'keyup'] as const) el.addEventListener(type, (event) => { if (which(event.key)) event.stopPropagation(); });
+}
+
+/** Gives every control a name, so that the one in use can be found again after an update. */
+function nameControls(root: HTMLElement): void {
+  const seen = new Map<string, number>();
+  for (const el of root.querySelectorAll<HTMLElement>('a,button,summary,[tabindex]')) {
+    if (el.dataset.key) continue;
+    const name = [el.tagName, el.closest<HTMLElement>('[data-key]')?.dataset.key, el.getAttribute('href'), el.getAttribute('aria-label')].join('|');
+    seen.set(name, (seen.get(name) ?? 0) + 1);
+    el.dataset.key = `${name}|${seen.get(name)}`;
+  }
 }
 
 /** The badge and its panel. Shared by the extension and the demo on the website. */
@@ -44,12 +61,9 @@ export class View {
     this.medium = medium;
     this.root.append(h('style', {}, STYLES), this.badge, this.panel);
     this.badge.addEventListener('click', () => this.toggle(Boolean(this.panel.hidden)));
-    this.panel.addEventListener('keydown', (event) => {
-      // Keep keys such as space and arrows from also controlling the video.
-      if (event.key === 'Escape') { this.toggle(false); this.badge.focus(); }
-      event.stopPropagation();
-    });
-    this.badge.addEventListener('keydown', (event) => { if (event.key === ' ' || event.key === 'Enter') event.stopPropagation(); });
+    this.panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { this.toggle(false); this.badge.focus(); } });
+    keepKeys(this.panel);
+    keepKeys(this.badge, (key) => key === ' ' || key === 'Enter');
   }
 
   setDark(dark: boolean): void { this.host.toggleAttribute('data-dark', dark); }
@@ -67,6 +81,8 @@ export class View {
     select.addEventListener('change', () => onPick(select.value));
     const bar = h('div', { class: 'bar' }, ...(apps.length ? [h('label', { for: 'pick' }, 'Check this page for'), select] : [h('span', { class: 'title' }, 'Still Works?')]),
       h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: onClose }, svg('svg', { viewBox: '0 0 10 10', width: 12, height: 12, 'aria-hidden': 'true' }, svg('path', { d: 'M1 1l8 8M9 1L1 9', stroke: 'currentColor', 'stroke-width': 1.4 }))));
+    // Typing "f" to find an application in the list must not also make the video full screen.
+    keepKeys(bar);
     this.root.querySelector('.bar')?.remove();
     this.badge.before(bar);
   }
@@ -100,6 +116,7 @@ export class View {
     const focused = this.root.activeElement?.getAttribute('data-key');
     const words = WORDS[this.medium];
     const { app } = pack;
+    const from = this.versionLine(pack, finding);
     this.badge.hidden = false;
     const chevron = svg('svg', { viewBox: '0 0 10 10', class: 'chev', 'aria-hidden': 'true' }, svg('path', { d: 'M1.5 3.5 5 7l3.5-3.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4 }));
     this.badge.className = `badge ${kind}`;
@@ -109,13 +126,13 @@ export class View {
     this.panel.className = `panel ${kind}`;
     const relevant = [...matches.map((m) => m.change), ...verdict.baseline.filter((b) => !matches.some((m) => m.change.id === b.id))];
     this.panel.replaceChildren(...[
-      verdict.from !== '' && verdict.direction !== 'same' && !app.living && ruler(pack.app, verdict.from, verdict.to, relevant),
+      verdict.from !== '' && verdict.direction !== 'same' && !app.living && !finding.unlisted && ruler(pack.app, verdict.from, verdict.to, relevant),
       ...verdict.reasons.map((r) => h('p', {}, r)),
       ...found.map((o) => h('p', {}, `It also uses ${o.pack.app.name}, where ${o.analysis.matches.length === 1 ? '1 thing' : `${o.analysis.matches.length} things`} ${o.pack.app.living ? (o.analysis.matches.length === 1 ? 'is outdated' : 'are outdated') : 'changed'}. See below.`)),
       // The words are shown, so that nobody sends something to YouTube without knowing what.
       newer && h('p', { class: 'next' }, h('a', { href: newer.url, target: '_blank', rel: 'noopener', 'data-key': 'newer' }, newer.label), h('span', { class: 'soft' }, `Searches YouTube for “${newer.query}”`)),
       h('p', { class: 'soft' }, `Confidence: ${verdict.confidence}. ${verdict.confidenceNotes.join(' ')}`.trim()),
-      h('p', { class: 'soft' }, this.versionLine(pack, finding)),
+      from !== '' && h('p', { class: 'soft' }, from),
       isStale(app.checked) && h('p', { class: 'soft' }, `The change list was last checked in ${monthOf(app.checked)}. Install a newer version of the extension to update it.`),
       matches.length > 0 && h('h3', {}, verdict.direction === 'newer' ? 'Newer than your version' : `Mentioned in the ${words.it}, ${app.living ? 'outdated now' : 'changed since'}`),
       matches.length > 0 && h('ul', { class: 'changes' }, ...matches.map((m) => this.change(app, m, verdict.direction === 'newer'))),
@@ -129,6 +146,7 @@ export class View {
         h('span', {}, `${app.living ? `Checked against ${app.name} in current browsers` : app.continuous ? `Checked against ${app.name} as of ${versionLabel(app, verdict.to)}` : `Checked against your ${fullName(app, verdict.to)}`}. List from ${monthOf(app.checked)}.`),
         h('button', { type: 'button', class: 'plain', 'data-key': 'options', onclick: () => this.actions.openOptions() }, app.continuous || app.living ? 'Options' : 'Change version')),
     ].filter((n): n is HTMLElement => Boolean(n)));
+    nameControls(this.panel);
     for (const d of this.root.querySelectorAll('details')) if (opened.has(d.dataset.key)) d.open = true;
     if (focused) this.root.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
@@ -138,7 +156,7 @@ export class View {
     const { app } = pack;
     const { verdict, matches, finding } = analysis;
     return h('section', { class: 'also', 'aria-label': app.name }, h('h3', {}, `Also uses ${span(pack, analysis)}`),
-      h('p', { class: 'soft' }, `Confidence: ${verdict.confidence}. ${this.versionLine(pack, finding)}`),
+      h('p', { class: 'soft' }, `Confidence: ${verdict.confidence}. ${this.versionLine(pack, finding)}`.trim()),
       h('ul', { class: 'changes' }, ...matches.map((m) => this.change(app, m, verdict.direction === 'newer'))),
       ...this.baseline(app, verdict.baseline, matches));
   }
@@ -163,7 +181,7 @@ export class View {
   }
 
   private versionLine(pack: AppPack, finding: VersionFinding): string {
-    const list = finding.versions.map((v) => versionLabel(pack.app, v)).join(', ');
+    const list = finding.unlisted ?? finding.versions.map((v) => versionLabel(pack.app, v)).join(', ');
     const { it, text, dated } = WORDS[this.medium];
     const { app } = pack;
     const nowhere = this.medium === 'video' ? 'No version is named in the title, description or transcript.' : `No version is named in the ${it}.`;

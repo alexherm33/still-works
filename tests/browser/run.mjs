@@ -80,6 +80,17 @@ async function pages() {
       check('all of this without a page reload', await page.evaluate(() => window.__same === true));
       await page.close();
     }),
+    scenario('straight from one video to the next', async () => {
+      const page = await open(context, VIDEO.blender30);
+      await settled(page);
+      await page.waitForTimeout(1000);
+      // The same as a click on a video next to the one that is playing. YouTube still shows the old transcript for a moment then.
+      await page.evaluate((id) => document.querySelector('ytd-app').dispatchEvent(new CustomEvent('yt-navigate', { bubbles: true, composed: true, detail: { endpoint: { commandMetadata: { webCommandMetadata: { url: `/watch?v=${id}`, webPageType: 'WEB_PAGE_TYPE_WATCH', rootVe: 3832 } }, watchEndpoint: { videoId: id } } } })), VIDEO.blender28);
+      await page.waitForURL((u) => u.href.includes(VIDEO.blender28));
+      await badge(page).filter({ hasText: '2.80' }).waitFor({ timeout: 15000 });
+      check('the next video is judged by its own transcript', /Some steps probably changed Blender 2.80/.test(await text(badge(page))), await text(badge(page)));
+      await page.close();
+    }),
     scenario('no transcript', async () => {
       const page = await open(context, VIDEO.noCaptions);
       await settled(page);

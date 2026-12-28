@@ -6,6 +6,7 @@ const said = {
   copySqlBoth: ['SQL is the language that you use for a database', 'you can use it in MySQL and in PostgreSQL', 'this is how you join two tables on a column', 'and this is how you sort the rows of the table'],
   copyMusic00: ['[Music]', '[Music]'],
   copyReact16: ['in this video we make our first component', 'at the end you call react dom dot render and that is it', 'and now you can see it in the browser'],
+  copyReact00: ['in this video we give our component a colour', 'you write the name of the class in your file', 'and now you can see it in the browser'],
   copyDutch00: ['in deze video maken we een draaitabel', 'je klikt op invoegen en dan op draaitabel', 'daarna kies je de velden die je wilt zien'],
 };
 const about = {
@@ -13,6 +14,7 @@ const about = {
   copySqlBoth: { title: 'SQL Explained in 100 Seconds', keywords: ['sql', 'database'], shortDescription: 'Learn the basics.' },
   copyMusic00: { title: 'How to use VLOOKUP in Excel', keywords: ['excel tutorial'], shortDescription: 'Find things in a table.' },
   copyReact16: { title: 'React Tutorial: your first component', keywords: ['react'], shortDescription: 'Learn React.' },
+  copyReact00: { title: 'React Tutorial: give your component a colour', keywords: ['react'], shortDescription: 'Learn React.' },
   copyDutch00: { title: 'Hoe maak je een draaitabel in Excel?', keywords: [], shortDescription: 'Uitleg over draaitabellen.' },
 };
 const facts = Object.fromEntries(Object.entries(about).map(([id, v]) => [id, {
@@ -30,12 +32,13 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>
 <ytd-comments></ytd-comments></ytd-watch-flexy>
 <script>
 const facts = ${JSON.stringify(facts)}, said = ${JSON.stringify(said)};
-const id = () => new URLSearchParams(location.search).get('v');
+const id = () => new URLSearchParams(location.search).get('v') ?? location.pathname.split('/')[2];
 const panel = document.querySelector('ytd-engagement-panel-section-list-renderer');
 document.querySelector('#movie_player').getPlayerResponse = () => facts[id()];
 document.querySelector('ytd-video-description-transcript-section-renderer button').onclick = () => {
   panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED');
   setTimeout(() => {
+    if (redrawing) return;
     panel.querySelector('.list').replaceChildren(...said[id()].map((words, i) => {
       const line = document.createElement('ytd-transcript-segment-renderer'), time = document.createElement('div'), text = document.createElement('span');
       time.className = 'segment-timestamp'; time.textContent = '0:' + String(i * 5).padStart(2, '0');
@@ -45,13 +48,16 @@ document.querySelector('ytd-video-description-transcript-section-renderer button
   }, 300);
 };
 panel.querySelector('.shut').onclick = () => panel.setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_HIDDEN');
-const draw = () => { document.querySelector('h1').textContent = facts[id()].videoDetails.title; panel.querySelector('.list').replaceChildren(); };
+let redrawing = 0;
+const draw = () => { document.querySelector('h1').textContent = facts[id()].videoDetails.title; };
+/** The real YouTube only does this about half a second after the next video has opened. */
+const redraw = () => { redrawing = 0; panel.querySelector('.list').replaceChildren(); panel.querySelector('.shut').click(); };
 /** To another video without loading a page, like a click on YouTube. */
-window.goTo = (next) => { document.dispatchEvent(new CustomEvent('yt-navigate-start')); history.pushState({}, '', '/watch?v=' + next); draw(); document.dispatchEvent(new CustomEvent('yt-navigate-finish')); };
+window.goTo = (next) => { document.dispatchEvent(new CustomEvent('yt-navigate-start')); history.pushState({}, '', '/watch?v=' + next); draw(); clearTimeout(redrawing); redrawing = setTimeout(redraw, 600); document.dispatchEvent(new CustomEvent('yt-navigate-finish')); };
 draw();
 </script></body></html>`;
 
 /** Every video whose id starts with "copy" comes from this file. */
 export async function copyOfYouTube(context) {
-  await context.route(/^https:\/\/www\.youtube\.com\/watch\?v=copy/, (route) => route.fulfill({ contentType: 'text/html', body: PAGE }));
+  await context.route(/^https:\/\/www\.youtube\.com\/(?:watch\?v=|live\/)copy/, (route) => route.fulfill({ contentType: 'text/html', body: PAGE }));
 }

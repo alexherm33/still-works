@@ -146,6 +146,8 @@ export interface VersionFinding {
   source: VersionSource;
   /** All versions covered, oldest first. */
   versions: string[];
+  /** The version that is named, when it came out after the list was made. `versions` then has the newest one on the list. */
+  unlisted?: string;
   /** True when only a series was named ("Godot 4") and the exact release was derived from the upload date. */
   approximate: boolean;
   /** Uploaded before the first release in the data file, so the real version is older than `versions` says. */

@@ -22,7 +22,8 @@ export const DEFAULTS: Settings = {
 
 export async function loadSettings(): Promise<Settings> {
   const { settings } = await chrome.storage.local.get('settings') as { settings?: Partial<Settings> };
-  return { ...DEFAULTS, ...settings, sites: { ...DEFAULTS.sites, ...settings?.sites }, ai: { ...DEFAULTS.ai, ...settings?.ai } };
+  // Always new objects, so that changing the result never changes the defaults.
+  return { versions: { ...settings?.versions }, disabled: [...(settings?.disabled ?? DEFAULTS.disabled)], sites: { ...DEFAULTS.sites, ...settings?.sites }, ai: { ...DEFAULTS.ai, ...settings?.ai } };
 }
 
 export const saveSettings = (settings: Settings): Promise<void> => chrome.storage.local.set({ settings });
@@ -38,4 +39,11 @@ export function localEndpoint(url: string): URL | null {
     const u = new URL(url);
     return u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname) ? u : null;
   } catch { return null; }
+}
+
+/** One address of the model's server: "http://localhost:11434/v1" and "models". */
+export function modelAddress(endpoint: URL, path: string): string {
+  const u = new URL(endpoint);
+  u.pathname = `${u.pathname.replace(/\/+$/, '')}/${path}`;
+  return u.href;
 }

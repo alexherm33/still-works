@@ -79,6 +79,8 @@ Every change has a severity: `breaking` (removed or replaced), `moved` (somewher
 4. **Still works**: the versions are the same, or everything was read and nothing above applied. Tutorials from before the first release in the data file are the exception: if nothing is found there, the answer is rule 5.
 5. **Not enough information**: anything else, such as a version difference without a transcript.
 
+A tutorial can also name a version that came out after the list was made, such as Python 3.16 while the list ends at 3.15. Nothing is known about that version, so the answer is *Not enough information*, unless rule 3 finds new things that your own older version does not have. `beyondList` in `src/core/versions.ts` decides what counts: only the next few numbers, and never a year, because “Excel 2027” is more often a course from 2027 than a version.
+
 The search for a newer tutorial is made in `src/core/newer.ts`. It takes the title without the application, its version and words such as "full course", and replaces an old name by the new one: `useHistory` becomes `useNavigate`. The year is added when you use the newest version, because that brings recent videos to the top. For a Reddit post or a text pasted on the website, only the application and version are used.
 
 A version gap alone can never give *Mostly outdated*.
@@ -177,11 +179,12 @@ Ollama refuses browser extensions by default. Set the environment variable `OLLA
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests for versions, detection, matching, verdicts, cache and AI checks |
+| `npm test` | Unit tests for versions, detection, matching, verdicts, cache, AI checks and strange input |
 | `npm run typecheck` | TypeScript check |
 | `npm run check-sources` | Confirms every quote and code example on the official pages |
-| `npm run check-releases` | Shows which lists are behind on the newest releases |
+| `npm run check-releases` | Shows which lists are behind on the newest releases. GitHub does this every Monday and makes an issue for every new version; see `.github/workflows/releases.yml`. The lists that say “by hand” have no page that a program can read, so look at those yourself now and then |
 | `npm run test:browser` | Runs the built extension in your Chrome on real YouTube videos and search results, a Stack Overflow question and articles, and on copies of the page structure of YouTube, Stack Overflow and Reddit |
+| `node tests/browser/robust.mjs` | Part of `test:browser`: strict and right-to-left pages, pictures and data files, huge pages, full or damaged storage, quick clicking, two options tabs, and a local model that points to another address. `EXTENSION=folder` tests another build |
 | `npm run test:websites` | Clicks the icon on about 325 real pages of 249 websites and checks the panel and the application it names. `PART=1/3` does a third. Websites change and it visits all of them, so use it sparingly |
 | `node tests/browser/try.mjs VIDEO_ID` | Prints what the extension says about a video |
 

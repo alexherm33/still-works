@@ -44,7 +44,13 @@ function retire(): void {
   piece.place(view.host);
 }
 
-const later = () => { clearTimeout(timer); timer = window.setTimeout(() => void check(), 600); };
+let latest = 0;
+/** Waits until the page is quiet, but never longer than three seconds: some pages have something that moves all the time. */
+const later = () => {
+  latest ||= Date.now() + 3000;
+  clearTimeout(timer);
+  timer = window.setTimeout(() => { latest = 0; void check(); }, Math.max(0, Math.min(600, latest - Date.now())));
+};
 // Reddit switches posts and adds replies without loading a new page.
 const observer = new MutationObserver((records) => {
   if (records.some((r) => [...r.addedNodes].some((n) => n instanceof Element && !n.matches('[data-still-works]')))) later();

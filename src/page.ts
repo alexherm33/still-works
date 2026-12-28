@@ -8,6 +8,7 @@ import { enabledPacks, judge, newView } from './sites/check.ts';
 import type { Piece } from './sites/piece.ts';
 import { closeFloating, openFloating } from './ui/floating.ts';
 import { askReload } from './ui/stale.ts';
+import type { Message } from './background.ts';
 
 /** YouTube, Stack Overflow and Reddit have their own part of the extension. That it did not answer means that this page is older than the extension. */
 const hasOwnPart = () => chrome.runtime.getManifest().content_scripts?.some((s) => s.matches?.some((m) => location.href.startsWith(m.replace('*', ''))));
@@ -15,6 +16,8 @@ const hasOwnPart = () => chrome.runtime.getManifest().content_scripts?.some((s) 
 const lengthOf = (piece: Piece): number => piece.segments.reduce((n, s) => n + s.text.length, 0);
 
 async function main(): Promise<void> {
+  // A picture or a data file that is open in a tab has no place for a panel. The options page says where the extension does work.
+  if (!(document.body instanceof HTMLElement && document.createElement('div') instanceof HTMLElement)) return void chrome.runtime.sendMessage({ type: 'open-options' } satisfies Message);
   // A second click closes it again.
   if (closeFloating()) return;
 
@@ -51,4 +54,9 @@ async function main(): Promise<void> {
   view.focus();
 }
 
-void main();
+/** Every click runs this file again. While the first one still waits for the text of the page, the next one must not open a second panel. */
+const state = globalThis as { stillWorksReading?: boolean };
+if (!state.stillWorksReading) {
+  state.stillWorksReading = true;
+  void main().finally(() => { state.stillWorksReading = false; });
+}

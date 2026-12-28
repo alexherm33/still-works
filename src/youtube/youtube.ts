@@ -49,15 +49,30 @@ async function waitFor<T>(read: () => T | null | undefined | false, ms: number, 
   }
 }
 
-/** The video id when this is a normal watch page, otherwise null. */
+/** The video id when this is a normal watch page, otherwise null. A stream that is over keeps its own address, but has the same page. */
 export function currentVideoId(): string | null {
-  return location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null;
+  return location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : /^\/live\/([\w-]{11})\/?$/.exec(location.pathname)?.[1] ?? null;
 }
+
+/**
+ * YouTube only empties its transcript panel a moment after the next video has opened. Until then it still shows the lines of the
+ * previous one, so this remembers which video they belong to.
+ */
+let ownerOf = new Map<string, string>();
+let watching = currentVideoId() ?? '';
+let noted = false;
+const noteLines = () => { ownerOf = new Map(transcripts().map(({ key }) => [key, ownerOf.get(key) ?? watching])); };
 
 /** Calls back on every navigation inside YouTube: with null when it starts, with the new id when it is done. */
 export function onNavigation(callback: (id: string | null) => void): void {
-  document.addEventListener('yt-navigate-start', () => callback(null));
-  document.addEventListener('yt-navigate-finish', () => callback(currentVideoId()));
+  document.addEventListener('yt-navigate-start', () => { noteLines(); noted = true; callback(null); });
+  document.addEventListener('yt-navigate-finish', () => {
+    const id = currentVideoId();
+    if (!noted && id !== watching) noteLines();
+    noted = false;
+    watching = id ?? watching;
+    callback(id);
+  });
 }
 
 const tell = (ask: Ask) => document.dispatchEvent(new CustomEvent(ASK, { detail: JSON.stringify(ask) }));
@@ -88,14 +103,24 @@ export function parseTimestamp(text: string): number {
   return parts.length > 1 && parts.every(Number.isFinite) ? parts.reduce((sum, n) => sum * 60 + n, 0) : NaN;
 }
 
-function readSegments(): Segment[] {
-  const segments: Segment[] = [];
+/** The lines on the page, for each panel that has any. `key` is their whole text: two videos never say exactly the same. */
+function transcripts(): { panel: Element | null; key: string; segments: Segment[] }[] {
+  const panels = new Map<Element | null, Segment[]>();
   for (const el of document.querySelectorAll(SELECT.segment)) {
     const start = parseTimestamp(el.querySelector(SELECT.segmentTime)?.textContent ?? '');
     const text = (el.querySelector(SELECT.segmentText)?.textContent ?? '').replace(/\s+/g, ' ').trim();
-    if (text && !Number.isNaN(start)) segments.push({ start, text });
+    if (!text || Number.isNaN(start)) continue;
+    const panel = el.closest(SELECT.panel);
+    const segments = panels.get(panel);
+    if (segments) segments.push({ start, text }); else panels.set(panel, [{ start, text }]);
   }
-  return segments;
+  return [...panels].map(([panel, segments]) => ({ panel, segments, key: segments.map((s) => s.text).join('\n') }));
+}
+
+/** The lines that belong to this video. An open panel goes first, because YouTube has more than one. */
+function readSegments(id: string): Segment[] {
+  const own = transcripts().filter(({ key }) => (ownerOf.get(key) ?? id) === id);
+  return (own.find(({ panel }) => panel && isOpen(panel)) ?? own[0])?.segments ?? [];
 }
 
 /**
@@ -108,47 +133,64 @@ export async function readTranscript(id: string, hasCaptions: boolean, lengthSec
   const label = (segments: Segment[]) => result(!hasSpeech(segments) ? 'silent' : looksEnglish(segments) ? 'ok' : 'not-english', segments);
   if (!hasCaptions) return result('none');
 
-  const alreadyOpen = [...document.querySelectorAll(SELECT.transcriptPanel)].some(isOpen);
+  // A check that was cut off a moment ago may still be closing the panel.
+  tidy?.();
+  const alreadyOpen = () => [...document.querySelectorAll(SELECT.transcriptPanel)].some(isOpen);
   const fits = (segments: Segment[]) => segments.length > 0 && segments.at(-1)!.start <= lengthSeconds + 5;
-  if (alreadyOpen) {
-    // The user opened it: read along and leave it open.
-    const segments = await waitForStable(signal);
-    return fits(segments) ? label(segments) : result('failed');
+  if (alreadyOpen()) {
+    // The user opened it: read along and leave it open. When it still belongs to the previous video, YouTube closes it.
+    const segments = await waitForStable(id, signal, () => !alreadyOpen());
+    if (segments.length || alreadyOpen()) return fits(segments) ? label(segments) : result('failed');
   }
 
-  const button = await waitFor(() => document.querySelector<HTMLElement>(SELECT.transcriptButton), 8000, signal);
-  if (!button) return result('failed');
+  const findButton = () => document.querySelector<HTMLElement>(SELECT.transcriptButton);
+  if (!(await waitFor(findButton, 8000, signal))) return result('failed');
 
   const hide = document.createElement('style');
   hide.textContent = `${SELECT.transcriptPanel}{position:fixed!important;left:-9999px!important;opacity:0!important;pointer-events:none!important}`;
   const focused = document.activeElement;
   document.head.append(hide);
   try {
-    button.click();
-    const segments = await waitForStable(signal);
+    let segments: Segment[] = [];
+    // Just after a click on another video YouTube still redraws the page, and that closes the panel again. Then this has to ask once more.
+    for (const end = Date.now() + 10_000; !segments.length && Date.now() < end; ) {
+      findButton()?.click();
+      const asked = Date.now();
+      let opened = false;
+      segments = await waitForStable(id, signal, () => {
+        const open = alreadyOpen();
+        opened ||= open;
+        return !open && (opened || Date.now() - asked > 1500);
+      });
+    }
     if (currentVideoId() !== id) return result('failed');
     return fits(segments) ? label(segments) : result('failed');
   } finally {
     closeTranscriptPanel();
     // Give YouTube a moment to close it before it may become visible again.
-    setTimeout(() => {
+    const timer = setTimeout(() => tidy?.(), 400);
+    tidy = () => {
+      tidy = null;
+      clearTimeout(timer);
       for (const panel of document.querySelectorAll(SELECT.transcriptPanel)) if (isOpen(panel)) panel.setAttribute('visibility', PANEL_HIDDEN);
       hide.remove();
-    }, 400);
+    };
     if (focused instanceof HTMLElement && focused !== document.body && document.activeElement !== focused) focused.focus({ preventScroll: true });
   }
 }
 
-/** Waits until lines appear and their number stops growing. */
-async function waitForStable(signal: AbortSignal): Promise<Segment[]> {
+/** Finishes closing the panel, when that is still to be done. */
+let tidy: (() => void) | null = null;
+
+/** Waits until lines of this video appear and their number stops growing. */
+async function waitForStable(id: string, signal: AbortSignal, giveUp: () => boolean = () => false): Promise<Segment[]> {
   let last = -1;
-  const done = await waitFor(() => {
-    const n = document.querySelectorAll(SELECT.segment).length;
-    const stable = n > 0 && n === last;
-    last = n;
-    return stable;
-  }, 12000, signal, 300);
-  return done ? readSegments() : [];
+  return await waitFor(() => {
+    const segments = readSegments(id);
+    const stable = segments.length > 0 && segments.length === last;
+    last = segments.length;
+    return stable || (!segments.length && giveUp()) ? segments : null;
+  }, 12000, signal, 300) ?? [];
 }
 
 function closeTranscriptPanel(): void {

@@ -5,7 +5,7 @@ import { changesBetween } from './match.ts';
 import { peopleReportingProblems } from './comments.ts';
 
 /** Raise this when the rules change, so cached results are thrown away. */
-export const RULES_VERSION = 11;
+export const RULES_VERSION = 13;
 
 export const LABELS: Record<VerdictKind, string> = {
   works: 'Still works',
@@ -59,13 +59,14 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
   }
 
   const order = compareVersions(app, from, userVersion);
-  const direction = app.living ? 'older' : order === 0 ? 'same' : order < 0 ? 'older' : 'newer';
+  const { unlisted } = finding;
+  const direction = unlisted ? 'newer' : app.living ? 'older' : order === 0 ? 'same' : order < 0 ? 'older' : 'newer';
   const { confidence, notes } = rate(pack, finding, transcript, medium, published, updated);
   const result = (kind: VerdictKind, reasons: string[], baseline = [] as Verdict['baseline']): Verdict =>
     ({ kind, confidence, from, to: userVersion, direction, reasons, confidenceNotes: notes, baseline });
 
   const estimated = finding.source === 'date' && !app.continuous ? ' (estimated)' : '';
-  const madeFor = app.continuous ? `It is from ${label(from)}` : `It was made for ${fullName(app, from)}${estimated}`;
+  const madeFor = unlisted ? `It was made for ${app.name} ${unlisted}` : app.continuous ? `It is from ${label(from)}` : `It was made for ${fullName(app, from)}${estimated}`;
   const gap = app.continuous ? `since ${label(from)}` : `between ${label(from)}${estimated} and ${label(userVersion)}`;
   // An old list can miss changes, so it can say less about what still works. What it does find stays true.
   const outdatedList = () => { if (stale) notes.push(`The change list was last checked in ${monthOf(app.checked)}, so newer changes are missing.`); };
@@ -86,7 +87,8 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
   const where = !titles ? `${words.text} mentions` : titles === matches.length ? 'title mentions' : `title and ${words.text} mention`;
 
   const reasons: string[] = [];
-  if (direction === 'newer') reasons.push(editionOf(app, from) ? `${madeFor} and you use ${fullName(app, userVersion)}.` : `${madeFor}, which is newer than your ${label(userVersion)}.`);
+  if (unlisted) reasons.push(`${madeFor}. That is newer than the list of changes, which goes up to ${label(app.latestStable)}.`);
+  else if (direction === 'newer') reasons.push(editionOf(app, from) ? `${madeFor} and you use ${fullName(app, userVersion)}.` : `${madeFor}, which is newer than your ${label(userVersion)}.`);
   if (matches.length) {
     reasons.push(direction === 'newer'
       ? `The ${words.text} mentions ${plural(matches.length, 'thing')} your version may not have.`
@@ -101,6 +103,12 @@ export function decide({ pack, finding, userVersion, transcript, matches, commen
   // Rule 3.
   // An outdated part of HTML, CSS or JavaScript that browsers still accept is no reason to doubt the tutorial, however many there are.
   if (noticeable >= 1 || (minor >= 3 && !app.living) || people >= 2 || baseline.length) return result('some', reasons, baseline);
+
+  // Nothing is known about a version that came out after the list was made, so "still works" would be a guess.
+  if (unlisted) {
+    reasons.push(`What changed in ${unlisted} is not known here yet.`);
+    return { ...result('unknown', reasons), confidence: 'low' };
+  }
 
   // Rule 4: silence only means something if the transcript was actually read, and never proves it completely.
   if (transcript === 'ok' && finding.beforeList && !matches.length) {

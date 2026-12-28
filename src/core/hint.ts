@@ -14,6 +14,10 @@ export function searchHint(packs: AppPack[], video: TutorialInfo, age: { from: s
   const named = detectVersion(app, { ...video, published: age?.to ?? '' }, []);
   const estimated = named.source === 'date' || named.source === 'none';
   if (estimated && !age) return null;
+  if (named.unlisted) return {
+    text: `${app.name} ${named.unlisted} → ${yours}`,
+    explanation: `Made for ${app.name} ${named.unlisted}, from the ${named.source}. The list of changes goes up to ${app.latestStable}, so nothing is known about that version yet. You use ${yours}.`,
+  };
   const range = estimated ? [...new Set([versionAtDate(app, age!.from), versionAtDate(app, age!.to)])].filter(Boolean) : named.versions.length > 2 ? [named.versions[0]!, named.versions.at(-1)!] : named.versions;
   if (!range.length) return null;
   const about = estimated || named.approximate;

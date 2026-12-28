@@ -201,8 +201,9 @@ function checkOwn(): void {
   get('captions').hidden = link || !pack;
   if (pack && !link && !empty) {
     const transcript = transcriptOf(pack, pasted.segments);
-    const { versions } = detectVersion(pack.app, pasted.info, pasted.segments);
-    show({ pack, transcript, info: pasted.info, from: versions.at(-1) ?? '' }, tutorial.pack === pack ? shown[Number(range.value)] : '');
+    const { versions, unlisted } = detectVersion(pack.app, pasted.info, pasted.segments);
+    // A version after the ones on the list has no place on the timeline.
+    show({ pack, transcript, info: pasted.info, from: unlisted ? '' : versions.at(-1) ?? '' }, tutorial.pack === pack ? shown[Number(range.value)] : '');
     return;
   }
   get('scrub').hidden = true;
